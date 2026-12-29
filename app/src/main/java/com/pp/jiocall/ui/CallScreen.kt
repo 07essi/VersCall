@@ -214,7 +214,7 @@ fun CallScreen(
     )
 
     val backdropTransition = rememberInfiniteTransition(label = "callDynamicBackdrop")
-    val driftPrimary by backdropTransition.animateFloat(
+    val driftPrimaryState = backdropTransition.animateFloat(
         initialValue = 0f,
         targetValue = (2.0 * PI).toFloat(),
         animationSpec = infiniteRepeatable(
@@ -223,7 +223,7 @@ fun CallScreen(
         ),
         label = "auroraPrimary",
     )
-    val driftSecondary by backdropTransition.animateFloat(
+    val driftSecondaryState = backdropTransition.animateFloat(
         initialValue = 0f,
         targetValue = (2.0 * PI).toFloat(),
         animationSpec = infiniteRepeatable(
@@ -232,7 +232,7 @@ fun CallScreen(
         ),
         label = "auroraSecondary",
     )
-    val heroPulse by backdropTransition.animateFloat(
+    val heroPulseState = backdropTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -254,6 +254,8 @@ fun CallScreen(
                 keyboardController?.hide()
             }
             .drawBehind {
+                val driftPrimary = driftPrimaryState.value
+                val driftSecondary = driftSecondaryState.value
                 // Deep caller-adaptive vertical canvas + living slowly drifting aurora mesh orbs.
                 drawRect(
                     Brush.verticalGradient(
@@ -509,6 +511,7 @@ fun CallScreen(
                             radius = size.minDimension * 0.54f,
                             center = center,
                         )
+                        val heroPulse = heroPulseState.value
                         if (isPulsingRing) {
                             val p1 = heroPulse
                             val p2 = (heroPulse + 0.5f) % 1f
