@@ -245,7 +245,7 @@ fun ContactsScreen(
             null
         }
     }
-    var asyncFiltered by remember { mutableStateOf(filterContactRows(allRows, searchQuery)) }
+    var asyncFiltered by remember { mutableStateOf(emptyList<ContactRowUi>()) }
     LaunchedEffect(allRows, searchQuery) {
         if (syncFiltered == null) {
             asyncFiltered = withContext(Dispatchers.Default) {

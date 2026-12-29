@@ -62,6 +62,7 @@ private class CapturedGlassBackdrop(
 
     override fun createSurface(): GlassBackdrop.Surface = object : GlassBackdrop.Surface {
         private val layer = graphicsContext.createGraphicsLayer()
+        private var lastEffect: RenderEffect? = null
 
         @RequiresApi(Build.VERSION_CODES.S)
         override fun DrawScope.draw(bounds: IntRect, effect: RenderEffect) {
@@ -70,11 +71,17 @@ private class CapturedGlassBackdrop(
             layer.record(size = bounds.size) {
                 translate(-left, -top) { drawLayer(contentLayer) }
             }
-            layer.renderEffect = effect.asComposeRenderEffect()
+            if (effect !== lastEffect) {
+                lastEffect = effect
+                layer.renderEffect = effect.asComposeRenderEffect()
+            }
             translate(left, top) { drawLayer(layer) }
         }
 
-        override fun release() = graphicsContext.releaseGraphicsLayer(layer)
+        override fun release() {
+            lastEffect = null
+            graphicsContext.releaseGraphicsLayer(layer)
+        }
     }
 
     override fun release() = graphicsContext.releaseGraphicsLayer(contentLayer)

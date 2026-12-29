@@ -9,7 +9,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -38,9 +37,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PointMode
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -99,10 +101,45 @@ data class VersGlassConfig(
     }
 }
 
+private class DotGridCache {
+    var width: Float = -1f
+    var height: Float = -1f
+    var stepPx: Float = -1f
+    var points: List<Offset> = emptyList()
+
+    fun pointsFor(w: Float, h: Float, step: Float): List<Offset> {
+        if (w == width && h == height && step == stepPx) return points
+        width = w
+        height = h
+        stepPx = step
+        if (w <= 0f || h <= 0f || step <= 0f) {
+            points = emptyList()
+            return points
+        }
+        val cols = (w / step).toInt() + 1
+        val rows = (h / step).toInt() + 1
+        val out = ArrayList<Offset>(cols * rows)
+        val startX = (w / 2f) % step
+        val startY = (h / 2f) % step
+        var y = startY
+        while (y < h) {
+            var x = startX
+            while (x < w) {
+                out.add(Offset(x, y))
+                x += step
+            }
+            y += step
+        }
+        points = out
+        return out
+    }
+}
+
 /**
  * MaterialGlass signature DotGrid backdrop in vibrant theme colors:
  * symmetrical centered dots (24dp apart) + gentle corner tonal glows so
- * real AGSL liquid glass bends the dots visibly — at 0.0% idle CPU!
+ * real AGSL liquid glass bends the dots visibly — cached into a single
+ * batched GPU drawPoints call at 0.0% idle CPU!
  */
 @Composable
 fun VersAmbientBackdrop(
@@ -120,47 +157,48 @@ fun VersAmbientBackdrop(
     )
     val glowA by animateColorAsState(accentOverride ?: palette.glowA, GlassMotion.defaultEffects(), label = "glowA")
     val glowB by animateColorAsState(palette.glowB, GlassMotion.defaultEffects(), label = "glowB")
+    val dotCache = remember { DotGridCache() }
 
-    Canvas(modifier = modifier.fillMaxSize().background(bg)) {
-        val w = size.width
-        val h = size.height
-        val glowAlpha = if (dark) 0.26f else 0.16f
-
-        drawCircle(
-            brush = Brush.radialGradient(
-                listOf(glowA.copy(alpha = glowAlpha), Color.Transparent),
-                center = Offset(w * 0.14f, h * 0.12f),
-                radius = w * 0.72f,
-            ),
-            radius = w * 0.72f,
-            center = Offset(w * 0.14f, h * 0.12f),
-        )
-        drawCircle(
-            brush = Brush.radialGradient(
-                listOf(glowB.copy(alpha = glowAlpha * 0.85f), Color.Transparent),
-                center = Offset(w * 0.88f, h * 0.86f),
-                radius = w * 0.78f,
-            ),
-            radius = w * 0.78f,
-            center = Offset(w * 0.88f, h * 0.86f),
-        )
-
-        if (showDotGrid) {
-            val step = 24.dp.toPx()
-            val radius = 2.0.dp.toPx()
-            val startX = (w / 2f) % step
-            val startY = (h / 2f) % step
-            var y = startY
-            while (y < h) {
-                var x = startX
-                while (x < w) {
-                    drawCircle(color = dot, radius = radius, center = Offset(x, y))
-                    x += step
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .drawWithCache {
+                val w = size.width
+                val h = size.height
+                val step = 24.dp.toPx()
+                val radius = 2.0.dp.toPx()
+                val cachedPoints = if (showDotGrid) dotCache.pointsFor(w, h, step) else emptyList()
+                val centerA = Offset(w * 0.14f, h * 0.12f)
+                val centerB = Offset(w * 0.88f, h * 0.86f)
+                val radiusA = w * 0.72f
+                val radiusB = w * 0.78f
+                val glowAlpha = if (dark) 0.26f else 0.16f
+                val brushA = Brush.radialGradient(
+                    listOf(glowA.copy(alpha = glowAlpha), Color.Transparent),
+                    center = centerA,
+                    radius = radiusA,
+                )
+                val brushB = Brush.radialGradient(
+                    listOf(glowB.copy(alpha = glowAlpha * 0.85f), Color.Transparent),
+                    center = centerB,
+                    radius = radiusB,
+                )
+                onDrawBehind {
+                    drawRect(bg)
+                    drawCircle(brush = brushA, radius = radiusA, center = centerA)
+                    drawCircle(brush = brushB, radius = radiusB, center = centerB)
+                    if (cachedPoints.isNotEmpty()) {
+                        drawPoints(
+                            points = cachedPoints,
+                            pointMode = PointMode.Points,
+                            color = dot,
+                            strokeWidth = radius * 2f,
+                            cap = StrokeCap.Round,
+                        )
+                    }
                 }
-                y += step
-            }
-        }
-    }
+            },
+    )
 }
 
 /** Calibration dot-grid backdrop for MaterialGlass Studio live sandbox. */
@@ -170,21 +208,28 @@ fun VersDotGridBackdrop(
     surfaceColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    Canvas(modifier = modifier.fillMaxSize().background(surfaceColor)) {
-        val spacing = 24.dp.toPx()
-        val r = 2.6.dp.toPx()
-        val startX = (size.width / 2f) % spacing
-        val startY = (size.height / 2f) % spacing
-        var y = startY
-        while (y < size.height) {
-            var x = startX
-            while (x < size.width) {
-                drawCircle(color = dotColor, radius = r, center = Offset(x, y))
-                x += spacing
-            }
-            y += spacing
-        }
-    }
+    val dotCache = remember { DotGridCache() }
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .drawWithCache {
+                val step = 24.dp.toPx()
+                val r = 2.6.dp.toPx()
+                val pts = dotCache.pointsFor(size.width, size.height, step)
+                onDrawBehind {
+                    drawRect(surfaceColor)
+                    if (pts.isNotEmpty()) {
+                        drawPoints(
+                            points = pts,
+                            pointMode = PointMode.Points,
+                            color = dotColor,
+                            strokeWidth = r * 2f,
+                            cap = StrokeCap.Round,
+                        )
+                    }
+                }
+            },
+    )
 }
 
 /**

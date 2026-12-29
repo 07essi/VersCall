@@ -77,6 +77,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.pp.jiocall.data.Account
 import com.pp.jiocall.data.ContactItem
 import com.pp.jiocall.data.GooglePhoneColors
@@ -159,50 +161,117 @@ fun DialerScreen(
         GooglePhoneColors.getRegistrationUiStatus(accounts, statuses, isDark)
     }
 
-    val matchedContacts = remember(number, contacts) {
-        if (number.isBlank()) {
-            contacts.take(40)
+    val lookupIndex = remember(contactLookup, contacts) {
+        contactLookup ?: ContactLookupIndex(contacts)
+    }
+    val dialLimit = if (number.isBlank()) 40 else 30
+    val syncMatches = remember(number, lookupIndex, dialLimit) {
+        if (lookupIndex.contacts.size <= 400 || number.isBlank()) {
+            lookupIndex.searchDial(number, limit = dialLimit)
         } else {
-            SmartDial.search(contacts, number, isDark).map { it.contact }.take(30)
+            null
         }
     }
-    val exactMatch = remember(number, contactLookup) {
-        if (number.length >= 3) contactLookup?.resolveName(number) else null
+    var asyncMatches by remember(lookupIndex) {
+        mutableStateOf(lookupIndex.searchDial("", limit = 40))
     }
-
-    fun placeAudio(target: String = number) {
-        val clean = target.ifBlank { lastNumber }
-        if (clean.isBlank()) {
-            errorMsg = "Enter a number"
-            return
+    LaunchedEffect(number, lookupIndex, dialLimit) {
+        if (syncMatches == null) {
+            asyncMatches = withContext(Dispatchers.Default) {
+                lookupIndex.searchDial(number, limit = dialLimit)
+            }
         }
-        errorMsg = onDial(clean, activeAccount?.id)
+    }
+    val matchedContacts = syncMatches ?: asyncMatches
+    val exactMatch = remember(number, lookupIndex) {
+        if (number.length >= 3) lookupIndex.resolveName(number) else null
     }
 
-    fun placeVideo(target: String = number) {
-        val clean = target.ifBlank { lastNumber }
-        if (clean.isBlank()) {
-            errorMsg = "Enter a number"
-            return
+    val placeAudio: (String) -> Unit = remember(lastNumber, activeAccount?.id, onDial) {
+        { target ->
+            val clean = target.ifBlank { lastNumber }
+            if (clean.isBlank()) {
+                errorMsg = "Enter a number"
+            } else {
+                errorMsg = onDial(clean, activeAccount?.id)
+            }
         }
-        errorMsg = onDialVideo?.invoke(clean, activeAccount?.id) ?: onDial(clean, activeAccount?.id)
     }
 
-    fun pasteFromClipboard() {
-        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        val raw = cm?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
-        val clean = raw.filter { it.isDigit() || it in "+*#" }
-        if (clean.isNotEmpty()) {
-            number = clean
+    val placeVideo: (String) -> Unit = remember(lastNumber, activeAccount?.id, onDialVideo, onDial) {
+        { target ->
+            val clean = target.ifBlank { lastNumber }
+            if (clean.isBlank()) {
+                errorMsg = "Enter a number"
+            } else {
+                errorMsg = onDialVideo?.invoke(clean, activeAccount?.id) ?: onDial(clean, activeAccount?.id)
+            }
+        }
+    }
+
+    val pasteFromClipboard: () -> Unit = remember(context) {
+        {
+            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            val clip = cm?.primaryClip
+            val raw = if (clip != null && clip.itemCount > 0) {
+                clip.getItemAt(0)?.coerceToText(context)?.toString()
+            } else {
+                null
+            }
+            val clean = extractDialableFromClipboard(raw)
+            if (clean.isNotEmpty()) {
+                number = clean
+                errorMsg = null
+            }
+        }
+    }
+
+    val copyNumber: () -> Unit = remember(context, number) {
+        {
+            if (number.isNotBlank()) {
+                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                cm?.setPrimaryClip(ClipData.newPlainText("number", number))
+            }
+        }
+    }
+
+    val onDigitCallback: (String) -> Unit = remember(haptic) {
+        { d ->
             errorMsg = null
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            number += d
         }
     }
-
-    fun copyNumber() {
-        if (number.isBlank()) return
-        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        cm?.setPrimaryClip(ClipData.newPlainText("number", number))
+    val onLongDigitCallback: (String) -> Unit = remember(haptic, onDialVoicemail, activeAccount?.id) {
+        { d ->
+            when (d) {
+                "0" -> {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    number += "+"
+                }
+                "1" -> {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onDialVoicemail?.invoke(activeAccount?.id)
+                }
+            }
+        }
     }
+    val onBackspaceCallback: () -> Unit = remember {
+        {
+            if (number.isNotEmpty()) {
+                errorMsg = null
+                number = number.dropLast(1)
+            }
+        }
+    }
+    val onClearCallback: () -> Unit = remember {
+        {
+            errorMsg = null
+            number = ""
+        }
+    }
+    val onAudioCallCurrent: () -> Unit = remember(placeAudio, number) { { placeAudio(number) } }
+    val onVideoCallCurrent: () -> Unit = remember(placeVideo, number) { { placeVideo(number) } }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -434,8 +503,8 @@ fun DialerScreen(
                         totalContacts = contacts.size,
                         query = number,
                         isDark = isDark,
-                        onPickAudio = { placeAudio(it) },
-                        onPickVideo = { placeVideo(it) },
+                        onPickAudio = placeAudio,
+                        onPickVideo = placeVideo,
                         modifier = Modifier.weight(1.08f).fillMaxHeight(),
                     )
                     GlassKeypadDeck(
@@ -444,37 +513,14 @@ fun DialerScreen(
                         errorMsg = errorMsg,
                         isDark = isDark,
                         keySize = 66.dp,
-                        onDigit = { d ->
-                            errorMsg = null
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            number += d
-                        },
-                        onLongDigit = { d ->
-                            when (d) {
-                                "0" -> {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    number += "+"
-                                }
-                                "1" -> {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onDialVoicemail?.invoke(activeAccount?.id)
-                                }
-                            }
-                        },
-                        onBackspace = {
-                            if (number.isNotEmpty()) {
-                                errorMsg = null
-                                number = number.dropLast(1)
-                            }
-                        },
-                        onClear = {
-                            errorMsg = null
-                            number = ""
-                        },
-                        onPaste = { pasteFromClipboard() },
-                        onCopy = { copyNumber() },
-                        onAudioCall = { placeAudio() },
-                        onVideoCall = { placeVideo() },
+                        onDigit = onDigitCallback,
+                        onLongDigit = onLongDigitCallback,
+                        onBackspace = onBackspaceCallback,
+                        onClear = onClearCallback,
+                        onPaste = pasteFromClipboard,
+                        onCopy = copyNumber,
+                        onAudioCall = onAudioCallCurrent,
+                        onVideoCall = onVideoCallCurrent,
                         modifier = Modifier.weight(1f).widthIn(max = 420.dp).fillMaxHeight(),
                     )
                 }
@@ -485,8 +531,8 @@ fun DialerScreen(
                     totalContacts = contacts.size,
                     query = number,
                     isDark = isDark,
-                    onPickAudio = { placeAudio(it) },
-                    onPickVideo = { placeVideo(it) },
+                    onPickAudio = placeAudio,
+                    onPickVideo = placeVideo,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
@@ -498,37 +544,14 @@ fun DialerScreen(
                         isDark = isDark,
                         keySize = 58.dp,
                         fillHeight = false,
-                        onDigit = { d ->
-                            errorMsg = null
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            number += d
-                        },
-                        onLongDigit = { d ->
-                            when (d) {
-                                "0" -> {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    number += "+"
-                                }
-                                "1" -> {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onDialVoicemail?.invoke(activeAccount?.id)
-                                }
-                            }
-                        },
-                        onBackspace = {
-                            if (number.isNotEmpty()) {
-                                errorMsg = null
-                                number = number.dropLast(1)
-                            }
-                        },
-                        onClear = {
-                            errorMsg = null
-                            number = ""
-                        },
-                        onPaste = { pasteFromClipboard() },
-                        onCopy = { copyNumber() },
-                        onAudioCall = { placeAudio() },
-                        onVideoCall = { placeVideo() },
+                        onDigit = onDigitCallback,
+                        onLongDigit = onLongDigitCallback,
+                        onBackspace = onBackspaceCallback,
+                        onClear = onClearCallback,
+                        onPaste = pasteFromClipboard,
+                        onCopy = copyNumber,
+                        onAudioCall = onAudioCallCurrent,
+                        onVideoCall = onVideoCallCurrent,
                         modifier = Modifier.fillMaxWidth().widthIn(max = 400.dp),
                     )
                 }
@@ -539,7 +562,7 @@ fun DialerScreen(
 
 @Composable
 private fun QuickContactsPane(
-    contacts: List<ContactItem>,
+    contacts: List<DialMatchItem>,
     totalContacts: Int,
     query: String,
     isDark: Boolean,
@@ -594,10 +617,17 @@ private fun QuickContactsPane(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 8.dp),
             ) {
-                items(contacts, key = { "${it.name}_${it.number}" }) { contact ->
+                items(
+                    items = contacts,
+                    key = { it.key },
+                    contentType = { "quick_contact" },
+                ) { item ->
+                    val contact = item.contact
+                    val audioClick = remember(contact.number, onPickAudio) { { onPickAudio(contact.number) } }
+                    val videoClick = remember(contact.number, onPickVideo) { { onPickVideo(contact.number) } }
                     VersSurfaceCard(
                         cornerRadius = 22.dp,
-                        onClick = { onPickAudio(contact.number) },
+                        onClick = audioClick,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
@@ -623,7 +653,7 @@ private fun QuickContactsPane(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    text = PhoneUtils.formatForDisplay(contact.number),
+                                    text = item.formattedNumber,
                                     fontFamily = VersMonoFamily,
                                     fontSize = 11.5.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -636,14 +666,14 @@ private fun QuickContactsPane(
                                     tint = MaterialTheme.colorScheme.primary,
                                     bg = MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.22f else 0.12f),
                                     contentDescription = "Video call",
-                                    onClick = { onPickVideo(contact.number) },
+                                    onClick = videoClick,
                                 )
                                 MiniActionCircle(
                                     icon = Icons.Rounded.Call,
                                     tint = Color(0xFF00B87C),
                                     bg = Color(0xFF00B87C).copy(alpha = if (isDark) 0.22f else 0.13f),
                                     contentDescription = "Call",
-                                    onClick = { onPickAudio(contact.number) },
+                                    onClick = audioClick,
                                 )
                             }
                         }
@@ -694,6 +724,9 @@ private fun GlassKeypadDeck(
     modifier: Modifier = Modifier,
 ) {
     val accent = MaterialTheme.colorScheme.primary
+    val displayNumber = remember(number) {
+        if (number.isBlank()) "Enter number" else PhoneUtils.formatForDisplay(number)
+    }
     VersSurfaceCard(
         modifier = modifier,
         cornerRadius = 36.dp,
@@ -711,7 +744,7 @@ private fun GlassKeypadDeck(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = if (number.isBlank()) "Enter number" else PhoneUtils.formatForDisplay(number),
+                    text = displayNumber,
                     fontFamily = if (number.isBlank()) VersSansFamily else VersMonoFamily,
                     fontWeight = if (number.isBlank()) FontWeight.Medium else FontWeight.SemiBold,
                     fontSize = if (number.length > 12) 22.sp else 28.sp,
@@ -763,12 +796,18 @@ private fun GlassKeypadDeck(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         row.forEach { spec ->
+                            val keyClick = remember(spec.digit, onDigit) { { onDigit(spec.digit) } }
+                            val keyLongClick: (() -> Unit)? = if (spec.digit == "0" || spec.digit == "1") {
+                                remember(spec.digit, onLongDigit) { { onLongDigit(spec.digit) } }
+                            } else {
+                                null
+                            }
                             SculptedDialKey(
                                 spec = spec,
                                 size = keySize,
                                 isDark = isDark,
-                                onClick = { onDigit(spec.digit) },
-                                onLongClick = { onLongDigit(spec.digit) },
+                                onClick = keyClick,
+                                onLongClick = keyLongClick,
                             )
                         }
                     }
@@ -786,13 +825,18 @@ private fun GlassKeypadDeck(
                 // Video button — chunky Expressive rounded blob
                 val vidInteraction = remember { MutableInteractionSource() }
                 val vidPressed by vidInteraction.collectIsPressedAsState()
-                val vidScale by animateFloatAsState(if (vidPressed) 1.12f else 1f, spring(dampingRatio = 0.55f, stiffness = 550f), label = "vs")
-                val vidCorner = if (vidPressed) 18.dp else 28.dp
+                val vidScale by animateFloatAsState(
+                    if (vidPressed) 1.06f else 1f,
+                    spring(dampingRatio = 0.72f, stiffness = 880f),
+                    label = "vs",
+                )
+                val vidRestShape = remember { RoundedCornerShape(28.dp) }
+                val vidPressedShape = remember { RoundedCornerShape(18.dp) }
                 Box(
                     modifier = Modifier
                         .size(58.dp)
                         .graphicsLayer { scaleX = vidScale; scaleY = vidScale }
-                        .clip(RoundedCornerShape(vidCorner))
+                        .clip(if (vidPressed) vidPressedShape else vidRestShape)
                         .background(MaterialTheme.colorScheme.primaryContainer)
                         .clickable(vidInteraction, null, onClick = onVideoCall),
                     contentAlignment = Alignment.Center,
@@ -810,14 +854,19 @@ private fun GlassKeypadDeck(
                 // Primary Audio Call pill — bold saturated Expressive hero
                 val callInteraction = remember { MutableInteractionSource() }
                 val callPressed by callInteraction.collectIsPressedAsState()
-                val callScale by animateFloatAsState(if (callPressed) 1.09f else 1f, spring(dampingRatio = 0.55f, stiffness = 550f), label = "cs")
-                val callCorner = if (callPressed) 20.dp else 32.dp
+                val callScale by animateFloatAsState(
+                    if (callPressed) 1.05f else 1f,
+                    spring(dampingRatio = 0.72f, stiffness = 880f),
+                    label = "cs",
+                )
+                val callRestShape = remember { RoundedCornerShape(32.dp) }
+                val callPressedShape = remember { RoundedCornerShape(20.dp) }
                 Box(
                     modifier = Modifier
                         .height(64.dp)
                         .widthIn(min = 160.dp)
                         .graphicsLayer { scaleX = callScale; scaleY = callScale }
-                        .clip(RoundedCornerShape(callCorner))
+                        .clip(if (callPressed) callPressedShape else callRestShape)
                         .background(accent)
                         .combinedClickable(
                             interactionSource = callInteraction,
@@ -848,13 +897,16 @@ private fun GlassKeypadDeck(
                 // Backspace — chunky tonal blob
                 val bsInteraction = remember { MutableInteractionSource() }
                 val bsPressed by bsInteraction.collectIsPressedAsState()
-                val bsScale by animateFloatAsState(if (bsPressed) 1.12f else 1f, spring(dampingRatio = 0.55f, stiffness = 550f), label = "bs")
-                val bsCorner = if (bsPressed) 18.dp else 28.dp
+                val bsScale by animateFloatAsState(
+                    if (bsPressed) 1.06f else 1f,
+                    spring(dampingRatio = 0.72f, stiffness = 880f),
+                    label = "bs",
+                )
                 Box(
                     modifier = Modifier
                         .size(58.dp)
                         .graphicsLayer { scaleX = bsScale; scaleY = bsScale }
-                        .clip(RoundedCornerShape(bsCorner))
+                        .clip(if (bsPressed) vidPressedShape else vidRestShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .combinedClickable(
                             interactionSource = bsInteraction,
@@ -883,17 +935,18 @@ private fun SculptedDialKey(
     size: Dp,
     isDark: Boolean,
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    // MaterialGlass/docs/motion.md §6: morph into rounded rect + scale up 1.12x on bouncy spring!
+    // Snappy Material 3 Expressive morph without sluggish overshoot during rapid dialing
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 1.12f else 1f,
-        animationSpec = spring(dampingRatio = 0.56f, stiffness = 580f),
+        targetValue = if (pressed) 1.07f else 1f,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 880f),
         label = "key_scale",
     )
-    val corner = if (pressed) 18.dp else size / 2f
+    val restShape = remember(size) { RoundedCornerShape(size / 2f) }
+    val pressedShape = remember { RoundedCornerShape(18.dp) }
     val bg = if (pressed) {
         MaterialTheme.colorScheme.primary
     } else {
@@ -901,6 +954,21 @@ private fun SculptedDialKey(
     }
     val digitColor = if (pressed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
     val subColor = digitColor.copy(alpha = 0.70f)
+
+    val clickModifier = if (onLongClick != null) {
+        Modifier.combinedClickable(
+            interactionSource = interaction,
+            indication = null,
+            onClick = onClick,
+            onLongClick = onLongClick,
+        )
+    } else {
+        Modifier.clickable(
+            interactionSource = interaction,
+            indication = null,
+            onClick = onClick,
+        )
+    }
 
     Box(
         modifier = Modifier
@@ -910,14 +978,9 @@ private fun SculptedDialKey(
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(RoundedCornerShape(corner))
+            .clip(if (pressed) pressedShape else restShape)
             .background(bg)
-            .combinedClickable(
-                interactionSource = interaction,
-                indication = null,
-                onClick = onClick,
-                onLongClick = onLongClick,
-            ),
+            .then(clickModifier),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

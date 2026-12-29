@@ -759,19 +759,61 @@ private fun MainContent(
     }
 
     Box(Modifier.fillMaxSize()) {
-        // Real MaterialGlass AGSL scope: floating navigation toolbar & glass pills refract the live aurora backdrop.
-        GlassScope(
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer { alpha = if (fullScreenDarkCall) 0f else 1f },
-            appearance = glassConfig.toAppearance(),
-        ) {
-            VersAmbientBackdrop(
-                palette = glassPalette,
-                dark = settings.darkMode,
-                showDotGrid = true,
-            )
-            Column(Modifier.fillMaxSize()) {
+        val showNavBar = (call == null || isCallMinimized) && route == null && !historyOverlayOpen
+        val hasAlert = liveIssues.any { it.severity == DiagnosticSeverity.ERROR } ||
+            healthReport?.issues?.any { it.severity == DiagnosticSeverity.ERROR } == true
+
+        // Real MaterialGlass AGSL scope wraps ONLY the static dot-grid backdrop and floating nav bar,
+        // so dialpad taps and list scrolls never re-record the screen or re-run the shader per frame.
+        if (!fullScreenDarkCall) {
+            GlassScope(
+                modifier = Modifier.fillMaxSize(),
+                appearance = glassConfig.toAppearance(),
+            ) {
+                VersAmbientBackdrop(
+                    palette = glassPalette,
+                    dark = settings.darkMode,
+                    showDotGrid = true,
+                )
+                if (showNavBar) {
+                    VersGlassFloatingNavBar(
+                        items = listOf(
+                            VersNavItem("dial", "Dial", Icons.Rounded.Dialpad),
+                            VersNavItem("recents", "Recents", Icons.Rounded.History, badgeCount = unreadMissed),
+                            VersNavItem("contacts", "Contacts", Icons.Rounded.Person),
+                            VersNavItem("doctor", "Doctor", Icons.Rounded.HealthAndSafety, alertDot = hasAlert),
+                        ),
+                        selectedIndex = pagerState.targetPage,
+                        onSelect = { index ->
+                            dismissKeyboardAndFocus()
+                            if (index == 0) dialpadExpandSignal++
+                            pagerScope.launch {
+                                if (pagerState.currentPage != index) {
+                                    pagerState.animateScrollToPage(
+                                        index,
+                                        animationSpec = tween(280, easing = FastOutSlowInEasing),
+                                    )
+                                }
+                            }
+                        },
+                        accentColor = glassPalette.seed,
+                        config = glassConfig,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding()
+                            .padding(bottom = 12.dp),
+                    )
+                }
+            }
+
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (showNavBar) Modifier.navigationBarsPadding().padding(bottom = 88.dp)
+                        else Modifier,
+                    ),
+            ) {
             val currentCall = call
 
             // Persistent One-UI Top Ongoing Call Bar visible across tabs AND Settings/Accounts/Contacts
@@ -820,10 +862,15 @@ private fun MainContent(
             ) {
                 Scaffold(
                     containerColor = Color.Transparent,
-                    contentWindowInsets = if (showTopCallBar) {
-                        ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
-                    } else {
-                        ScaffoldDefaults.contentWindowInsets
+                    contentWindowInsets = when {
+                        showTopCallBar && showNavBar ->
+                            ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal)
+                        showTopCallBar ->
+                            ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+                        showNavBar ->
+                            ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+                        else ->
+                            ScaffoldDefaults.contentWindowInsets
                     },
                     snackbarHost = {
                         if (!fullScreenDarkCall) SnackbarHost(snackbar)
@@ -914,12 +961,11 @@ private fun MainContent(
                         Modifier
                             .fillMaxSize()
                             .padding(padding)
-                            .padding(bottom = if ((call == null || isCallMinimized) && route == null && !historyOverlayOpen) 88.dp else 0.dp)
                             .focusProperties { canFocus = !fullScreenDarkCall && currentRoute == null },
                     ) {
                         HorizontalPager(
                             state = pagerState,
-                            beyondViewportPageCount = 3,
+                            beyondViewportPageCount = 0,
                             userScrollEnabled = false,
                             modifier = Modifier.fillMaxSize(),
                         ) { page ->
@@ -1161,38 +1207,6 @@ private fun MainContent(
                     }
                 }
             }
-            }
-            // Floating real-AGSL MaterialGlass navigation toolbar refracting the aurora & content behind it.
-            val hasAlert = liveIssues.any { it.severity == DiagnosticSeverity.ERROR } ||
-                healthReport?.issues?.any { it.severity == DiagnosticSeverity.ERROR } == true
-            if ((call == null || isCallMinimized) && route == null && !historyOverlayOpen) {
-                VersGlassFloatingNavBar(
-                    items = listOf(
-                        VersNavItem("dial", "Dial", Icons.Rounded.Dialpad),
-                        VersNavItem("recents", "Recents", Icons.Rounded.History, badgeCount = unreadMissed),
-                        VersNavItem("contacts", "Contacts", Icons.Rounded.Person),
-                        VersNavItem("doctor", "Doctor", Icons.Rounded.HealthAndSafety, alertDot = hasAlert),
-                    ),
-                    selectedIndex = pagerState.targetPage,
-                    onSelect = { index ->
-                        dismissKeyboardAndFocus()
-                        if (index == 0) dialpadExpandSignal++
-                        pagerScope.launch {
-                            if (pagerState.currentPage != index) {
-                                pagerState.animateScrollToPage(
-                                    index,
-                                    animationSpec = tween(280, easing = FastOutSlowInEasing),
-                                )
-                            }
-                        }
-                    },
-                    accentColor = glassPalette.seed,
-                    config = glassConfig,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .navigationBarsPadding()
-                        .padding(bottom = 12.dp),
-                )
             }
         }
 

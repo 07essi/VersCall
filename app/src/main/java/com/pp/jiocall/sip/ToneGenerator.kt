@@ -6,6 +6,7 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.util.Log
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.PI
 import kotlin.math.exp
@@ -28,6 +29,9 @@ object ToneGenerator {
     private var ringbackThread: Thread? = null
     private var ringbackTrack: AudioTrack? = null
     private var dtmfToneGen: android.media.ToneGenerator? = null
+    private val dtmfExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "ToneGenerator-DTMF").apply { isDaemon = true }
+    }
 
     fun applyCommunicationRoute(context: Context, speakerOn: Boolean) {
         val am = context.getSystemService(AudioManager::class.java) ?: return
@@ -211,7 +215,6 @@ object ToneGenerator {
         }, "ToneGenerator-CallEnd").start()
     }
 
-    @Synchronized
     fun playDtmf(digit: Char) {
         val toneType = when (digit) {
             '0' -> android.media.ToneGenerator.TONE_DTMF_0
@@ -232,20 +235,23 @@ object ToneGenerator {
             'D', 'd' -> android.media.ToneGenerator.TONE_DTMF_D
             else -> return
         }
-        runCatching {
-            val tg = dtmfToneGen ?: android.media.ToneGenerator(AudioManager.STREAM_VOICE_CALL, 45).also {
-                dtmfToneGen = it
+        dtmfExecutor.execute {
+            runCatching {
+                val tg = dtmfToneGen ?: android.media.ToneGenerator(AudioManager.STREAM_VOICE_CALL, 45).also {
+                    dtmfToneGen = it
+                }
+                tg.startTone(toneType, 160)
+            }.onFailure {
+                Log.w(TAG, "Failed to play DTMF tone: ${it.message}")
             }
-            tg.startTone(toneType, 160)
-        }.onFailure {
-            Log.w(TAG, "Failed to play DTMF tone: ${it.message}")
         }
     }
 
-    @Synchronized
     fun releaseDtmf() {
-        runCatching { dtmfToneGen?.release() }
-        dtmfToneGen = null
+        dtmfExecutor.execute {
+            runCatching { dtmfToneGen?.release() }
+            dtmfToneGen = null
+        }
     }
 
     private fun playAndroidTone(tone: Int, durationMs: Int) {

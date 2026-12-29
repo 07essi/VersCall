@@ -7,29 +7,138 @@ import com.pp.jiocall.data.PhoneUtils
 import com.pp.jiocall.data.SmartDial
 
 /**
+ * Lightweight precomputed dialer search hit with a guaranteed-unique LazyColumn key
+ * and pre-formatted phone number so typing and scrolling do zero libphonenumber work.
+ */
+@Immutable
+data class DialMatchItem(
+    val key: String,
+    val contact: ContactItem,
+    val formattedNumber: String,
+)
+
+private class DialSearchEntry(
+    val item: DialMatchItem,
+    val digitsOnly: String,
+    val startsWithPlus: Boolean,
+    val wordT9s: List<String>,
+)
+
+/**
  * O(1) indexed contact lookup table built on [kotlinx.coroutines.Dispatchers.Default]
- * so scrolling Recents / Contacts or ringing CallScreen never linearly scans all contacts
- * or invokes libphonenumber repeatedly on the main thread.
+ * so scrolling Recents / Contacts, typing on the dialpad, or ringing CallScreen never
+ * linearly scans all contacts or invokes libphonenumber repeatedly on the main thread.
  */
 @Immutable
 class ContactLookupIndex(
     val contacts: List<ContactItem>,
 ) {
     private val buckets: Map<String, List<ContactItem>>
-    val precomputedMatchesLight: List<SmartDial.ContactMatch>
-    val precomputedMatchesDark: List<SmartDial.ContactMatch>
+    private val dialEntries: List<DialSearchEntry>
+    val precomputedMatchesLight: List<SmartDial.ContactMatch> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        SmartDial.search(contacts, "", isDark = false)
+    }
+    val precomputedMatchesDark: List<SmartDial.ContactMatch> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        SmartDial.search(contacts, "", isDark = true)
+    }
 
     init {
         val grouped = HashMap<String, MutableList<ContactItem>>(contacts.size * 2)
+        val entries = ArrayList<DialSearchEntry>(contacts.size)
+        val seenKeys = HashMap<String, Int>(contacts.size)
         for (c in contacts) {
             val bucket = PhoneUtils.lookupBucket(c.number)
             if (bucket.isNotEmpty()) {
                 grouped.getOrPut(bucket) { ArrayList(2) }.add(c)
             }
+            val baseKey = "${c.id}_${c.number}_${c.name}"
+            val occ = (seenKeys[baseKey] ?: 0) + 1
+            seenKeys[baseKey] = occ
+            val uniqueKey = if (occ == 1) baseKey else "${baseKey}#$occ"
+            val formatted = if (c.number.isNotBlank()) {
+                PhoneUtils.formatForDisplay(c.number).ifEmpty { c.number }
+            } else {
+                ""
+            }
+            val digits = c.number.filter(Char::isDigit)
+            val wordT9s = extractWordT9s(c.name)
+            entries.add(
+                DialSearchEntry(
+                    item = DialMatchItem(key = uniqueKey, contact = c, formattedNumber = formatted),
+                    digitsOnly = digits,
+                    startsWithPlus = c.number.trimStart().startsWith("+"),
+                    wordT9s = wordT9s,
+                ),
+            )
         }
         buckets = grouped
-        precomputedMatchesLight = SmartDial.search(contacts, "", isDark = false)
-        precomputedMatchesDark = SmartDial.search(contacts, "", isDark = true)
+        dialEntries = entries
+    }
+
+    private fun extractWordT9s(name: String): List<String> {
+        if (name.isEmpty()) return emptyList()
+        val words = ArrayList<String>(4)
+        var wordStart = -1
+        val sb = StringBuilder()
+        for (i in 0..name.length) {
+            val isSep = i == name.length || name[i].isWhitespace()
+            if (!isSep && wordStart < 0) {
+                wordStart = i
+            } else if (isSep && wordStart >= 0) {
+                sb.setLength(0)
+                for (j in wordStart until i) {
+                    SmartDial.charToT9(name[j])?.let(sb::append)
+                }
+                if (sb.isNotEmpty()) words.add(sb.toString())
+                wordStart = -1
+            }
+        }
+        return words
+    }
+
+    /**
+     * Fast, zero-libphonenumber-per-contact dialpad T9 & digit search over precomputed entries.
+     * Exits early as soon as [limit] hits are found.
+     */
+    fun searchDial(query: String, limit: Int = 30): List<DialMatchItem> {
+        if (limit <= 0 || dialEntries.isEmpty()) return emptyList()
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
+            return dialEntries.take(limit).map { it.item }
+        }
+        val cleanQuery = trimmed.filter(Char::isDigit)
+        if (cleanQuery.isEmpty()) {
+            if (trimmed == "+") {
+                val plusFirst = ArrayList<DialMatchItem>(minOf(limit, dialEntries.size))
+                val rest = ArrayList<DialMatchItem>(minOf(limit, dialEntries.size))
+                for (entry in dialEntries) {
+                    if (entry.startsWithPlus) {
+                        plusFirst.add(entry.item)
+                        if (plusFirst.size >= limit) return plusFirst
+                    } else if (plusFirst.size + rest.size < limit) {
+                        rest.add(entry.item)
+                    }
+                }
+                return (plusFirst + rest).take(limit)
+            }
+            return dialEntries.take(limit).map { it.item }
+        }
+
+        val variants = PhoneUtils.searchDigitVariants(trimmed).ifEmpty { listOf(cleanQuery) }
+        val results = ArrayList<DialMatchItem>(minOf(limit, 32))
+        for (entry in dialEntries) {
+            val t9Hit = entry.wordT9s.any { it.startsWith(cleanQuery) }
+            val numHit = if (t9Hit) {
+                true
+            } else {
+                variants.any { entry.digitsOnly.contains(it) }
+            }
+            if (numHit) {
+                results.add(entry.item)
+                if (results.size >= limit) break
+            }
+        }
+        return results
     }
 
     fun resolveContact(number: String): ContactItem? {

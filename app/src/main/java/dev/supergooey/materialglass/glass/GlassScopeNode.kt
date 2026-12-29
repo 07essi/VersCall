@@ -202,6 +202,17 @@ private fun GlassElementNode.memberIn(root: LayoutCoordinates, density: Density)
 private class GlassBatchRenderer(private val surface: GlassBackdrop.Surface) {
     private val shader: RuntimeShader? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) RuntimeShader(GlassShaderSource) else null
+    private val centersBuf = FloatArray(MAX_GLASS_SHAPES * 2)
+    private val halfSizesBuf = FloatArray(MAX_GLASS_SHAPES * 2)
+    private val radiiBuf = FloatArray(MAX_GLASS_SHAPES * 4)
+    private val tintsBuf = FloatArray(MAX_GLASS_SHAPES * 4)
+    private val mergesBuf = FloatArray(MAX_GLASS_SHAPES)
+    private var cachedEffect: android.graphics.RenderEffect? = null
+    private var lastShapes: List<GlassBounds>? = null
+    private var lastAppearance: GlassAppearance? = null
+    private var lastBlurRadiusPx: Float = -1f
+    private var lastBounds: IntRect? = null
+    private var lastDensity: Float = -1f
 
     fun DrawScope.draw(batch: GlassBatch, appearance: GlassAppearance, scopeBounds: IntRect) {
         val shaderEnabled = appearance.strength > 0f || appearance.aberration > 0f || appearance.blurRadius > 0.dp
@@ -254,9 +265,33 @@ private class GlassBatchRenderer(private val surface: GlassBackdrop.Surface) {
         blurRadiusPx: Float,
         bounds: IntRect,
     ) {
-        shader.setGlassAppearanceUniforms(this, appearance)
-        shader.setGlassGeometryUniforms(shapes, Offset(bounds.left.toFloat(), bounds.top.toFloat()))
-        with(surface) { draw(bounds, glassRenderEffect(shader, blurRadiusPx)) }
+        val effect = cachedEffect?.takeIf {
+            lastShapes == shapes &&
+                lastAppearance == appearance &&
+                lastBlurRadiusPx == blurRadiusPx &&
+                lastBounds == bounds &&
+                lastDensity == density
+        } ?: run {
+            shader.setGlassAppearanceUniforms(this, appearance)
+            shader.setGlassGeometryUniforms(
+                shapes = shapes,
+                origin = Offset(bounds.left.toFloat(), bounds.top.toFloat()),
+                centers = centersBuf,
+                halfSizes = halfSizesBuf,
+                radii = radiiBuf,
+                tints = tintsBuf,
+                merges = mergesBuf,
+            )
+            glassRenderEffect(shader, blurRadiusPx).also { created ->
+                cachedEffect = created
+                lastShapes = shapes
+                lastAppearance = appearance
+                lastBlurRadiusPx = blurRadiusPx
+                lastBounds = bounds
+                lastDensity = density
+            }
+        }
+        with(surface) { draw(bounds, effect) }
     }
 
     fun release() = surface.release()

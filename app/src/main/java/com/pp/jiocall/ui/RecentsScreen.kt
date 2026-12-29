@@ -169,7 +169,7 @@ fun RecentsScreen(
             null
         }
     }
-    var asyncFiltered by remember { mutableStateOf(filterRecentsItems(sourceItems, searchQuery, activeFilter)) }
+    var asyncFiltered by remember { mutableStateOf(emptyList<RecentsItemUi>()) }
     LaunchedEffect(sourceItems, searchQuery, activeFilter) {
         if (syncFiltered == null) {
             asyncFiltered = withContext(Dispatchers.Default) {

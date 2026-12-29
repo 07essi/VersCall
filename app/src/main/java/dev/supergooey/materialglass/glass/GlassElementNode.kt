@@ -1,10 +1,12 @@
 package dev.supergooey.materialglass.glass
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
@@ -12,6 +14,7 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 
 internal data class GlassElement(
     val scope: GlassScopeImpl,
@@ -67,6 +70,8 @@ internal class GlassElementNode(
         private set
     var contentLayer: GraphicsLayer? = null
         private set
+    private var lastPosition: Offset? = null
+    private var lastSize: IntSize? = null
 
     override fun onAttach() {
         scope.register(this)
@@ -75,6 +80,8 @@ internal class GlassElementNode(
     override fun onDetach() {
         scope.unregister(this)
         coordinates = null
+        lastPosition = null
+        lastSize = null
         contentLayer?.let { currentValueOf(LocalGraphicsContext).releaseGraphicsLayer(it) }
         contentLayer = null
     }
@@ -106,7 +113,13 @@ internal class GlassElementNode(
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
         this.coordinates = coordinates
-        scope.invalidate()
+        val pos = coordinates.positionInRoot()
+        val sz = coordinates.size
+        if (pos != lastPosition || sz != lastSize) {
+            lastPosition = pos
+            lastSize = sz
+            scope.invalidate()
+        }
     }
 
     override fun ContentDrawScope.draw() {

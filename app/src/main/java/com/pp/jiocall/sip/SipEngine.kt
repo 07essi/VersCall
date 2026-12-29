@@ -506,9 +506,11 @@ class SipEngine(private val context: Context, private val store: Store) {
         active?.recording == true
     }
 
-    fun sendDtmf(digit: Char) = synchronized(lock) {
+    fun sendDtmf(digit: Char) {
         ToneGenerator.playDtmf(digit)
-        active?.let { agentFor(it)?.sendDtmf(it, digit) }
+        synchronized(lock) {
+            active?.let { agentFor(it)?.sendDtmf(it, digit) }
+        }
     }
 
     /**
