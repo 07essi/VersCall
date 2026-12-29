@@ -1,549 +1,1427 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="dark" data-palette="teal">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VersCall — Liquid-Glass VoIP &amp; HD Video Calling for Android</title>
-<meta name="description" content="VersCall (com.vers.call v1.0.0) is a liquid-glass VoIP and HD video dialer for Android powered by Rust and PJSIP. Works with JioFiber, AirFiber, Airtel, BSNL, and any SIP provider.">
-<meta name="theme-color" content="#03100e">
-<link rel="canonical" href="https://07essi.github.io/VersCall/">
-<link rel="icon" href="logo.png" type="image/png">
-<meta property="og:type" content="website">
-<meta property="og:title" content="VersCall — Liquid-Glass VoIP for Android">
-<meta property="og:description" content="Your fiber landline in your pocket. JioFiber, AirFiber, Airtel, BSNL &amp; any SIP with Rust health diagnostics, native Android Telecom, and six live liquid-glass themes.">
-<meta property="og:url" content="https://07essi.github.io/VersCall/">
-<meta property="og:image" content="https://07essi.github.io/VersCall/logo.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="VersCall — Liquid-Glass VoIP for Android">
-<meta name="twitter:description" content="com.vers.call v1.0.0 · Liquid-glass VoIP calling with Rust Health Doctor, native Telecom, and 4-digit App Lock.">
-<meta name="twitter:image" content="https://07essi.github.io/VersCall/logo.png">
-<style>
-  :root{
-    --bg:#03100e;
-    --bg2:#06201b;
-    --card:rgba(255,255,255,.055);
-    --card-brd:rgba(140,255,220,.16);
-    --card-brd-hi:rgba(140,255,220,.42);
-    --text:#eafff8;
-    --muted:#a7cfc4;
-    --accent:#2ee6a8;
-    --accent2:#38bdf8;
-    --radius:22px;
-    --mono:"JetBrains Mono","Fira Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
-    color:var(--text);
-    line-height:1.6;
-    overflow-x:hidden;
-    min-height:100vh;
-    background:
-      radial-gradient(900px 500px at 15% -5%,rgba(46,230,168,.20),transparent 60%),
-      radial-gradient(800px 500px at 90% 0%,rgba(56,189,248,.16),transparent 60%),
-      radial-gradient(700px 600px at 50% 110%,rgba(46,230,168,.10),transparent 60%),
-      linear-gradient(180deg,var(--bg2),var(--bg) 42%);
-  }
-  a{color:var(--accent);text-decoration:none}
-  a:hover{text-decoration:underline}
-  a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
-  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
-  code{font-family:var(--mono);font-size:.82em;color:var(--accent);background:rgba(46,230,168,.1);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
-  pre code{background:none;padding:0;color:inherit;font-size:inherit;border-radius:0}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VersCall — Liquid-Glass VoIP &amp; HD Video Calling for Android</title>
+  <meta name="description" content="VersCall (com.vers.call v1.0.0) brings your JioFiber, AirFiber, Airtel, BSNL, or SIP landline to Android with PJSIP, native Rust diagnostics, Android Telecom integration, and six live liquid-glass themes." />
+  <meta name="theme-color" content="#0b0e11" id="meta-theme-color" />
+  <link rel="canonical" href="https://07essi.github.io/VersCall/" />
+  <link rel="icon" href="logo.png" type="image/png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="VersCall" />
+  <meta property="og:title" content="VersCall — Liquid-Glass VoIP for Android" />
+  <meta property="og:description" content="Your fiber landline, rebuilt in liquid glass. Rust Health Doctor, PJSIP HD calling, native Android Telecom, and 4-digit App Lock." />
+  <meta property="og:url" content="https://07essi.github.io/VersCall/" />
+  <meta property="og:image" content="https://07essi.github.io/VersCall/logo.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="VersCall — Liquid-Glass VoIP for Android" />
+  <meta name="twitter:description" content="com.vers.call v1.0.0 · JioFiber, AirFiber, Airtel, BSNL &amp; any SIP · MIT open source." />
+  <meta name="twitter:image" content="https://07essi.github.io/VersCall/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
 
-  nav{
-    position:sticky;top:0;z-index:50;
-    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-    background:rgba(3,16,14,.76);
-    border-bottom:1px solid var(--card-brd);
-  }
-  .nav-in{display:flex;align-items:center;gap:18px;padding:12px 20px;max-width:1100px;margin:0 auto}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.12rem;color:var(--text)}
-  .brand:hover{text-decoration:none}
-  .brand img{width:34px;height:34px;border-radius:10px;display:block}
-  .nav-links{display:flex;gap:18px;margin-left:auto;align-items:center;flex-wrap:wrap}
-  .nav-links a{color:var(--muted);font-weight:600;font-size:.93rem}
-  .nav-links a:hover{color:var(--text);text-decoration:none}
-  .gh-btn{
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    color:#03211a!important;padding:8px 16px;border-radius:999px;font-weight:800;
-  }
+  <script>
+    (() => {
+      const d = document.documentElement;
+      try {
+        const savedTheme = localStorage.getItem("verscall-theme");
+        if (savedTheme === "light" || savedTheme === "dark") d.dataset.theme = savedTheme;
+        const savedPal = localStorage.getItem("verscall-palette");
+        if (savedPal && ["teal","green","blue","purple","coral","pink"].includes(savedPal)) d.dataset.palette = savedPal;
+      } catch {}
+      const mc = document.getElementById("meta-theme-color");
+      if (mc) mc.content = d.dataset.theme === "light" ? "#fbfbfa" : "#0b0e11";
 
-  .hero{text-align:center;padding:68px 20px 36px}
-  .hero .logo{
-    width:118px;height:118px;border-radius:30px;
-    box-shadow:0 24px 60px rgba(46,230,168,.35),0 0 0 1px var(--card-brd);
-  }
-  .hero h1{
-    font-size:clamp(2.7rem,7vw,4.5rem);font-weight:900;letter-spacing:-.025em;
-    margin:20px 0 6px;
-    background:linear-gradient(92deg,#fff,var(--accent) 55%,var(--accent2));
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-  .hero .tag{font-size:clamp(1.04rem,2.6vw,1.32rem);color:var(--muted);max-width:690px;margin:0 auto}
-  .meta-pill{
-    display:inline-flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;
-    margin:20px auto 0;padding:8px 16px;border-radius:999px;
-    background:rgba(255,255,255,.045);border:1px solid var(--card-brd);
-    font-size:.86rem;color:var(--muted);font-family:var(--mono);
-  }
-  .meta-pill b{color:var(--text)}
-  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px auto 6px}
-  .chip{padding:7px 15px;border-radius:999px;font-weight:700;font-size:.9rem;background:var(--card);border:1px solid var(--card-brd);backdrop-filter:blur(10px)}
-  .chip b{color:var(--accent)}
-  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    padding:13px 26px;border-radius:999px;font-weight:800;font-size:.98rem;
-    transition:transform .16s ease,filter .16s ease;cursor:pointer;border:none;
-  }
-  .btn:hover{text-decoration:none;transform:translateY(-2px);filter:brightness(1.07)}
-  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#03211a;box-shadow:0 14px 34px rgba(46,230,168,.32)}
-  .btn-ghost{background:var(--card);border:1px solid var(--card-brd);color:var(--text);backdrop-filter:blur(10px)}
-  .btn svg{width:18px;height:18px;flex-shrink:0}
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const skip = reduce || !!location.hash || /[?&](?:skip|no-intro)\b/.test(location.search);
+      let seen = false;
+      try { seen = sessionStorage.getItem("verscall-intro-seen") === "1"; } catch {}
+      d.classList.add("js");
+      if (!skip && !seen) {
+        d.classList.add("intro-active");
+        setTimeout(() => {
+          d.classList.remove("intro-active");
+          d.classList.add("intro-done");
+        }, 4200);
+      } else {
+        d.classList.add("intro-done");
+      }
+    })();
+  </script>
 
-  img,video{max-width:100%}
-  .demo{padding:30px 20px 8px;text-align:center}
-  .demo p{color:var(--muted);margin-top:14px;font-size:.96rem}
-  .demo video{
-    display:block;width:100%;max-width:900px;aspect-ratio:16/9;height:auto;
-    object-fit:cover;border-radius:24px;margin:16px auto 0;
-    border:1px solid var(--card-brd);background:#000;
-    box-shadow:0 26px 70px rgba(0,0,0,.45);
-  }
+  <style>
+    :root {
+      color-scheme: dark;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-fast: 160ms;
+      --t-base: 280ms;
+      --t-slow: 460ms;
 
-  section{padding:64px 0 8px}
-  .sec-head{text-align:center;margin-bottom:34px}
-  .sec-head h2{font-size:clamp(1.75rem,4.5vw,2.45rem);font-weight:900;letter-spacing:-.015em}
-  .sec-head p{color:var(--muted);max-width:660px;margin:8px auto 0}
+      --page: #0b0e11;
+      --soft: #11161b;
+      --raised: #161c22;
+      --term-bg: #0f1318;
+      --term-bar: #161c22;
+      --line: #242c34;
+      --line-strong: #36414b;
+      --ink: #edf2f6;
+      --muted: #93a0ac;
+      --subtle: #6e7b88;
+      --article: #c7d1db;
+      --pill-bg: rgba(17, 22, 27, 0.78);
 
-  .glass{
-    background:var(--card);border:1px solid var(--card-brd);
-    border-radius:var(--radius);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
-  }
+      --accent: #2ee6a8;
+      --accent-2: #38bdf8;
+      --accent-ink: #051611;
+      --tint: rgba(46, 230, 168, 0.11);
+      --accent-ring: rgba(46, 230, 168, 0.34);
 
-  .specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-  .spec{padding:20px 16px;text-align:center}
-  .spec .lbl{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:6px;font-weight:700}
-  .spec .val{font-size:1rem;font-weight:800;font-family:var(--mono);color:var(--text);white-space:nowrap}
-  .spec .val.hi{color:var(--accent)}
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
-  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-  .card{padding:22px;transition:transform .16s ease,border-color .16s ease}
-  .card:hover{transform:translateY(-4px);border-color:var(--card-brd-hi)}
-  .card .ico{
-    width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;
-    margin-bottom:14px;color:var(--accent);
-    background:rgba(46,230,168,.12);border:1px solid rgba(46,230,168,.24);
-  }
-  .card .ico svg{width:22px;height:22px}
-  .card h3{font-size:1.1rem;margin-bottom:7px}
-  .card p{color:var(--muted);font-size:.95rem}
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+      --wrap: 1120px;
+    }
 
-  .shots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-  .shot{overflow:hidden;padding:8px;transition:transform .16s ease,border-color .16s ease}
-  .shot:hover{transform:translateY(-4px);border-color:var(--card-brd-hi)}
-  .shot button{display:block;width:100%;background:none;border:none;cursor:zoom-in;padding:0;color:inherit;text-align:left}
-  .shot img{width:100%;aspect-ratio:720/1520;object-fit:cover;border-radius:14px;display:block;background:#020a08}
-  .shot figcaption{padding:9px 4px 3px;font-weight:700;font-size:.86rem;color:var(--muted);text-align:center}
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page: #fbfbfa;
+      --soft: #f4f4f0;
+      --raised: #ffffff;
+      --term-bg: #12161b;
+      --term-bar: #1b2229;
+      --line: #e3e3de;
+      --line-strong: #cacac2;
+      --ink: #161615;
+      --muted: #64645e;
+      --subtle: #87877f;
+      --article: #34342f;
+      --pill-bg: rgba(251, 251, 250, 0.84);
+      --tint: rgba(14, 159, 118, 0.10);
+      --accent-ring: rgba(14, 159, 118, 0.32);
+    }
 
-  .table-box{overflow-x:auto;padding:8px}
-  table{width:100%;border-collapse:collapse;min-width:540px}
-  th,td{text-align:left;padding:16px 18px}
-  thead th{color:var(--accent);font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--card-brd)}
-  tbody tr{border-bottom:1px solid rgba(140,255,220,.08)}
-  tbody tr:last-child{border-bottom:none}
-  tbody td:first-child{font-weight:800;white-space:nowrap;color:var(--text)}
-  tbody td{color:var(--muted)}
-  tbody td b{color:var(--text)}
+    /* Six live VersCall glass palettes */
+    :root[data-palette="teal"]   { --accent: #2ee6a8; --accent-2: #38bdf8; --accent-ink: #051a14; --tint: rgba(46, 230, 168, .12); --accent-ring: rgba(46, 230, 168, .36); }
+    :root[data-palette="green"]  { --accent: #4ade80; --accent-2: #2dd4bf; --accent-ink: #06210f; --tint: rgba(74, 222, 128, .12); --accent-ring: rgba(74, 222, 128, .36); }
+    :root[data-palette="blue"]   { --accent: #4cc3ff; --accent-2: #818cf8; --accent-ink: #041928; --tint: rgba(76, 195, 255, .12); --accent-ring: rgba(76, 195, 255, .36); }
+    :root[data-palette="purple"] { --accent: #b794f4; --accent-2: #ec4899; --accent-ink: #1c0c34; --tint: rgba(183, 148, 244, .13); --accent-ring: rgba(183, 148, 244, .38); }
+    :root[data-palette="coral"]  { --accent: #fb8a62; --accent-2: #fbbf24; --accent-ink: #290e04; --tint: rgba(251, 138, 98, .13); --accent-ring: rgba(251, 138, 98, .38); }
+    :root[data-palette="pink"]   { --accent: #f472b6; --accent-2: #a78bfa; --accent-ink: #2a0719; --tint: rgba(244, 114, 182, .13); --accent-ring: rgba(244, 114, 182, .38); }
 
-  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-  .step{padding:24px}
-  .step .num{
-    width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;
-    font-weight:900;font-size:1.05rem;color:#03211a;margin-bottom:14px;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-  }
-  .step h3{margin-bottom:6px;font-size:1.08rem}
-  .step p{color:var(--muted);font-size:.95rem}
+    :root[data-theme="light"][data-palette="teal"]   { --accent: #0f8a68; --accent-2: #0284c7; --accent-ink: #ffffff; }
+    :root[data-theme="light"][data-palette="green"]  { --accent: #15803d; --accent-2: #0f766e; --accent-ink: #ffffff; }
+    :root[data-theme="light"][data-palette="blue"]   { --accent: #0369a1; --accent-2: #4f46e5; --accent-ink: #ffffff; }
+    :root[data-theme="light"][data-palette="purple"] { --accent: #6d28d9; --accent-2: #be185d; --accent-ink: #ffffff; }
+    :root[data-theme="light"][data-palette="coral"]  { --accent: #c2410c; --accent-2: #b45309; --accent-ink: #ffffff; }
+    :root[data-theme="light"][data-palette="pink"]   { --accent: #be185d; --accent-2: #6d28d9; --accent-ink: #ffffff; }
 
-  .dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:18px}
-  .dl{padding:26px 22px;text-align:center;display:flex;flex-direction:column}
-  .dl h3{font-size:1.18rem;margin-bottom:3px}
-  .dl .dl-meta{font-family:var(--mono);font-size:.82rem;color:var(--accent);margin-bottom:6px}
-  .dl p{color:var(--muted);font-size:.92rem;margin-bottom:16px;flex:1}
-  .dl .btn{width:100%;padding:12px 18px}
-  .dl.recommended{
-    border-color:rgba(46,230,168,.55);
-    background:linear-gradient(170deg,rgba(46,230,168,.14),rgba(255,255,255,.04));
-  }
-  .badge{
-    display:inline-block;align-self:center;font-size:.7rem;font-weight:800;letter-spacing:.06em;
-    text-transform:uppercase;color:#03211a;background:var(--accent);
-    border-radius:999px;padding:3px 10px;margin-bottom:10px;
-  }
-  .sha-btn{
-    margin-top:10px;background:rgba(255,255,255,.04);border:1px solid rgba(140,255,220,.14);
-    color:var(--muted);font-family:var(--mono);font-size:.73rem;
-    padding:5px 10px;border-radius:999px;cursor:pointer;transition:border-color .15s,color .15s;
-  }
-  .sha-btn:hover{border-color:var(--card-brd-hi);color:var(--text)}
-  .sha{text-align:center;color:var(--muted);margin-top:20px;font-size:.93rem}
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    body {
+      background: var(--page);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background var(--t-base) var(--ease), color var(--t-base) var(--ease);
+    }
 
-  .code-card{padding:26px}
-  pre{
-    background:rgba(0,0,0,.42);border:1px solid rgba(140,255,220,.14);
-    border-radius:14px;padding:16px 18px;overflow-x:auto;
-    font-family:var(--mono);font-size:.87rem;line-height:1.65;color:#d6fff1;margin-top:14px;
-  }
-  .code-note{color:var(--muted);font-size:.92rem;margin-top:12px}
+    a { color: var(--accent); text-decoration: none; text-underline-offset: 0.22em; }
+    a:hover { text-decoration: underline; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    img, video { max-width: 100%; }
+    code, pre { font-family: var(--font-mono); }
+    code {
+      font-size: 0.84em;
+      color: var(--accent);
+      background: var(--tint);
+      padding: 0.12em 0.42em;
+      border-radius: 5px;
+      overflow-wrap: anywhere;
+    }
+    pre code { background: none; padding: 0; color: inherit; font-size: inherit; border-radius: 0; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    ::selection { background: var(--accent-ring); color: var(--ink); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .faq{max-width:840px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-  summary{
-    cursor:pointer;list-style:none;padding:19px 24px;font-weight:800;font-size:1.01rem;
-    display:flex;justify-content:space-between;align-items:center;gap:16px;
-  }
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"+";font-size:1.4rem;color:var(--accent);font-weight:400;line-height:1}
-  details[open] summary::after{content:"\2212"}
-  details .ans{padding:0 24px 20px;color:var(--muted);font-size:.96rem}
+    .container { width: min(var(--wrap), calc(100% - 2.5rem)); margin-inline: auto; }
 
-  .credits{max-width:560px;margin:0 auto}
-  .credit-card{padding:24px 28px;text-align:center}
-  .credit-card .role{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:800;margin-bottom:4px}
-  .credit-card h3{font-size:1.12rem;margin-bottom:4px}
-  .credit-card p{color:var(--muted);font-size:.93rem}
+    /* ---------- Intro Gate (adamperlis.com signature terminal + liquid chrome) ---------- */
+    .intro-gate {
+      position: fixed; inset: 0; z-index: 200;
+      display: none; align-items: center; justify-content: center; padding: 1.5rem;
+      background: #070a0d;
+      opacity: 1;
+      transition: opacity 480ms var(--ease), visibility 480ms var(--ease);
+    }
+    html.intro-active .intro-gate { display: flex; }
+    html.intro-active body { overflow: hidden; }
+    html.intro-done .intro-gate.is-closing { display: flex; opacity: 0; visibility: hidden; pointer-events: none; }
+    .intro-chrome {
+      position: absolute; width: min(560px, 92vw); aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255,255,255,0.22), transparent 36%),
+        radial-gradient(circle at 65% 68%, var(--accent-ring), transparent 48%),
+        conic-gradient(from 40deg, rgba(255,255,255,0.06), rgba(46,230,168,0.16), rgba(56,189,248,0.12), rgba(255,255,255,0.06));
+      filter: blur(44px);
+      opacity: 0.72;
+      animation: chrome-spin 12s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes chrome-spin { to { transform: rotate(360deg); } }
+    .intro-panel {
+      position: relative; width: min(520px, 100%);
+      border: 1px solid #26303a; border-radius: var(--radius-lg);
+      background: rgba(15, 19, 24, 0.90);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .intro-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 1rem; border-bottom: 1px solid #242d36;
+      font-family: var(--font-mono); font-size: 0.76rem; color: #8c98a4;
+    }
+    .dots { display: inline-flex; gap: 6px; }
+    .dots i { width: 9px; height: 9px; border-radius: 50%; background: #36414b; display: block; }
+    .intro-body {
+      padding: 1.25rem 1.25rem 1.4rem;
+      font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.85; color: #d9e2ea;
+      min-height: 168px;
+    }
+    .intro-line { opacity: 0; transform: translateY(6px); transition: opacity 240ms var(--ease), transform 240ms var(--ease); }
+    .intro-line.on { opacity: 1; transform: translateY(0); }
+    .intro-ok { color: #2ee6a8; font-weight: 600; }
+    .intro-dim { color: #7e8b97; }
+    .intro-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.7rem 1rem; border-top: 1px solid #242d36;
+      font-size: 0.8rem; color: #8c98a4;
+    }
+    .skip-btn {
+      background: transparent; border: 1px solid #36414b; color: #edf2f6;
+      border-radius: 999px; padding: 0.3rem 0.85rem; font-size: 0.78rem; font-weight: 600;
+      transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    }
+    .skip-btn:hover { background: #1e262f; border-color: #4f5c69; }
 
-  .note{max-width:880px;margin:52px auto 0;padding:20px 24px;text-align:center;color:var(--muted);font-size:.91rem}
+    /* ---------- Floating Centered Glass Pill Header (adamperlis.com + rea.tools) ---------- */
+    .site-nav-wrap {
+      position: fixed; inset-inline: 0; top: 0; z-index: 80;
+      display: flex; justify-content: center;
+      padding: 0.85rem 1rem 0;
+      pointer-events: none;
+    }
+    .site-nav {
+      pointer-events: auto;
+      display: flex; align-items: center; gap: 0.35rem;
+      max-width: 100%;
+      padding: 0.35rem 0.45rem 0.35rem 0.65rem;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.18);
+    }
+    .nav-brand {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      color: var(--ink); font-weight: 700; font-size: 0.92rem; letter-spacing: -0.02em;
+      padding: 0.35rem 0.65rem 0.35rem 0.25rem; white-space: nowrap;
+    }
+    .nav-brand:hover { text-decoration: none; }
+    .nav-brand img { width: 24px; height: 24px; border-radius: 7px; display: block; }
+    .nav-sep { width: 1px; height: 18px; background: var(--line); margin-inline: 0.15rem; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 0.1rem; }
+    .nav-links a {
+      color: var(--muted); font-size: 0.84rem; font-weight: 500;
+      padding: 0.42rem 0.72rem; border-radius: 999px; white-space: nowrap;
+      transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+    }
+    .nav-links a:hover, .nav-links a[aria-current="true"] {
+      color: var(--ink); background: var(--tint); text-decoration: none;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 0.25rem; margin-left: 0.2rem; }
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 999px;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    }
+    .icon-btn:hover { color: var(--ink); background: var(--soft); border-color: var(--line); text-decoration: none; }
+    .icon-btn svg { width: 17px; height: 17px; display: block; }
+    :root[data-theme="dark"] .ico-moon { display: none; }
+    :root[data-theme="light"] .ico-sun { display: none; }
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.42rem 0.9rem; border-radius: 999px;
+      background: var(--accent); color: var(--accent-ink);
+      font-size: 0.82rem; font-weight: 700; white-space: nowrap;
+      transition: transform var(--t-fast) var(--ease), filter var(--t-fast) var(--ease);
+    }
+    .nav-cta:hover { text-decoration: none; filter: brightness(1.06); transform: translateY(-1px); }
 
-  footer{margin-top:58px;border-top:1px solid var(--card-brd);background:rgba(3,16,14,.64);backdrop-filter:blur(12px)}
-  .foot{max-width:1100px;margin:0 auto;padding:28px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;color:var(--muted);font-size:.92rem}
-  .foot .brand{font-size:1rem}
+    /* ---------- Hero (rea.tools structure + adamperlis.com editorial restraint) ---------- */
+    .hero {
+      position: relative;
+      padding: clamp(6.4rem, 13vh, 9rem) 0 clamp(2.8rem, 6vh, 4rem);
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0 0 auto 0; height: 640px; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(640px 380px at 22% 14%, var(--tint), transparent 68%),
+        radial-gradient(560px 340px at 80% 10%, rgba(56, 189, 248, 0.11), transparent 70%),
+        radial-gradient(circle, var(--line) 1px, transparent 1px);
+      background-size: auto, auto, 26px 26px;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.22) 68%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.22) 68%, transparent 100%);
+    }
+    .hero-inner { position: relative; z-index: 1; text-align: center; }
+    .announce {
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      padding: 0.38rem 0.9rem; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--pill-bg);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted);
+      margin-bottom: 1.75rem;
+      transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    }
+    .announce:hover { border-color: var(--line-strong); color: var(--ink); text-decoration: none; }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--tint); }
+    .hero h1 {
+      font-size: clamp(2.65rem, 6.4vw, 5rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      text-wrap: balance;
+      max-width: 15ch;
+      margin: 0 auto 1.3rem;
+    }
+    .hero h1 .muted { display: block; color: var(--muted); font-weight: 600; }
+    .hero-lede {
+      font-size: clamp(1.02rem, 2vw, 1.2rem);
+      color: var(--article);
+      max-width: 58ch;
+      margin: 0 auto 1.75rem;
+      line-height: 1.62;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.85rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      min-height: 46px; padding: 0 1.35rem; border-radius: var(--radius-md);
+      font-weight: 600; font-size: 0.94rem; border: 1px solid transparent;
+      transition: transform var(--t-fast) var(--ease), background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), filter var(--t-fast) var(--ease);
+    }
+    .btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { text-decoration: none; transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-quiet {
+      color: var(--ink); border-color: var(--line); background: var(--raised);
+    }
+    .btn-quiet:hover { text-decoration: none; border-color: var(--line-strong); background: var(--soft); transform: translateY(-1px); }
+    .hero-sublinks {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.65rem 1.25rem;
+      margin-top: 1.3rem; font-size: 0.85rem; color: var(--muted);
+    }
+    .hero-sublinks a, .hero-sublinks button {
+      color: var(--muted); background: none; border: 0; padding: 0;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .hero-sublinks a:hover, .hero-sublinks button:hover { color: var(--ink); text-decoration: underline; }
 
-  dialog#lightbox{
-    margin:auto;padding:0;border:1px solid var(--card-brd);border-radius:18px;
-    background:rgba(3,16,14,.94);color:var(--text);max-width:min(94vw,1120px);
-    box-shadow:0 30px 90px rgba(0,0,0,.75);
-  }
-  dialog#lightbox::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(6px)}
-  dialog#lightbox img{display:block;width:100%;max-height:82vh;object-fit:contain;border-radius:16px 16px 0 0}
-  .lb-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px}
-  .lb-bar span{font-weight:700;font-size:.94rem;color:var(--muted)}
-  .lb-close{
-    background:var(--card);border:1px solid var(--card-brd);color:var(--text);
-    padding:6px 14px;border-radius:999px;font-weight:700;cursor:pointer;
-  }
+    /* ---------- Setup & Verify Split Panel (signature rea.tools card!) ---------- */
+    .setup-panel {
+      margin-top: 3rem;
+      padding: clamp(1.35rem, 3vw, 2.2rem);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--line);
+      background: var(--soft);
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: clamp(1.5rem, 3vw, 2.5rem);
+      text-align: left;
+    }
+    .setup-panel > *, .lab-grid > * { min-width: 0; }
+    .announce { max-width: 100%; }
+    .setup-panel h2 { font-size: 1.35rem; letter-spacing: -0.025em; margin-bottom: 0.4rem; }
+    .setup-panel .sub { color: var(--muted); font-size: 0.93rem; margin-bottom: 1.1rem; }
 
-  @media (max-width:980px){
-    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .shots{grid-template-columns:repeat(3,minmax(0,1fr))}
-  }
-  @media (max-width:720px){
-    .nav-links a:not(.gh-btn){display:none}
-    .hero{padding-top:46px}
-    section{padding-top:48px}
-    .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
-  }
-  @media (max-width:520px){
-    .grid{grid-template-columns:1fr}
-    .spec .val{white-space:normal}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *{scroll-behavior:auto!important;transition:none!important}
-  }
-</style>
+    .terminal {
+      border: 1px solid #26303a;
+      border-radius: var(--radius-md);
+      background: var(--term-bg);
+      color: #e6edf3;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+      padding: 0.55rem 0.8rem;
+      background: var(--term-bar);
+      border-bottom: 1px solid #26303a;
+      font-family: var(--font-mono); font-size: 0.74rem; color: #91a0ae;
+    }
+    .term-left { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+    .term-modes { display: inline-flex; gap: 0.2rem; background: rgba(0,0,0,0.28); padding: 2px; border-radius: 6px; }
+    .term-modes button {
+      border: 0; background: transparent; color: #91a0ae; font-size: 0.72rem;
+      font-family: var(--font-mono); padding: 0.22rem 0.52rem; border-radius: 4px;
+      transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    }
+    .term-modes button[aria-pressed="true"] { background: #26313c; color: #f0f6fc; }
+    .copy-btn {
+      border: 1px solid #34414e; background: #1d252e; color: #e6edf3;
+      border-radius: 5px; padding: 0.25rem 0.6rem; font-size: 0.73rem; font-family: var(--font-mono);
+      transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    }
+    .copy-btn:hover { background: #28333f; border-color: #4f6070; }
+    .term-code {
+      padding: 1rem 1.05rem;
+      font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.72;
+      overflow-x: auto; white-space: pre;
+      scrollbar-width: thin; scrollbar-color: #36414b transparent;
+    }
+    .term-code::-webkit-scrollbar, .lab-code pre::-webkit-scrollbar { height: 6px; }
+    .term-code::-webkit-scrollbar-track, .lab-code pre::-webkit-scrollbar-track { background: transparent; }
+    .term-code::-webkit-scrollbar-thumb, .lab-code pre::-webkit-scrollbar-thumb { background: #36414b; border-radius: 999px; }
+    .term-prompt { color: var(--accent); user-select: none; margin-right: 0.45rem; }
+    .term-comment { color: #71808e; }
+    .caret {
+      display: inline-block; width: 0.52em; height: 1em; background: var(--accent);
+      vertical-align: -0.15em; margin-left: 0.25rem;
+      animation: blink 1.1s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .quick-dl-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.6rem; }
+    .quick-dl-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.7rem 0.9rem; border-radius: var(--radius-md);
+      border: 1px solid var(--line); background: var(--raised);
+      transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+    }
+    .quick-dl-row:hover { border-color: var(--line-strong); text-decoration: none; }
+    .quick-dl-row.is-primary { border-color: var(--accent-ring); background: var(--tint); }
+    .qdl-name { font-weight: 600; font-size: 0.9rem; color: var(--ink); display: flex; align-items: center; gap: 0.45rem; }
+    .qdl-tag {
+      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; text-transform: uppercase;
+      padding: 0.12rem 0.42rem; border-radius: 4px; background: var(--accent); color: var(--accent-ink);
+    }
+    .qdl-meta { font-family: var(--font-mono); font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
+    .setup-foot-note { font-size: 0.8rem; color: var(--muted); margin-top: 0.8rem; }
+
+    /* Three-column anchor strip (rea.tools signature!) */
+    .tri-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem; margin-top: 2.25rem; padding-top: 1.75rem;
+      border-top: 1px solid var(--line);
+      text-align: left;
+    }
+    .tri-strip a { display: block; color: var(--ink); font-weight: 600; font-size: 0.98rem; margin-bottom: 0.25rem; }
+    .tri-strip a:hover { color: var(--accent); text-decoration: none; }
+    .tri-strip p { color: var(--muted); font-size: 0.88rem; }
+
+    /* ---------- Sections ---------- */
+    section.band {
+      padding: clamp(3.8rem, 8vh, 5.8rem) 0;
+      border-top: 1px solid var(--line);
+    }
+    .band-head { max-width: 660px; margin-bottom: 2.2rem; }
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 0.76rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);
+      margin-bottom: 0.65rem; display: block;
+    }
+    .band-head h2 {
+      font-size: clamp(1.75rem, 3.6vw, 2.55rem);
+      font-weight: 700; letter-spacing: -0.032em; line-height: 1.12;
+      margin-bottom: 0.7rem; text-wrap: balance;
+    }
+    .band-head p { color: var(--muted); font-size: 1.02rem; line-height: 1.6; }
+
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity var(--t-slow) var(--ease), transform var(--t-slow) var(--ease); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* ---------- Interactive Tabbed Phone Showcase (rea.tools + adamperlis.com) ---------- */
+    .showcase-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .tablist {
+      display: flex; flex-wrap: wrap; gap: 0.25rem;
+      padding: 0.28rem; border-radius: var(--radius-md);
+      border: 1px solid var(--line); background: var(--soft);
+    }
+    .tablist button {
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 0.84rem; font-weight: 500;
+      padding: 0.45rem 0.78rem; border-radius: 7px; white-space: nowrap;
+      transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+    }
+    .tablist button:hover { color: var(--ink); }
+    .tablist button[aria-selected="true"] {
+      background: var(--raised); color: var(--ink); font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 0 1px var(--line);
+    }
+    .palette-row {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.35rem 0.65rem; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--soft);
+    }
+    .palette-row .pl-lbl { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin-right: 0.15rem; }
+    .swatch {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; padding: 0;
+      transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .swatch:hover { transform: scale(1.12); }
+    .swatch[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--page) inset; }
+
+    .showcase-stage {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      gap: clamp(1.75rem, 4vw, 3.5rem);
+      align-items: center;
+      padding: clamp(1.5rem, 3.5vw, 2.75rem);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(480px 360px at 18% 50%, var(--tint), transparent 72%),
+        var(--soft);
+    }
+    .phone-frame {
+      position: relative; width: 100%; max-width: 310px; margin-inline: auto;
+      padding: 10px; border-radius: 40px;
+      background: linear-gradient(155deg, #2a313a 0%, #101418 55%, #232a32 100%);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255,255,255,0.08) inset;
+    }
+    .phone-frame button {
+      display: block; width: 100%; border: 0; padding: 0; background: #000;
+      border-radius: 31px; overflow: hidden; cursor: zoom-in;
+    }
+    .phone-frame img {
+      display: block; width: 100%; aspect-ratio: 720 / 1520; object-fit: cover;
+      transition: opacity 220ms var(--ease);
+    }
+    .stage-copy .idx { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); margin-bottom: 0.6rem; }
+    .stage-copy h3 { font-size: clamp(1.45rem, 2.8vw, 2rem); letter-spacing: -0.03em; margin-bottom: 0.75rem; line-height: 1.15; }
+    .stage-copy p { color: var(--article); font-size: 1.02rem; max-width: 52ch; margin-bottom: 1.35rem; }
+    .evidence-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.65rem; }
+    .ev-chip {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink);
+      padding: 0.35rem 0.7rem; border-radius: 6px;
+      border: 1px solid var(--line); background: var(--raised);
+    }
+    .ev-chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: block; }
+    .stage-nav { display: flex; align-items: center; gap: 0.6rem; }
+    .stage-nav button {
+      min-height: 40px; padding: 0 1rem; border-radius: var(--radius-sm);
+      border: 1px solid var(--line); background: var(--raised); color: var(--ink);
+      font-size: 0.85rem; font-weight: 600;
+      transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+    }
+    .stage-nav button:hover { border-color: var(--line-strong); background: var(--soft); }
+    .stage-nav .hint { font-family: var(--font-mono); font-size: 0.74rem; color: var(--subtle); margin-left: 0.4rem; }
+
+    /* Compact 10-screen strip below stage */
+    .thumb-strip {
+      display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 0.6rem; margin-top: 1.25rem;
+    }
+    .thumb-btn {
+      padding: 3px; border-radius: 10px; border: 1px solid var(--line); background: var(--raised);
+      overflow: hidden; transition: border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+    }
+    .thumb-btn:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+    .thumb-btn[aria-selected="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .thumb-btn img { display: block; width: 100%; aspect-ratio: 720 / 1520; object-fit: cover; border-radius: 7px; }
+
+    /* ---------- Demo Film Frame ---------- */
+    .film-card {
+      margin-top: 2.5rem;
+      border-radius: var(--radius-xl); border: 1px solid var(--line);
+      background: var(--term-bg); overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+    .film-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.65rem 1rem; border-bottom: 1px solid #242d36;
+      background: var(--term-bar); color: #91a0ae;
+      font-family: var(--font-mono); font-size: 0.76rem;
+    }
+    .film-card video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+
+    /* ---------- Interactive Rust Health Doctor Playground ---------- */
+    .lab-grid {
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 1.5rem; align-items: stretch;
+    }
+    .lab-code {
+      border: 1px solid #26303a; border-radius: var(--radius-lg);
+      background: var(--term-bg); color: #dbe4ed; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .lab-code pre {
+      padding: 1.1rem 1.15rem; font-size: 0.74rem; line-height: 1.72; overflow-x: auto; flex: 1;
+      scrollbar-width: thin; scrollbar-color: #36414b transparent;
+    }
+    .kw { color: #79c0ff; }
+    .fn { color: #d2a8ff; }
+    .num { color: #2ee6a8; }
+    .cm { color: #6e7d8b; }
+    .lab-panel {
+      border: 1px solid var(--line); border-radius: var(--radius-lg);
+      background: var(--raised); padding: 1.5rem;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;
+    }
+    .mos-header { display: flex; align-items: center; gap: 1.25rem; }
+    .mos-ring { width: 92px; height: 92px; flex-shrink: 0; position: relative; }
+    .mos-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .mos-ring .bg { fill: none; stroke: var(--line); stroke-width: 7; }
+    .mos-ring .fg { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 220ms var(--ease), stroke 220ms var(--ease); }
+    .mos-val {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-family: var(--font-mono);
+    }
+    .mos-val b { font-size: 1.35rem; line-height: 1; font-variant-numeric: tabular-nums; }
+    .mos-val span { font-size: 0.62rem; letter-spacing: 0.08em; color: var(--muted); margin-top: 3px; }
+    .mos-meta h3 { font-size: 1.2rem; margin-bottom: 0.25rem; }
+    .mos-meta p { color: var(--muted); font-size: 0.9rem; }
+    .sliders { display: flex; flex-direction: column; gap: 1rem; }
+    .slider-row label {
+      display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 500; margin-bottom: 0.35rem;
+    }
+    .slider-row output { font-family: var(--font-mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+    .slider-row input[type="range"] {
+      width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer;
+    }
+    .lab-foot { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 0.85rem; }
+
+    /* ---------- Editorial Features & Tables ---------- */
+    .feat-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px; background: var(--line);
+      border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
+    }
+    .feat {
+      background: var(--page); padding: 1.65rem 1.5rem;
+      transition: background var(--t-fast) var(--ease);
+    }
+    .feat:hover { background: var(--soft); }
+    .feat .f-ico {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--tint); color: var(--accent); margin-bottom: 1rem;
+    }
+    .feat .f-ico svg { width: 18px; height: 18px; }
+    .feat h3 { font-size: 1.02rem; letter-spacing: -0.015em; margin-bottom: 0.4rem; }
+    .feat p { color: var(--muted); font-size: 0.9rem; line-height: 1.56; }
+
+    .table-wrap { border: 1px solid var(--line); border-radius: var(--radius-lg); overflow-x: auto; background: var(--raised); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; }
+    th, td { text-align: left; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
+    tr:last-child td { border-bottom: 0; }
+    th { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); background: var(--soft); }
+    td:first-child { font-weight: 600; white-space: nowrap; }
+    td { color: var(--article); font-size: 0.94rem; }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+    .step-item { padding-top: 1.15rem; border-top: 2px solid var(--line); transition: border-color var(--t-fast) var(--ease); }
+    .step-item:hover { border-top-color: var(--accent); }
+    .step-item .sn { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); margin-bottom: 0.5rem; }
+    .step-item h3 { font-size: 1.04rem; margin-bottom: 0.35rem; }
+    .step-item p { color: var(--muted); font-size: 0.9rem; }
+
+    .specs-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px; background: var(--line);
+      border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
+    }
+    .spec-cell { background: var(--raised); padding: 1.25rem 1.4rem; }
+    .spec-cell .k { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.35rem; }
+    .spec-cell .v { font-family: var(--font-mono); font-size: 1rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .spec-cell .v.hi { color: var(--accent); }
+
+    /* ---------- Downloads ---------- */
+    .dl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+    .dl-card {
+      border: 1px solid var(--line); border-radius: var(--radius-lg);
+      background: var(--raised); padding: 1.4rem;
+      display: flex; flex-direction: column;
+      transition: border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+    }
+    .dl-card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+    .dl-card.rec { border-color: var(--accent-ring); background: linear-gradient(180deg, var(--tint), var(--raised) 55%); }
+    .dl-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.45rem; }
+    .dl-card h3 { font-size: 1.12rem; font-family: var(--font-mono); }
+    .dl-size { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); margin-bottom: 0.4rem; }
+    .dl-card p { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.1rem; flex: 1; }
+    .dl-card .btn { width: 100%; min-height: 42px; font-size: 0.88rem; }
+    .sha-pill {
+      margin-top: 0.65rem; width: 100%; border: 1px solid var(--line); background: var(--soft);
+      color: var(--muted); font-family: var(--font-mono); font-size: 0.72rem;
+      padding: 0.36rem 0.6rem; border-radius: 6px;
+      transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    }
+    .sha-pill:hover { border-color: var(--line-strong); color: var(--ink); }
+    .dl-note { margin-top: 1.25rem; font-size: 0.88rem; color: var(--muted); }
+
+    /* ---------- FAQ ---------- */
+    .faq-list { border-top: 1px solid var(--line); max-width: 820px; }
+    .faq-list details { border-bottom: 1px solid var(--line); }
+    .faq-list summary {
+      list-style: none; cursor: pointer; padding: 1.2rem 0;
+      font-weight: 600; font-size: 1rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .faq-list summary::-webkit-details-marker { display: none; }
+    .faq-list summary::after { content: "+"; font-family: var(--font-mono); color: var(--accent); font-size: 1.25rem; line-height: 1; }
+    .faq-list details[open] summary::after { content: "−"; }
+    .faq-list .ans { padding: 0 0 1.2rem; color: var(--muted); font-size: 0.95rem; max-width: 68ch; }
+
+    /* ---------- Footer ---------- */
+    footer {
+      border-top: 1px solid var(--line); padding: 2.5rem 0 3rem;
+      color: var(--muted); font-size: 0.88rem;
+    }
+    .foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    .foot-brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--ink); font-weight: 600; }
+    .foot-brand img { width: 22px; height: 22px; border-radius: 6px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+    .foot-links a { color: var(--muted); }
+    .foot-links a:hover { color: var(--ink); }
+    .legal { margin-top: 1.5rem; font-size: 0.8rem; color: var(--subtle); max-width: 78ch; line-height: 1.55; }
+
+    /* ---------- Lightbox ---------- */
+    dialog#lightbox {
+      margin: auto; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-lg);
+      background: var(--term-bg); color: #edf2f6; max-width: min(92vw, 520px);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+    }
+    dialog#lightbox::backdrop { background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px); }
+    dialog#lightbox img { display: block; width: 100%; max-height: 78vh; object-fit: contain; background: #000; }
+    .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem; font-size: 0.88rem; }
+    .lb-bar button { border: 1px solid #36414b; background: #1a2129; color: #edf2f6; padding: 0.35rem 0.85rem; border-radius: 6px; font-size: 0.82rem; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 980px) {
+      .setup-panel, .lab-grid { grid-template-columns: 1fr; }
+      .showcase-stage { grid-template-columns: 1fr; text-align: center; }
+      .stage-copy p { margin-inline: auto; }
+      .evidence-list, .stage-nav { justify-content: center; }
+      .feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dl-grid, .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .thumb-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .nav-links, .nav-sep { display: none; }
+      .tri-strip { grid-template-columns: 1fr; gap: 1rem; }
+      .specs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .container { width: calc(100% - 1.5rem); }
+      .feat-grid, .dl-grid, .steps-grid, .specs-grid { grid-template-columns: 1fr; }
+      .site-nav { width: 100%; justify-content: space-between; }
+      .announce { font-size: 0.72rem; padding: 0.35rem 0.75rem; }
+      .term-code { font-size: 0.72rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
 </head>
 <body>
-<nav>
-  <div class="nav-in">
-    <a class="brand" href="#"><img src="logo.png" alt="VersCall logo">VersCall</a>
-    <div class="nav-links">
-      <a href="#features">Features</a>
-      <a href="#screenshots">Screenshots</a>
-      <a href="#providers">Providers</a>
-      <a href="#download">Download</a>
-      <a href="#build">Build</a>
-      <a href="#faq">FAQ</a>
-      <a class="gh-btn" href="https://github.com/07essi/VersCall">GitHub</a>
-    </div>
-  </div>
-</nav>
-
-<header class="hero wrap">
-  <img class="logo" src="logo.png" alt="VersCall logo">
-  <h1>VersCall</h1>
-  <p class="tag">Liquid-glass VoIP &amp; HD video calling for Android — your fiber landline, in your pocket. Native Telecom dialer, Rust-powered diagnostics, zero clutter.</p>
-  <div class="meta-pill">
-    <b>v1.0.0</b><span>·</span><span>com.vers.call</span><span>·</span><span>Android 9+</span><span>·</span><span>MIT</span>
-  </div>
-  <div class="chips">
-    <span class="chip"><b>JioFiber</b></span>
-    <span class="chip"><b>AirFiber</b></span>
-    <span class="chip">Airtel</span>
-    <span class="chip">BSNL</span>
-    <span class="chip">Any SIP</span>
-  </div>
-  <div class="cta">
-    <a class="btn btn-primary" href="#download">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Download APK
-    </a>
-    <a class="btn btn-ghost" href="#demo">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-      Watch demo
-    </a>
-    <a class="btn btn-ghost" href="https://github.com/07essi/VersCall">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-      Source code
-    </a>
-  </div>
-</header>
-
-<div class="demo wrap" id="demo">
-  <video controls playsinline preload="metadata" poster="verscall-launch-user.gif?v=2">
-    <source src="verscall-demo-user-final.mp4?v=2" type="video/mp4">
-  </video>
-  <p>Fresh install to first call — glass themes, App Lock, providers, Rust Health Doctor, and native Telecom.</p>
-</div>
-
-<main class="wrap">
-  <section id="package" aria-label="Package specifications">
-    <div class="specs">
-      <div class="spec glass"><div class="lbl">Package ID</div><div class="val hi">com.vers.call</div></div>
-      <div class="spec glass"><div class="lbl">Version</div><div class="val">1.0.0</div></div>
-      <div class="spec glass"><div class="lbl">Android SDK</div><div class="val">API 28–36</div></div>
-      <div class="spec glass"><div class="lbl">Rust Core</div><div class="val">verscall-core 0.1.0</div></div>
-      <div class="spec glass"><div class="lbl">Unit Tests</div><div class="val">183 passing</div></div>
-      <div class="spec glass"><div class="lbl">License</div><div class="val">MIT</div></div>
-    </div>
-  </section>
-
-  <section id="features">
-    <div class="sec-head">
-      <h2>Features</h2>
-      <p>Everything a modern fiber landline app should be, designed like it belongs on your phone.</p>
-    </div>
-    <div class="grid">
-      <article class="card glass">
-        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 19a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
-        <h3>Dialer, Recents &amp; Contacts</h3>
-        <p>Smart dialling, call-history filters, HD audio/video calling via PJSIP, Bluetooth routing, and contact quick actions in one surface.</p>
-      </article>
-      <article class="card glass">
-        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
-        <h3>JioFiber / AirFiber Discovery</h3>
-        <p>Auto router discovery over Wi-Fi with permanent OTP registration or temporary no-OTP mode that renews automatically. Includes account deduplication.</p>
-      </article>
-      <article class="card glass">
-        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
-        <h3>Rust Health Doctor</h3>
-        <p>Native <code>verscall-core 0.1.0</code> TCP latency probes, ITU-T E-model MOS scoring, full scan, auto-reconnect, and <b>All · Health · Calling · System</b> filters.</p>
-      </article>
-      <article class="card glass">
-        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
-        <h3>Native Android Telecom</h3>
-        <p>Registers as a system VoIP <code>PhoneAccount</code> with Default Dialer, Call Log Sync, Battery, Notifications, and App Info shortcuts.</p>
-      </article>
-      <article class="card glass">
-        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
-        <h3>Remote Landline Gateway</h3>
-        <p>Optional local HTTP REST API on port <code>:8088</code> with mDNS service discovery (<code>_verscall._tcp</code>) for LAN companion tools.</p>
-      </article>
-      <article class="card glass">
-        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2a5.56 5.56 0 0 0 5.56-5.55C21.97 6.01 17.46 2 12 2z"/></svg></div>
-        <h3>6 Liquid-Glass Themes</h3>
-        <p>Green, Blue, Purple, Coral, Pink, and Teal with instant dark/light toggle, optional refraction shader, and static DotGrid stage (0.0% idle CPU).</p>
-      </article>
-      <article class="card glass">
-        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-        <h3>4-Digit App Lock</h3>
-        <p>Salted SHA-256 PIN protects your calls and contacts on launch and background return, without ever blocking active or incoming calls.</p>
-      </article>
-      <article class="card glass">
-        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-        <h3>Private &amp; Local-First</h3>
-        <p><code>allowBackup="false"</code> keeps line credentials strictly on your device. No VersCall cloud server, no telemetry, MIT open source.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="screenshots">
-    <div class="sec-head">
-      <h2>Screenshots</h2>
-      <p>Real portrait phone UI captures — click any screen to enlarge. Personal numbers, contacts, router IPs, serials, and MAC addresses are blurred for privacy.</p>
-    </div>
-    <div class="shots">
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/01-welcome-glass.png" data-caption="Welcome, Glass Themes &amp; App Lock"><img src="assets/screenshots/phone/01-welcome-glass.png" alt="Welcome, glass themes and App Lock" loading="lazy"></button><figcaption>Welcome &amp; Glass</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/02-providers-popup.png" data-caption="Inline Provider Setup Popup"><img src="assets/screenshots/phone/02-providers-popup.png" alt="Provider setup popup" loading="lazy"></button><figcaption>Provider Popup</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/03-dial-dark.png" data-caption="Dialer (Dark Glass)"><img src="assets/screenshots/phone/03-dial-dark.png" alt="Dialer dark glass theme" loading="lazy"></button><figcaption>Dialer (Dark)</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/04-dial-light.png" data-caption="Dialer (Light Glass)"><img src="assets/screenshots/phone/04-dial-light.png" alt="Dialer light glass theme" loading="lazy"></button><figcaption>Dialer (Light)</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/05-recents.png" data-caption="Recents &amp; Call Filters"><img src="assets/screenshots/phone/05-recents.png" alt="Recents screen" loading="lazy"></button><figcaption>Recents</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/06-accounts.png" data-caption="Accounts &amp; Providers"><img src="assets/screenshots/phone/06-accounts.png" alt="Accounts screen" loading="lazy"></button><figcaption>Accounts</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/07-connect-jiofiber.png" data-caption="Connect JioFiber / AirFiber"><img src="assets/screenshots/phone/07-connect-jiofiber.png" alt="Connect JioFiber screen" loading="lazy"></button><figcaption>Connect JioFiber</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/08-doctor.png" data-caption="Rust Health Doctor"><img src="assets/screenshots/phone/08-doctor.png" alt="Rust Health Doctor overview" loading="lazy"></button><figcaption>Health Doctor</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/09-system-voip.png" data-caption="System Settings, Native VoIP &amp; Remote Gateway"><img src="assets/screenshots/phone/09-system-voip.png" alt="System native VoIP calling" loading="lazy"></button><figcaption>System &amp; VoIP</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/10-about-07essi.png" data-caption="System Shortcuts &amp; About VersCall"><img src="assets/screenshots/phone/10-about-07essi.png" alt="About VersCall and shortcuts" loading="lazy"></button><figcaption>About &amp; Shortcuts</figcaption></figure>
-    </div>
-  </section>
-
-  <section id="providers">
-    <div class="sec-head">
-      <h2>Works with your fiber</h2>
-      <p>JioFiber and AirFiber connect automatically. Airtel, BSNL, and any SIP provider work from the Accounts screen.</p>
-    </div>
-    <div class="glass table-box">
-      <table>
-        <thead><tr><th>Provider</th><th>How you connect</th></tr></thead>
-        <tbody>
-          <tr><td>JioFiber / AirFiber</td><td><b>Automatic.</b> Auto router discovery on your Wi-Fi, then permanent OTP registration or temporary no-OTP mode that renews itself.</td></tr>
-          <tr><td>Airtel</td><td>Guided account setup from the <b>Accounts</b> screen with your SIP details.</td></tr>
-          <tr><td>BSNL</td><td>Guided account setup from the <b>Accounts</b> screen with your SIP details.</td></tr>
-          <tr><td>Any SIP provider</td><td>Add the account manually — server, username, and password from your provider or PBX.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="how">
-    <div class="sec-head">
-      <h2>How provisioning works</h2>
-      <p>From router to ringing phone in four steps.</p>
-    </div>
-    <div class="steps">
-      <div class="step glass"><div class="num">1</div><h3>Discovery</h3><p>On JioFiber or AirFiber Wi-Fi, VersCall locates the router and reads the line details it provisions.</p></div>
-      <div class="step glass"><div class="num">2</div><h3>Registration</h3><p>Permanent mode with one OTP to the registered number, or temporary no-OTP mode with automatic renewal.</p></div>
-      <div class="step glass"><div class="num">3</div><h3>Calling account</h3><p>The line registers with Android Telecom so calls behave like native phone calls.</p></div>
-      <div class="step glass"><div class="num">4</div><h3>Health checks</h3><p>The Rust doctor probes reachability and reconnects on its own if registration drops.</p></div>
-    </div>
-  </section>
-
-  <section id="download">
-    <div class="sec-head">
-      <h2>Download VersCall v1.0.0</h2>
-      <p>Package <code>com.vers.call</code> · Android 9.0+ (API 28–36). Most modern phones use <b>arm64-v8a</b> — if unsure, pick <b>Universal</b>.</p>
-    </div>
-    <div class="dl-grid">
-      <div class="dl glass recommended">
-        <span class="badge">Recommended</span>
-        <h3>arm64-v8a</h3>
-        <div class="dl-meta">65.9 MiB · CI Debug APK</div>
-        <p>Most modern Android phones</p>
-        <a class="btn btn-primary" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">Download APK</a>
-        <button class="sha-btn" type="button" data-hash="c68a5fd165fd843f9d374094b9b94b72accd6ecb0d71f47a7efd4407d68773c3" title="Copy SHA-256">SHA-256: c68a5fd1…73c3</button>
+  <!-- Terminal Intro Gate (skips cleanly for reduced motion, hash links, or Repeat off) -->
+  <div class="intro-gate" id="intro-gate" role="dialog" aria-modal="true" aria-label="VersCall launch intro">
+    <div class="intro-chrome" aria-hidden="true"></div>
+    <div class="intro-panel">
+      <div class="intro-head">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>verscall@android — init</span>
       </div>
-      <div class="dl glass">
-        <h3>Universal</h3>
-        <div class="dl-meta">74.9 MiB · CI Debug APK</div>
-        <p>Contains arm64-v8a, armeabi-v7a &amp; x86</p>
-        <a class="btn btn-ghost" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-universal-debug.apk">Download APK</a>
-        <button class="sha-btn" type="button" data-hash="e99c472916043ecd54ab254433bd8255277bd1805e966fb62ac9c7e7c3c9fdc4" title="Copy SHA-256">SHA-256: e99c4729…fdc4</button>
+      <div class="intro-body" id="intro-body">
+        <div class="intro-line on"><span class="intro-ok">$</span> verscall init --core rust --ui liquid-glass</div>
+        <div class="intro-line"><span class="intro-dim">[1/4]</span> loading <b>verscall-core 0.1.0</b> <span class="intro-ok">ok</span></div>
+        <div class="intro-line"><span class="intro-dim">[2/4]</span> binding <b>libpjsua2.so</b> (audio + h264) <span class="intro-ok">ok</span></div>
+        <div class="intro-line"><span class="intro-dim">[3/4]</span> running jvm unit suite (<b>183/183</b>) <span class="intro-ok">pass</span></div>
+        <div class="intro-line"><span class="intro-dim">[4/4]</span> registering <b>com.vers.call</b> <span class="intro-ok">ready</span></div>
       </div>
-      <div class="dl glass">
-        <h3>armeabi-v7a</h3>
-        <div class="dl-meta">65.3 MiB · CI Debug APK</div>
-        <p>Older 32-bit Android devices</p>
-        <a class="btn btn-ghost" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-armeabi-v7a-debug.apk">Download APK</a>
-        <button class="sha-btn" type="button" data-hash="9dbcbc8e82e8d01831fb0362e9658161f2794d73683f2c87b8cfbc556bd09bb2" title="Copy SHA-256">SHA-256: 9dbcbc8e…9bb2</button>
-      </div>
-      <div class="dl glass">
-        <h3>x86</h3>
-        <div class="dl-meta">66.3 MiB · CI Debug APK</div>
-        <p>Emulators &amp; x86 devices</p>
-        <a class="btn btn-ghost" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-x86-debug.apk">Download APK</a>
-        <button class="sha-btn" type="button" data-hash="a417fe73f27a9013a48d2bf110fa7bcaa6b0d9e66c92c592914caf8fcab932a7" title="Copy SHA-256">SHA-256: a417fe73…32a7</button>
+      <div class="intro-foot">
+        <span>Built by 07essi · MIT</span>
+        <button class="skip-btn" id="skip-intro" type="button">Skip intro</button>
       </div>
     </div>
-    <p class="sha">Verify checksums with <a href="https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> · All releases on <a href="https://github.com/07essi/VersCall/releases">GitHub Releases</a> · Click any hash pill to copy full SHA-256</p>
-  </section>
+  </div>
 
-  <section id="build">
-    <div class="sec-head">
-      <h2>Build from source</h2>
-      <p>Full Kotlin + Jetpack Compose + Rust (<code>verscall-core 0.1.0</code>) source code with GitHub Actions CI.</p>
-    </div>
-    <div class="code-card glass">
-      <b>Requirements:</b> JDK 21 · Android SDK 36 · Gradle wrapper (included)
-      <pre><code>git clone https://github.com/07essi/VersCall.git
-cd VersCall
-chmod +x gradlew
-./gradlew testDebugUnitTest   # 183 JVM unit tests
-./gradlew assembleDebug       # per-ABI + universal APKs</code></pre>
-      <p class="code-note">Tagging a release as <code>v*</code> runs <code>.github/workflows/release.yml</code> to test, build all ABIs, generate <code>SHA256SUMS.txt</code>, and publish GitHub Release artifacts (including signed release APKs when keystore secrets are configured). See <a href="https://github.com/07essi/VersCall/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
-    </div>
-  </section>
-
-  <section id="faq">
-    <div class="sec-head"><h2>FAQ</h2></div>
-    <div class="faq">
-      <details class="glass"><summary>Is VersCall an official Jio / Airtel / BSNL app?</summary><div class="ans">No. VersCall is an independent, community-built open-source project and is not affiliated with any telecom provider.</div></details>
-      <details class="glass"><summary>What is the package ID and version?</summary><div class="ans"><code>com.vers.call</code>, version <code>1.0.0</code> (<code>versionCode 1</code>), supporting Android 9.0+ (API 28–36).</div></details>
-      <details class="glass"><summary>Which APK should I download?</summary><div class="ans"><code>arm64-v8a</code> for most modern Android phones. If you are unsure, pick the <b>Universal</b> build.</div></details>
-      <details class="glass"><summary>Do I need an OTP for JioFiber?</summary><div class="ans">Only for permanent registration. Temporary no-OTP mode works without it and renews automatically.</div></details>
-      <details class="glass"><summary>Why does Android show an unknown-source warning when sideloading?</summary><div class="ans">Community v1.0.0 APKs are debug-signed and distributed via GitHub Releases rather than Google Play. Always verify the SHA-256 hash against <code>SHA256SUMS.txt</code>, or build and sign directly from source.</div></details>
-      <details class="glass"><summary>Where are my credentials stored?</summary><div class="ans">Locally on your device (<code>allowBackup="false"</code>). VersCall does not send your credentials to any VersCall server.</div></details>
-    </div>
-  </section>
-
-  <section id="credits">
-    <div class="sec-head"><h2>Creator</h2></div>
-    <div class="credits">
-      <div class="credit-card glass">
-        <div class="role">Creator &amp; Maintainer</div>
-        <h3><a href="https://github.com/07essi">Sanchit Sharma (@07essi)</a></h3>
-        <p>Architecture, UI, native Rust integration, testing, releases, and repository maintenance.</p>
+  <!-- Floating Centered Glass Pill Navigation -->
+  <div class="site-nav-wrap">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="nav-brand" href="#top"><img src="logo.png" alt="" />VersCall</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <div class="nav-links">
+        <a href="#install">Setup</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#doctor">Doctor</a>
+        <a href="#downloads">Downloads</a>
+        <a href="#faq">FAQ</a>
       </div>
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Toggle Light / Dark">
+          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a class="icon-btn" href="https://github.com/07essi/VersCall" aria-label="VersCall on GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        </a>
+        <a class="nav-cta" href="#downloads">Get APK</a>
+      </div>
+    </nav>
+  </div>
+
+  <main id="top">
+    <!-- Hero + rea.tools Quick Setup Split Panel -->
+    <header class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <a class="announce" href="https://github.com/07essi/VersCall/releases/tag/v1.0.0">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>v1.0.0 · com.vers.call · CI build green →</span>
+        </a>
+        <h1>
+          Your fiber landline.
+          <span class="muted">In liquid glass.</span>
+        </h1>
+        <p class="hero-lede">
+          Connect JioFiber, AirFiber, Airtel, BSNL, or any SIP line on Android with PJSIP HD calling, native Rust health diagnostics, Android Telecom integration, and zero cloud tracking.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#downloads">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download v1.0.0 APK
+          </a>
+          <a class="btn btn-quiet" href="#showcase">Explore interactive demo ↓</a>
+        </div>
+        <div class="hero-sublinks">
+          <a href="#film">Watch walkthrough (1:12)</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/07essi/VersCall">Browse source</a>
+          <span aria-hidden="true">·</span>
+          <button type="button" id="replay-intro">Replay intro</button>
+        </div>
+
+        <!-- Split Setup & Download Card -->
+        <div class="setup-panel" id="install">
+          <div>
+            <h2>Verify or build VersCall</h2>
+            <p class="sub">Copy one command to verify the downloaded APK against GitHub checksums, or build all ABIs straight from source.</p>
+            <div class="terminal">
+              <div class="term-head">
+                <div class="term-left">
+                  <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <div class="term-modes" role="group" aria-label="Command mode">
+                    <button type="button" data-mode="verify" aria-pressed="true">Verify</button>
+                    <button type="button" data-mode="build" aria-pressed="false">Build</button>
+                  </div>
+                </div>
+                <button type="button" class="copy-btn" id="term-copy">Copy</button>
+              </div>
+              <pre class="term-code" id="term-code"><span class="term-prompt">$</span>curl -LO https://github.com/07essi/VersCall/\
+  releases/download/v1.0.0/SHA256SUMS.txt
+<span class="term-prompt">$</span>sha256sum -c SHA256SUMS.txt --ignore-missing
+<span class="term-comment"># VersCall-v1.0.0-arm64-v8a-debug.apk: OK</span><span class="caret" aria-hidden="true"></span></pre>
+            </div>
+            <p class="setup-foot-note">Requires JDK 21 &amp; Android SDK 36 when building locally. Prebuilt <code>libverscall_core.so</code> and <code>libpjsua2.so</code> binaries are included.</p>
+          </div>
+          <div>
+            <h2>Quick APK picker</h2>
+            <p class="sub">CI-built debug APKs from clean source (<code>183</code> passing JVM tests). Pick <code>arm64-v8a</code> for most modern phones.</p>
+            <div class="quick-dl-list">
+              <a class="quick-dl-row is-primary" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">
+                <span class="qdl-name">arm64-v8a <span class="qdl-tag">Best</span></span>
+                <span class="qdl-meta">65.9 MiB ↓</span>
+              </a>
+              <a class="quick-dl-row" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-universal-debug.apk">
+                <span class="qdl-name">universal</span>
+                <span class="qdl-meta">74.9 MiB ↓</span>
+              </a>
+              <a class="quick-dl-row" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-armeabi-v7a-debug.apk">
+                <span class="qdl-name">armeabi-v7a</span>
+                <span class="qdl-meta">65.3 MiB ↓</span>
+              </a>
+              <a class="quick-dl-row" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-x86-debug.apk">
+                <span class="qdl-name">x86</span>
+                <span class="qdl-meta">66.3 MiB ↓</span>
+              </a>
+            </div>
+            <p class="setup-foot-note">Checksums: <a href="https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="https://github.com/07essi/VersCall/actions/runs/52565496974">CI run #52565496974</a></p>
+          </div>
+        </div>
+
+        <div class="tri-strip">
+          <div>
+            <a href="#showcase">Interactive phone tour →</a>
+            <p>Step through all 10 blurred portrait captures and test the 6 live glass palettes.</p>
+          </div>
+          <div>
+            <a href="#doctor">Rust Health Doctor lab →</a>
+            <p>Test the exact ITU-T E-model MOS formula from <code>native/verscall-rust/src/lib.rs</code>.</p>
+          </div>
+          <div>
+            <a href="https://github.com/07essi/VersCall/releases/tag/v1.0.0">Release v1.0.0 &amp; source →</a>
+            <p>MIT-licensed Kotlin, Jetpack Compose, PJSIP, and Rust with automated tag CI.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Interactive Tabbed Phone Showcase -->
+    <section class="band" id="showcase">
+      <div class="container">
+        <div class="band-head reveal">
+          <span class="eyebrow">01 · Interface</span>
+          <h2>See every screen before installing.</h2>
+          <p>Switch tabs or pick any of VersCall's six live liquid-glass palettes to recolor the showcase. Personal numbers, contacts, IPs, serials, and MAC addresses are blurred for privacy.</p>
+        </div>
+
+        <div class="showcase-bar">
+          <div class="tablist" role="tablist" aria-label="VersCall screens" id="screen-tabs"></div>
+          <div class="palette-row" role="group" aria-label="Liquid-glass accent palette">
+            <span class="pl-lbl">Glass</span>
+            <button class="swatch" type="button" data-pal="green"  style="background:#4ade80" aria-label="Green palette"  aria-pressed="false"></button>
+            <button class="swatch" type="button" data-pal="blue"   style="background:#4cc3ff" aria-label="Blue palette"   aria-pressed="false"></button>
+            <button class="swatch" type="button" data-pal="purple" style="background:#b794f4" aria-label="Purple palette" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-pal="coral"  style="background:#fb8a62" aria-label="Coral palette"  aria-pressed="false"></button>
+            <button class="swatch" type="button" data-pal="pink"   style="background:#f472b6" aria-label="Pink palette"   aria-pressed="false"></button>
+            <button class="swatch" type="button" data-pal="teal"   style="background:#2ee6a8" aria-label="Teal palette"   aria-pressed="true"></button>
+          </div>
+        </div>
+
+        <div class="showcase-stage reveal" id="showcase-panel" role="tabpanel">
+          <div class="phone-frame">
+            <button type="button" id="stage-zoom" aria-label="Enlarge screenshot">
+              <img id="stage-img" src="assets/screenshots/phone/01-welcome-glass.png" alt="Welcome, glass themes and App Lock" />
+            </button>
+          </div>
+          <div class="stage-copy">
+            <div class="idx" id="stage-idx">01 / 10 · ONBOARDING</div>
+            <h3 id="stage-title">Welcome, Glass Themes &amp; App Lock</h3>
+            <p id="stage-desc">On first launch, one compact popup lets you pick from six liquid-glass palettes, toggle dark or light mode, enable the optional refraction shader, and turn on a 4-digit salted SHA-256 App Lock.</p>
+            <div class="evidence-list" id="stage-chips">
+              <span class="ev-chip"><i></i>6 live palettes</span>
+              <span class="ev-chip"><i></i>SHA-256 PIN</span>
+              <span class="ev-chip"><i></i>0.0% idle CPU</span>
+            </div>
+            <div class="stage-nav">
+              <button type="button" id="prev-screen">← Previous</button>
+              <button type="button" id="next-screen">Next →</button>
+              <span class="hint">or arrow keys</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="thumb-strip" id="thumb-strip" aria-label="Screen thumbnails"></div>
+
+        <!-- Walkthrough Film -->
+        <div class="film-card reveal" id="film">
+          <div class="film-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>verscall-demo-user-final.mp4 · 1920×1080 · 1:12</span>
+            <a href="verscall-demo-user-final.mp4" download>MP4 ↓</a>
+          </div>
+          <video controls playsinline preload="metadata" poster="verscall-launch-user.gif?v=2">
+            <source src="verscall-demo-user-final.mp4?v=2" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Rust Health Doctor MOS Lab -->
+    <section class="band" id="doctor">
+      <div class="container">
+        <div class="band-head reveal">
+          <span class="eyebrow">02 · Rust Core</span>
+          <h2>Try the call-quality math yourself.</h2>
+          <p>VersCall ships a native Rust library (<code>verscall-core 0.1.0</code>) for fast TCP router probes and ITU-T E-model MOS estimation. Adjust the network sliders below to run the exact formula live.</p>
+        </div>
+
+        <div class="lab-grid reveal">
+          <div class="lab-code">
+            <div class="term-head">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>native/verscall-rust/src/lib.rs</span>
+              <a href="https://github.com/07essi/VersCall/blob/main/native/verscall-rust/src/lib.rs" style="color:#91a0ae">Source ↗</a>
+            </div>
+            <pre><code><span class="cm">/// Native ITU-T E-model MOS estimator (1.0 - 4.5).</span>
+<span class="kw">fn</span> <span class="fn">calculate_mos</span>(
+    packets: i64, lost: i64,
+    jitter_ms: f64, rtt_ms: f64,
+) -&gt; f64 {
+    <span class="kw">let</span> total = (packets.max(<span class="num">0</span>) + lost.max(<span class="num">0</span>)) <span class="kw">as</span> f64;
+    <span class="kw">let</span> loss = <span class="kw">if</span> total == <span class="num">0.0</span> { <span class="num">0.0</span> } <span class="kw">else</span> {
+        (lost.max(<span class="num">0</span>) <span class="kw">as</span> f64 / total).clamp(<span class="num">0.0</span>, <span class="num">1.0</span>)
+    };
+    <span class="kw">let</span> delay = rtt_ms.max(<span class="num">0.0</span>) / <span class="num">2.0</span> + <span class="num">270.0</span> + jitter_ms.max(<span class="num">0.0</span>);
+    <span class="kw">let</span> id = <span class="num">0.024</span> * delay
+        + <span class="kw">if</span> delay &gt;= <span class="num">177.3</span> { <span class="num">0.11</span> * (delay - <span class="num">177.3</span>) } <span class="kw">else</span> { <span class="num">0.0</span> };
+    <span class="kw">let</span> ie = <span class="num">19.8</span> * (<span class="num">1.0</span> + <span class="num">29.7</span> * loss).ln();
+    <span class="kw">let</span> r = <span class="num">94.2</span> - id - ie;
+    <span class="kw">let</span> mos = <span class="kw">if</span> r &lt; <span class="num">0.0</span> { <span class="num">1.0</span> } <span class="kw">else if</span> r &gt; <span class="num">100.0</span> { <span class="num">4.5</span> } <span class="kw">else</span> {
+        <span class="num">1.0</span> + <span class="num">0.035</span> * r + <span class="num">7.1e-6</span> * r * (r - <span class="num">60.0</span>) * (<span class="num">100.0</span> - r)
+    };
+    mos.clamp(<span class="num">1.0</span>, <span class="num">4.5</span>)
+}</code></pre>
+          </div>
+
+          <div class="lab-panel">
+            <div class="mos-header">
+              <div class="mos-ring">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <circle class="bg" cx="50" cy="50" r="42" />
+                  <circle class="fg" id="mos-arc" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="40" />
+                </svg>
+                <div class="mos-val">
+                  <b id="mos-num">3.83</b>
+                  <span>MOS</span>
+                </div>
+              </div>
+              <div class="mos-meta">
+                <h3 id="mos-label">Good call quality</h3>
+                <p id="mos-summary">R-factor 81.4 · Delay 288 ms · Low packet loss keeps voice natural.</p>
+              </div>
+            </div>
+
+            <div class="sliders">
+              <div class="slider-row">
+                <label for="s-loss"><span>Packet loss</span><output id="o-loss">0.0%</output></label>
+                <input id="s-loss" type="range" min="0" max="15" step="0.5" value="0" />
+              </div>
+              <div class="slider-row">
+                <label for="s-jitter"><span>Jitter</span><output id="o-jitter">6 ms</output></label>
+                <input id="s-jitter" type="range" min="0" max="120" step="1" value="6" />
+              </div>
+              <div class="slider-row">
+                <label for="s-rtt"><span>Round-trip time (RTT)</span><output id="o-rtt">24 ms</output></label>
+                <input id="s-rtt" type="range" min="4" max="320" step="2" value="24" />
+              </div>
+            </div>
+
+            <div class="lab-foot">Live browser mirror of <code>calculate_mos()</code> · Rust library compiled for <code>arm64-v8a</code>, <code>armeabi-v7a</code> &amp; <code>x86</code>.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture & Features -->
+    <section class="band" id="features">
+      <div class="container">
+        <div class="band-head reveal">
+          <span class="eyebrow">03 · Capabilities</span>
+          <h2>Engineered like a native dialer.</h2>
+          <p>Built on PJSIP, Android Telecom, Jetpack Compose, and Rust — no cloud proxy between you and your router.</p>
+        </div>
+
+        <div class="feat-grid reveal">
+          <article class="feat">
+            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 19a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+            <h3>HD Voice &amp; Video</h3>
+            <p>SmartDial keypad, call history filters, H.264 video calling via <code>libpjsua2.so</code>, Bluetooth routing, and local recording.</p>
+          </article>
+          <article class="feat">
+            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
+            <h3>Auto Router Discovery</h3>
+            <p>Finds JioFiber &amp; AirFiber routers over Wi-Fi. Register permanently with one OTP or use auto-renewing no-OTP mode.</p>
+          </article>
+          <article class="feat">
+            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+            <h3>Rust Health Doctor</h3>
+            <p>Live TCP latency probes, full diagnostics scan, and automatic reconnect organized under <b>All · Health · Calling · System</b>.</p>
+          </article>
+          <article class="feat">
+            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+            <h3>Android Telecom</h3>
+            <p>Registers a real system <code>PhoneAccount</code> with Default Dialer, Call Log Sync, Battery, Notifications, and App Info shortcuts.</p>
+          </article>
+          <article class="feat">
+            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+            <h3>Remote Gateway</h3>
+            <p>Optional local HTTP REST API on port <code>:8088</code> advertised over mDNS as <code>_verscall._tcp</code> for LAN companion apps.</p>
+          </article>
+          <article class="feat">
+            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+            <h3>Local-First Privacy</h3>
+            <p>Salted SHA-256 4-digit App Lock plus <code>allowBackup="false"</code>. Credentials stay on your phone with zero VersCall servers.</p>
+          </article>
+        </div>
+
+        <div style="margin-top:2rem" class="table-wrap reveal">
+          <table>
+            <thead><tr><th>Provider</th><th>How you connect</th></tr></thead>
+            <tbody>
+              <tr><td>JioFiber / AirFiber</td><td>Automatic router discovery on Wi-Fi, then permanent OTP or temporary auto-renewing no-OTP mode with account deduplication.</td></tr>
+              <tr><td>Airtel</td><td>Guided account setup from the <b>Accounts</b> screen with your SIP details.</td></tr>
+              <tr><td>BSNL</td><td>Guided account setup from the <b>Accounts</b> screen with your SIP details.</td></tr>
+              <tr><td>Any SIP provider</td><td>Manual server, username, and password setup for Asterisk, FreePBX, or VoIP providers.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Provisioning Flow & Package Specs -->
+    <section class="band" id="specs">
+      <div class="container">
+        <div class="band-head reveal">
+          <span class="eyebrow">04 · Architecture</span>
+          <h2>From router to ringing phone.</h2>
+        </div>
+        <div class="steps-grid reveal">
+          <div class="step-item"><div class="sn">01</div><h3>Discovery</h3><p>Locates your JioFiber or AirFiber router on Wi-Fi and reads provisioned line details.</p></div>
+          <div class="step-item"><div class="sn">02</div><h3>Registration</h3><p>Permanent one-time OTP registration or temporary no-OTP credentials that auto-renew.</p></div>
+          <div class="step-item"><div class="sn">03</div><h3>Calling Account</h3><p>Registers with Android Telecom so calls behave like a native phone line.</p></div>
+          <div class="step-item"><div class="sn">04</div><h3>Auto-Heal</h3><p>The Rust doctor probes reachability and reconnects automatically if registration drops.</p></div>
+        </div>
+
+        <div style="margin-top:2.5rem" class="specs-grid reveal">
+          <div class="spec-cell"><div class="k">Package ID</div><div class="v hi">com.vers.call</div></div>
+          <div class="spec-cell"><div class="k">Version</div><div class="v">1.0.0 (code 1)</div></div>
+          <div class="spec-cell"><div class="k">Android SDK</div><div class="v">API 28–36 (9+)</div></div>
+          <div class="spec-cell"><div class="k">Native Core</div><div class="v">verscall-core 0.1.0</div></div>
+          <div class="spec-cell"><div class="k">Unit Tests</div><div class="v">183 passing</div></div>
+          <div class="spec-cell"><div class="k">License</div><div class="v">MIT</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Downloads -->
+    <section class="band" id="downloads">
+      <div class="container">
+        <div class="band-head reveal">
+          <span class="eyebrow">05 · Release v1.0.0</span>
+          <h2>Download VersCall.</h2>
+          <p>Fresh CI-built debug APKs from GitHub Actions (<a href="https://github.com/07essi/VersCall/actions/runs/52565496974">Run #52565496974</a>). Click any hash pill to copy its full SHA-256 digest.</p>
+        </div>
+
+        <div class="dl-grid reveal">
+          <div class="dl-card rec">
+            <div class="dl-top"><h3>arm64-v8a</h3><span class="qdl-tag">Best</span></div>
+            <div class="dl-size">65.9 MiB · CI Debug APK</div>
+            <p>Most modern Android phones.</p>
+            <a class="btn btn-primary" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">Download APK</a>
+            <button class="sha-pill" type="button" data-hash="c68a5fd165fd843f9d374094b9b94b72accd6ecb0d71f47a7efd4407d68773c3">SHA-256: c68a5fd1…73c3</button>
+          </div>
+          <div class="dl-card">
+            <div class="dl-top"><h3>universal</h3></div>
+            <div class="dl-size">74.9 MiB · CI Debug APK</div>
+            <p>Includes arm64-v8a, armeabi-v7a &amp; x86.</p>
+            <a class="btn btn-quiet" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-universal-debug.apk">Download APK</a>
+            <button class="sha-pill" type="button" data-hash="e99c472916043ecd54ab254433bd8255277bd1805e966fb62ac9c7e7c3c9fdc4">SHA-256: e99c4729…fdc4</button>
+          </div>
+          <div class="dl-card">
+            <div class="dl-top"><h3>armeabi-v7a</h3></div>
+            <div class="dl-size">65.3 MiB · CI Debug APK</div>
+            <p>Older 32-bit Android devices.</p>
+            <a class="btn btn-quiet" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-armeabi-v7a-debug.apk">Download APK</a>
+            <button class="sha-pill" type="button" data-hash="9dbcbc8e82e8d01831fb0362e9658161f2794d73683f2c87b8cfbc556bd09bb2">SHA-256: 9dbcbc8e…9bb2</button>
+          </div>
+          <div class="dl-card">
+            <div class="dl-top"><h3>x86</h3></div>
+            <div class="dl-size">66.3 MiB · CI Debug APK</div>
+            <p>Emulators &amp; x86 devices.</p>
+            <a class="btn btn-quiet" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-x86-debug.apk">Download APK</a>
+            <button class="sha-pill" type="button" data-hash="a417fe73f27a9013a48d2bf110fa7bcaa6b0d9e66c92c592914caf8fcab932a7">SHA-256: a417fe73…32a7</button>
+          </div>
+        </div>
+        <p class="dl-note">Verify downloads with <a href="https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="https://github.com/07essi/VersCall/releases">All GitHub Releases</a> · <a href="https://github.com/07essi/VersCall/blob/main/CHANGELOG.md">CHANGELOG.md</a></p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="band" id="faq">
+      <div class="container">
+        <div class="band-head reveal">
+          <span class="eyebrow">06 · Questions</span>
+          <h2>FAQ</h2>
+        </div>
+        <div class="faq-list reveal">
+          <details><summary>Is VersCall an official Jio, Airtel, or BSNL app?</summary><div class="ans">No. VersCall is an independent open-source project and is not affiliated with, endorsed by, or sponsored by any telecom provider.</div></details>
+          <details><summary>What is the Android package ID and minimum OS?</summary><div class="ans"><code>com.vers.call</code>, version <code>1.0.0</code> (<code>versionCode 1</code>), supporting Android 9.0+ (API 28–36).</div></details>
+          <details><summary>Which APK should I install?</summary><div class="ans"><code>arm64-v8a</code> fits most modern Android phones. Grab <b>universal</b> if you are unsure which architecture your device uses.</div></details>
+          <details><summary>Do I need an OTP for JioFiber / AirFiber?</summary><div class="ans">Only for permanent registration. Temporary no-OTP mode connects right away and renews credentials automatically.</div></details>
+          <details><summary>Why does Android show an unknown-source warning when sideloading?</summary><div class="ans">These APKs are debug-signed community builds distributed through GitHub Releases rather than Google Play. Verify the SHA-256 digest against <code>SHA256SUMS.txt</code>, or build and sign directly from source.</div></details>
+          <details><summary>Where are my line credentials stored?</summary><div class="ans">Locally on your device (<code>allowBackup="false"</code>). VersCall never sends SIP credentials to any VersCall server.</div></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="foot-in">
+        <span class="foot-brand"><img src="logo.png" alt="" />VersCall v1.0.0 · <code style="background:none;padding:0;color:var(--muted)">com.vers.call</code></span>
+        <div class="foot-links">
+          <a href="https://github.com/07essi/VersCall">GitHub</a>
+          <a href="https://github.com/07essi/VersCall/releases/tag/v1.0.0">Releases</a>
+          <a href="https://github.com/07essi/VersCall/blob/main/LICENSE">MIT License</a>
+          <a href="https://github.com/07essi">@07essi</a>
+        </div>
+      </div>
+      <p class="legal">Created &amp; maintained by Sanchit Sharma (@07essi). VersCall is an independent community project not affiliated with Jio, Reliance, Airtel, BSNL, or any provider named here. All trademarks belong to their respective owners. Use only with lines and accounts you own or are authorised to use.</p>
     </div>
-  </section>
+  </footer>
 
-  <div class="note glass">VersCall is an independent, community-built app. It is not affiliated with, endorsed by, or sponsored by Jio, Reliance, Airtel, BSNL, or any other provider named here. All provider names and trademarks belong to their respective owners. Use it only with lines and accounts you own or are authorised to use.</div>
-</main>
+  <dialog id="lightbox" aria-label="Screenshot preview">
+    <img id="lb-img" src="" alt="" />
+    <div class="lb-bar">
+      <span id="lb-cap"></span>
+      <button id="lb-close" type="button">Close</button>
+    </div>
+  </dialog>
 
-<footer>
-  <div class="foot">
-    <a class="brand" href="#"><img src="logo.png" alt="" width="28" height="28" style="border-radius:8px">VersCall v1.0.0 · <span style="font-family:var(--mono);font-size:.86rem;color:var(--muted)">com.vers.call</span></a>
-    <span>MIT License · Created &amp; maintained by <a href="https://github.com/07essi">Sanchit Sharma (@07essi)</a></span>
-  </div>
-</footer>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const metaColor = document.getElementById("meta-theme-color");
 
-<dialog id="lightbox" aria-label="Screenshot preview">
-  <img id="lb-img" src="" alt="">
-  <div class="lb-bar">
-    <span id="lb-cap"></span>
-    <button class="lb-close" id="lb-close" type="button">Close</button>
-  </div>
-</dialog>
-
-<script>
-  document.querySelectorAll('.sha-btn').forEach(btn => {
-    const orig = btn.textContent;
-    btn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(btn.dataset.hash);
-        btn.textContent = 'Copied SHA-256';
-      } catch {
-        btn.textContent = 'Hash ready in SHA256SUMS.txt';
+      // --- Intro Gate ---
+      const introGate = document.getElementById("intro-gate");
+      const introLines = [...document.querySelectorAll(".intro-line")];
+      let introTimers = [];
+      function clearIntroTimers() { introTimers.forEach(clearTimeout); introTimers = []; }
+      function closeIntro() {
+        clearIntroTimers();
+        if (!root.classList.contains("intro-active")) return;
+        introGate.classList.add("is-closing");
+        root.classList.remove("intro-active");
+        root.classList.add("intro-done");
+        try { sessionStorage.setItem("verscall-intro-seen", "1"); } catch {}
+        setTimeout(() => introGate.classList.remove("is-closing"), 520);
       }
-      setTimeout(() => { btn.textContent = orig; }, 1800);
-    });
-  });
+      function playIntro() {
+        clearIntroTimers();
+        introLines.forEach(el => el.classList.remove("on"));
+        root.classList.remove("intro-done");
+        root.classList.add("intro-active");
+        introLines.forEach((el, i) => {
+          introTimers.push(setTimeout(() => el.classList.add("on"), 180 + i * 320));
+        });
+        introTimers.push(setTimeout(closeIntro, 2650));
+      }
+      if (root.classList.contains("intro-active")) {
+        introLines.forEach((el, i) => {
+          if (i === 0) { el.classList.add("on"); return; }
+          introTimers.push(setTimeout(() => el.classList.add("on"), 120 + i * 280));
+        });
+        introTimers.push(setTimeout(closeIntro, 2400));
+      }
+      document.getElementById("skip-intro").addEventListener("click", closeIntro);
+      document.getElementById("replay-intro").addEventListener("click", playIntro);
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && root.classList.contains("intro-active")) closeIntro();
+      });
 
-  const lb = document.getElementById('lightbox');
-  const lbImg = document.getElementById('lb-img');
-  const lbCap = document.getElementById('lb-cap');
-  document.querySelectorAll('.shot button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      lbImg.src = btn.dataset.src;
-      lbImg.alt = btn.dataset.caption;
-      lbCap.textContent = btn.dataset.caption;
-      lb.showModal();
-    });
-  });
-  document.getElementById('lb-close').addEventListener('click', () => lb.close());
-  lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
-</script>
+      // --- Theme & Glass Palette Switcher ---
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        const next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        if (metaColor) metaColor.content = next === "light" ? "#fbfbfa" : "#0b0e11";
+        try { localStorage.setItem("verscall-theme", next); } catch {}
+      });
+
+      const swatches = [...document.querySelectorAll(".swatch")];
+      function setPalette(p) {
+        root.dataset.palette = p;
+        swatches.forEach(s => s.setAttribute("aria-pressed", String(s.dataset.pal === p)));
+        try { localStorage.setItem("verscall-palette", p); } catch {}
+      }
+      setPalette(root.dataset.palette || "teal");
+      swatches.forEach(s => s.addEventListener("click", () => setPalette(s.dataset.pal)));
+
+      // --- Setup Terminal Mode Toggle & Copy ---
+      const cmds = {
+        verify: {
+          html: `<span class="term-prompt">$</span>curl -LO https://github.com/07essi/VersCall/\\\n  releases/download/v1.0.0/SHA256SUMS.txt\n<span class="term-prompt">$</span>sha256sum -c SHA256SUMS.txt --ignore-missing\n<span class="term-comment"># VersCall-v1.0.0-arm64-v8a-debug.apk: OK</span><span class="caret" aria-hidden="true"></span>`,
+          plain: `curl -LO https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt\nsha256sum -c SHA256SUMS.txt --ignore-missing`
+        },
+        build: {
+          html: `<span class="term-prompt">$</span>git clone https://github.com/07essi/VersCall.git &amp;&amp; cd VersCall\n<span class="term-prompt">$</span>./gradlew testDebugUnitTest   <span class="term-comment"># 183 JVM tests</span>\n<span class="term-prompt">$</span>./gradlew assembleDebug       <span class="term-comment"># all ABIs + universal</span><span class="caret" aria-hidden="true"></span>`,
+          plain: `git clone https://github.com/07essi/VersCall.git && cd VersCall\n./gradlew testDebugUnitTest\n./gradlew assembleDebug`
+        }
+      };
+      let activeMode = "verify";
+      const termCode = document.getElementById("term-code");
+      const termCopy = document.getElementById("term-copy");
+      document.querySelectorAll(".term-modes button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeMode = btn.dataset.mode;
+          document.querySelectorAll(".term-modes button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+          termCode.innerHTML = cmds[activeMode].html;
+        });
+      });
+      termCopy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(cmds[activeMode].plain);
+          termCopy.textContent = "Copied";
+        } catch {
+          termCopy.textContent = "Ready";
+        }
+        setTimeout(() => { termCopy.textContent = "Copy"; }, 1600);
+      });
+
+      // --- SHA-256 Pills ---
+      document.querySelectorAll(".sha-pill").forEach(btn => {
+        const orig = btn.textContent;
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.hash);
+            btn.textContent = "Copied full SHA-256";
+          } catch {
+            btn.textContent = "See SHA256SUMS.txt";
+          }
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        });
+      });
+
+      // --- Interactive Tabbed Phone Showcase ---
+      const screens = [
+        { tab: "Welcome",   tag: "ONBOARDING",   src: "assets/screenshots/phone/01-welcome-glass.png",     title: "Welcome, Glass Themes & App Lock",    desc: "On first launch, one compact popup lets you pick from six liquid-glass palettes, toggle dark or light mode, enable the optional refraction shader, and lock the app with a 4-digit salted SHA-256 PIN.", chips: ["6 live palettes", "SHA-256 App Lock", "0.0% idle CPU"] },
+        { tab: "Providers", tag: "PROVISIONING", src: "assets/screenshots/phone/02-providers-popup.png",   title: "Inline Provider Setup Popup",         desc: "Choose JioFiber/AirFiber automatic router discovery, Airtel Xstream Fiber, BSNL Bharat Fibre, or any generic SIP/PBX right inside the onboarding flow.", chips: ["JioFiber & AirFiber", "Airtel & BSNL", "Generic SIP / PBX"] },
+        { tab: "Dialer",    tag: "EXPRESSIVE UI",src: "assets/screenshots/phone/03-dial-dark.png",         title: "Dialer (Dark Glass)",                 desc: "Tactile spring-morphing keypad with instant SmartDial search, clipboard number detection, one-tap HD video calling, and live account indicator dot.", chips: ["SmartDial search", "H.264 video call", "PJSIP engine"] },
+        { tab: "Light",     tag: "THEMING",      src: "assets/screenshots/phone/04-dial-light.png",        title: "Dialer (Light Glass)",                desc: "Switch between crisp daylight surfaces and obsidian dark glass anytime from the top bar without restarting or losing an active SIP registration.", chips: ["Instant toggle", "DotGrid backdrop", "WCAG contrast"] },
+        { tab: "Recents",   tag: "CALL HISTORY", src: "assets/screenshots/phone/05-recents.png",           title: "Recents & Call Filters",              desc: "Filter incoming, outgoing, missed, and recorded calls in one tap, with optional mirroring into Android's native system call log.", chips: ["All / Missed / Recorded", "Call-log sync", "Privacy blur"] },
+        { tab: "Accounts",  tag: "MANAGEMENT",   src: "assets/screenshots/phone/06-accounts.png",          title: "Accounts & Auto-Deduplication",       desc: "Clean multi-provider account cards with live registration dots, quick Airtel/BSNL/SIP setup buttons, and automatic cleanup of duplicate router lines.", chips: ["Auto-dedup", "Multi-account", "Live status dot"] },
+        { tab: "Connect",   tag: "JIOFIBER",     src: "assets/screenshots/phone/07-connect-jiofiber.png",  title: "Connect JioFiber / AirFiber",         desc: "Discovers your router over Wi-Fi, reads provisioned line metadata, and registers permanently with one OTP or temporarily with automatic credential renewal.", chips: ["Auto LAN scan", "OTP permanent", "No-OTP auto-renew"] },
+        { tab: "Doctor",    tag: "RUST CORE",    src: "assets/screenshots/phone/08-doctor.png",            title: "Rust Health Doctor",                  desc: "Real-time health score backed by verscall-core 0.1.0 TCP probes (:8080 & SIP port), full diagnostic scan, and an auto-reconnect engine.", chips: ["verscall-core 0.1.0", "TCP latency probes", "Auto-reconnect"] },
+        { tab: "System",    tag: "TELECOM",      src: "assets/screenshots/phone/09-system-voip.png",       title: "Native VoIP, Telecom & Gateway",      desc: "Organized All · Health · Calling · System tabs housing App Lock, Android Telecom PhoneAccount, Call Log Sync, and the HTTP REST gateway (:8088 + mDNS).", chips: ["PhoneAccount", "REST API :8088", "_verscall._tcp"] },
+        { tab: "About",     tag: "SHORTCUTS",    src: "assets/screenshots/phone/10-about-07essi.png",      title: "System Shortcuts & About VersCall",   desc: "Direct jumps into Android Calling Accounts, Default Dialer, Battery exemption, Notifications, App Info & Permissions, and Glass Studio.", chips: ["Default Dialer", "Battery & Perms", "MIT · @07essi"] }
+      ];
+      let cur = 0;
+      const tablist = document.getElementById("screen-tabs");
+      const thumbStrip = document.getElementById("thumb-strip");
+      const sImg = document.getElementById("stage-img");
+      const sIdx = document.getElementById("stage-idx");
+      const sTitle = document.getElementById("stage-title");
+      const sDesc = document.getElementById("stage-desc");
+      const sChips = document.getElementById("stage-chips");
+
+      screens.forEach((sc, i) => {
+        const tb = document.createElement("button");
+        tb.type = "button"; tb.role = "tab"; tb.textContent = sc.tab;
+        tb.setAttribute("aria-selected", String(i === 0));
+        tb.tabIndex = i === 0 ? 0 : -1;
+        tb.addEventListener("click", () => selectScreen(i));
+        tb.addEventListener("keydown", e => {
+          if (e.key === "ArrowRight") { e.preventDefault(); selectScreen((i + 1) % screens.length, true); }
+          if (e.key === "ArrowLeft")  { e.preventDefault(); selectScreen((i - 1 + screens.length) % screens.length, true); }
+        });
+        tablist.appendChild(tb);
+
+        const th = document.createElement("button");
+        th.type = "button"; th.className = "thumb-btn";
+        th.setAttribute("aria-label", sc.title);
+        th.setAttribute("aria-selected", String(i === 0));
+        th.innerHTML = `<img src="${sc.src}" alt="" loading="lazy" />`;
+        th.addEventListener("click", () => selectScreen(i));
+        thumbStrip.appendChild(th);
+      });
+
+      const tabBtns = [...tablist.querySelectorAll("button")];
+      const thumbBtns = [...thumbStrip.querySelectorAll("button")];
+
+      function selectScreen(idx, focusTab = false) {
+        cur = idx;
+        const sc = screens[idx];
+        sImg.style.opacity = "0.25";
+        setTimeout(() => {
+          sImg.src = sc.src;
+          sImg.alt = sc.title;
+          sImg.style.opacity = "1";
+        }, 90);
+        sIdx.textContent = `${String(idx + 1).padStart(2, "0")} / ${screens.length} · ${sc.tag}`;
+        sTitle.textContent = sc.title;
+        sDesc.textContent = sc.desc;
+        sChips.innerHTML = sc.chips.map(c => `<span class="ev-chip"><i></i>${c}</span>`).join("");
+        tabBtns.forEach((b, i) => { b.setAttribute("aria-selected", String(i === idx)); b.tabIndex = i === idx ? 0 : -1; });
+        thumbBtns.forEach((b, i) => b.setAttribute("aria-selected", String(i === idx)));
+        if (focusTab) tabBtns[idx].focus();
+      }
+      document.getElementById("prev-screen").addEventListener("click", () => selectScreen((cur - 1 + screens.length) % screens.length));
+      document.getElementById("next-screen").addEventListener("click", () => selectScreen((cur + 1) % screens.length));
+
+      // --- Lightbox ---
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lb-img");
+      const lbCap = document.getElementById("lb-cap");
+      document.getElementById("stage-zoom").addEventListener("click", () => {
+        const sc = screens[cur];
+        lbImg.src = sc.src; lbImg.alt = sc.title; lbCap.textContent = sc.title;
+        lb.showModal();
+      });
+      document.getElementById("lb-close").addEventListener("click", () => lb.close());
+      lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
+
+      // --- Exact Rust E-Model MOS Calculator Mirror ---
+      const sLoss = document.getElementById("s-loss");
+      const sJit = document.getElementById("s-jitter");
+      const sRtt = document.getElementById("s-rtt");
+      const oLoss = document.getElementById("o-loss");
+      const oJit = document.getElementById("o-jitter");
+      const oRtt = document.getElementById("o-rtt");
+      const mosNum = document.getElementById("mos-num");
+      const mosArc = document.getElementById("mos-arc");
+      const mosLabel = document.getElementById("mos-label");
+      const mosSummary = document.getElementById("mos-summary");
+      const CIRC = 2 * Math.PI * 42;
+
+      function updateMos() {
+        const lossPct = parseFloat(sLoss.value);
+        const jitter = parseFloat(sJit.value);
+        const rtt = parseFloat(sRtt.value);
+        oLoss.textContent = `${lossPct.toFixed(1)}%`;
+        oJit.textContent = `${jitter} ms`;
+        oRtt.textContent = `${rtt} ms`;
+
+        const loss = Math.max(0, Math.min(1, lossPct / 100));
+        const delay = Math.max(0, rtt) / 2 + 270 + Math.max(0, jitter);
+        const id = 0.024 * delay + (delay >= 177.3 ? 0.11 * (delay - 177.3) : 0);
+        const ie = 19.8 * Math.log(1 + 29.7 * loss);
+        const r = 94.2 - id - ie;
+        let mos = r < 0 ? 1.0 : r > 100 ? 4.5 : 1 + 0.035 * r + 7.1e-6 * r * (r - 60) * (100 - r);
+        mos = Math.max(1.0, Math.min(4.5, mos));
+
+        mosNum.textContent = mos.toFixed(2);
+        const pct = (mos - 1.0) / 3.5;
+        mosArc.style.strokeDashoffset = String(CIRC * (1 - pct));
+        let label = "Poor call quality", color = "#f87171";
+        if (mos >= 4.0) { label = "Excellent / Good quality"; color = "var(--accent)"; }
+        else if (mos >= 3.4) { label = "Good call quality"; color = "var(--accent)"; }
+        else if (mos >= 2.6) { label = "Fair — noticeable delay"; color = "#fbbf24"; }
+        mosArc.style.stroke = color;
+        mosLabel.textContent = label;
+        mosSummary.textContent = `R-factor ${Math.max(0, r).toFixed(1)} · One-way delay ${Math.round(delay)} ms · Packet loss ${lossPct.toFixed(1)}%.`;
+      }
+      [sLoss, sJit, sRtt].forEach(el => el.addEventListener("input", updateMos));
+      updateMos();
+
+      // --- Scroll Reveals ---
+      const reveals = [...document.querySelectorAll(".reveal")];
+      if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(en => {
+            if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+          });
+        }, { threshold: 0.08 });
+        reveals.forEach(el => io.observe(el));
+      } else {
+        reveals.forEach(el => el.classList.add("in"));
+      }
+    })();
+  </script>
 </body>
 </html>
