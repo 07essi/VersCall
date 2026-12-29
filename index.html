@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>VersCall — Liquid-Glass VoIP &amp; HD Video Calling for Android</title>
-  <meta name="description" content="VersCall (com.vers.call v1.0.0) brings your JioFiber, AirFiber, Airtel, BSNL, or SIP landline to Android with PJSIP, native Rust diagnostics, Android Telecom integration, and six live liquid-glass themes." />
+  <meta name="description" content="VersCall (com.vers.call v1.0.0) brings JioFiber, AirFiber, Airtel, BSNL, and any SIP landline to Android with PJSIP HD calling, native Rust diagnostics, Android Telecom integration, and six live liquid-glass themes." />
   <meta name="theme-color" content="#0b0e11" id="meta-theme-color" />
   <link rel="canonical" href="https://07essi.github.io/VersCall/" />
   <link rel="icon" href="logo.png" type="image/png" />
@@ -26,10 +26,10 @@
     (() => {
       const d = document.documentElement;
       try {
-        const savedTheme = localStorage.getItem("verscall-theme");
-        if (savedTheme === "light" || savedTheme === "dark") d.dataset.theme = savedTheme;
-        const savedPal = localStorage.getItem("verscall-palette");
-        if (savedPal && ["teal","green","blue","purple","coral","pink"].includes(savedPal)) d.dataset.palette = savedPal;
+        const t = localStorage.getItem("verscall-theme");
+        if (t === "light" || t === "dark") d.dataset.theme = t;
+        const p = localStorage.getItem("verscall-palette");
+        if (["teal","green","blue","purple","coral","pink"].includes(p)) d.dataset.palette = p;
       } catch {}
       const mc = document.getElementById("meta-theme-color");
       if (mc) mc.content = d.dataset.theme === "light" ? "#fbfbfa" : "#0b0e11";
@@ -40,13 +40,10 @@
       try { seen = sessionStorage.getItem("verscall-intro-seen") === "1"; } catch {}
       d.classList.add("js");
       if (!skip && !seen) {
-        d.classList.add("intro-active");
-        setTimeout(() => {
-          d.classList.remove("intro-active");
-          d.classList.add("intro-done");
-        }, 4200);
+        d.classList.add("intro-on");
+        setTimeout(() => { d.classList.remove("intro-on"); d.classList.add("intro-skip"); }, 4000);
       } else {
-        d.classList.add("intro-done");
+        d.classList.add("intro-skip");
       }
     })();
   </script>
@@ -54,64 +51,66 @@
   <style>
     :root {
       color-scheme: dark;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      /* Reverse-engineered editorial motion curve */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
       --t-fast: 160ms;
-      --t-base: 280ms;
-      --t-slow: 460ms;
+      --t-base: 300ms;
+      --t-slow: 520ms;
 
       --page: #0b0e11;
-      --soft: #11161b;
-      --raised: #161c22;
-      --term-bg: #0f1318;
-      --term-bar: #161c22;
-      --line: #242c34;
-      --line-strong: #36414b;
+      --wash: #11161c;
+      --raised: #161c23;
+      --chip: #1b222b;
+      --rule: #242d36;
+      --rule-strong: #36424e;
       --ink: #edf2f6;
-      --muted: #93a0ac;
-      --subtle: #6e7b88;
-      --article: #c7d1db;
-      --pill-bg: rgba(17, 22, 27, 0.78);
+      --muted: #919ea9;
+      --faint: #677480;
+      --prose: #c6d0da;
+      --pill-bg: rgba(16, 21, 27, 0.78);
+      --term-bg: #0c1015;
+      --term-bar: #151b22;
 
       --accent: #2ee6a8;
       --accent-2: #38bdf8;
-      --accent-ink: #051611;
-      --tint: rgba(46, 230, 168, 0.11);
-      --accent-ring: rgba(46, 230, 168, 0.34);
+      --accent-ink: #041712;
+      --tint: rgba(46, 230, 168, 0.12);
+      --accent-ring: rgba(46, 230, 168, 0.36);
 
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
 
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 16px;
-      --radius-xl: 22px;
+      --r-sm: 6px;
+      --r-md: 10px;
+      --r-lg: 16px;
+      --r-xl: 24px;
       --wrap: 1120px;
     }
 
     :root[data-theme="light"] {
       color-scheme: light;
-      --page: #fbfbfa;
-      --soft: #f4f4f0;
-      --raised: #ffffff;
-      --term-bg: #12161b;
-      --term-bar: #1b2229;
-      --line: #e3e3de;
-      --line-strong: #cacac2;
+      /* Warm gallery canvas tokens inspired by editorial minimalism */
+      --page: #ffffff;
+      --wash: #f5f5f2;
+      --raised: #fbfbfa;
+      --chip: #efefeb;
+      --rule: #e6e6e0;
+      --rule-strong: #c9c9c0;
       --ink: #161615;
-      --muted: #64645e;
-      --subtle: #87877f;
-      --article: #34342f;
-      --pill-bg: rgba(251, 251, 250, 0.84);
-      --tint: rgba(14, 159, 118, 0.10);
-      --accent-ring: rgba(14, 159, 118, 0.32);
+      --muted: #6e6e68;
+      --faint: #989890;
+      --prose: #32322d;
+      --pill-bg: rgba(255, 255, 255, 0.84);
+      --term-bg: #121519;
+      --term-bar: #1b2026;
     }
 
-    /* Six live VersCall glass palettes */
-    :root[data-palette="teal"]   { --accent: #2ee6a8; --accent-2: #38bdf8; --accent-ink: #051a14; --tint: rgba(46, 230, 168, .12); --accent-ring: rgba(46, 230, 168, .36); }
-    :root[data-palette="green"]  { --accent: #4ade80; --accent-2: #2dd4bf; --accent-ink: #06210f; --tint: rgba(74, 222, 128, .12); --accent-ring: rgba(74, 222, 128, .36); }
-    :root[data-palette="blue"]   { --accent: #4cc3ff; --accent-2: #818cf8; --accent-ink: #041928; --tint: rgba(76, 195, 255, .12); --accent-ring: rgba(76, 195, 255, .36); }
-    :root[data-palette="purple"] { --accent: #b794f4; --accent-2: #ec4899; --accent-ink: #1c0c34; --tint: rgba(183, 148, 244, .13); --accent-ring: rgba(183, 148, 244, .38); }
-    :root[data-palette="coral"]  { --accent: #fb8a62; --accent-2: #fbbf24; --accent-ink: #290e04; --tint: rgba(251, 138, 98, .13); --accent-ring: rgba(251, 138, 98, .38); }
+    :root[data-palette="teal"]   { --accent: #2ee6a8; --accent-2: #38bdf8; --accent-ink: #041712; --tint: rgba(46, 230, 168, .12); --accent-ring: rgba(46, 230, 168, .36); }
+    :root[data-palette="green"]  { --accent: #4ade80; --accent-2: #2dd4bf; --accent-ink: #05200e; --tint: rgba(74, 222, 128, .12); --accent-ring: rgba(74, 222, 128, .36); }
+    :root[data-palette="blue"]   { --accent: #4cc3ff; --accent-2: #818cf8; --accent-ink: #041726; --tint: rgba(76, 195, 255, .12); --accent-ring: rgba(76, 195, 255, .36); }
+    :root[data-palette="purple"] { --accent: #b794f4; --accent-2: #ec4899; --accent-ink: #1b0b32; --tint: rgba(183, 148, 244, .13); --accent-ring: rgba(183, 148, 244, .38); }
+    :root[data-palette="coral"]  { --accent: #fb8a62; --accent-2: #fbbf24; --accent-ink: #290d03; --tint: rgba(251, 138, 98, .13); --accent-ring: rgba(251, 138, 98, .38); }
     :root[data-palette="pink"]   { --accent: #f472b6; --accent-2: #a78bfa; --accent-ink: #2a0719; --tint: rgba(244, 114, 182, .13); --accent-ring: rgba(244, 114, 182, .38); }
 
     :root[data-theme="light"][data-palette="teal"]   { --accent: #0f8a68; --accent-2: #0284c7; --accent-ink: #ffffff; }
@@ -124,13 +123,9 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
     body {
-      background: var(--page);
-      color: var(--ink);
-      line-height: 1.6;
-      overflow-x: hidden;
-      transition: background var(--t-base) var(--ease), color var(--t-base) var(--ease);
+      background: var(--page); color: var(--ink); line-height: 1.6; overflow-x: hidden;
+      transition: background var(--t-base) var(--ease-out), color var(--t-base) var(--ease-out);
     }
-
     a { color: var(--accent); text-decoration: none; text-underline-offset: 0.22em; }
     a:hover { text-decoration: underline; }
     button, input { font: inherit; color: inherit; }
@@ -138,570 +133,536 @@
     img, video { max-width: 100%; }
     code, pre { font-family: var(--font-mono); }
     code {
-      font-size: 0.84em;
-      color: var(--accent);
-      background: var(--tint);
-      padding: 0.12em 0.42em;
-      border-radius: 5px;
-      overflow-wrap: anywhere;
+      font-size: 0.83em; color: var(--accent); background: var(--tint);
+      padding: 0.1em 0.4em; border-radius: 5px; overflow-wrap: anywhere;
     }
     pre code { background: none; padding: 0; color: inherit; font-size: inherit; border-radius: 0; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
     ::selection { background: var(--accent-ring); color: var(--ink); }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    .container { width: min(var(--wrap), calc(100% - 2.5rem)); margin-inline: auto; }
+    .wrap { width: min(var(--wrap), calc(100% - 2.5rem)); margin-inline: auto; }
+    .dots { display: inline-flex; gap: 6px; align-items: center; }
+    .dots i { width: 9px; height: 9px; border-radius: 50%; background: #36414b; display: block; }
 
-    /* ---------- Intro Gate (adamperlis.com signature terminal + liquid chrome) ---------- */
+    /* ---------- Scroll-linked custom intro gate ---------- */
     .intro-gate {
       position: fixed; inset: 0; z-index: 200;
-      display: none; align-items: center; justify-content: center; padding: 1.5rem;
-      background: #070a0d;
-      opacity: 1;
-      transition: opacity 480ms var(--ease), visibility 480ms var(--ease);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 1.5rem; gap: 1.5rem;
+      background: var(--page);
+      transition: opacity 520ms var(--ease-out), visibility 520ms var(--ease-out);
     }
-    html.intro-active .intro-gate { display: flex; }
-    html.intro-active body { overflow: hidden; }
-    html.intro-done .intro-gate.is-closing { display: flex; opacity: 0; visibility: hidden; pointer-events: none; }
-    .intro-chrome {
-      position: absolute; width: min(560px, 92vw); aspect-ratio: 1;
-      border-radius: 50%;
+    html.intro-on .intro-gate { display: flex; }
+    html.intro-on body { overflow: hidden; }
+    html.intro-skip .intro-gate.closing { display: flex; opacity: 0; visibility: hidden; pointer-events: none; }
+    .intro-orb-wrap { position: relative; width: 144px; height: 144px; }
+    .intro-orb-wrap .orb-fallback {
+      position: absolute; inset: 0; border-radius: 50%;
       background:
-        radial-gradient(circle at 32% 28%, rgba(255,255,255,0.22), transparent 36%),
-        radial-gradient(circle at 65% 68%, var(--accent-ring), transparent 48%),
-        conic-gradient(from 40deg, rgba(255,255,255,0.06), rgba(46,230,168,0.16), rgba(56,189,248,0.12), rgba(255,255,255,0.06));
-      filter: blur(44px);
-      opacity: 0.72;
-      animation: chrome-spin 12s linear infinite;
-      pointer-events: none;
+        radial-gradient(circle at 32% 24%, rgba(255,255,255,0.88), rgba(255,255,255,0.08) 42%, transparent 66%),
+        radial-gradient(circle at 72% 76%, var(--accent), rgba(56,189,248,0.35) 36%, #141c24 78%);
+      box-shadow: 0 24px 70px var(--accent-ring), inset 0 -10px 26px rgba(0,0,0,0.45), inset 0 4px 16px rgba(255,255,255,0.35);
     }
-    @keyframes chrome-spin { to { transform: rotate(360deg); } }
-    .intro-panel {
-      position: relative; width: min(520px, 100%);
-      border: 1px solid #26303a; border-radius: var(--radius-lg);
-      background: rgba(15, 19, 24, 0.90);
-      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
-      overflow: hidden;
+    .intro-orb-wrap canvas { width: 100%; height: 100%; border-radius: 50%; display: block; position: relative; z-index: 1; opacity: 0; transition: opacity 280ms var(--ease-out); }
+    .intro-card {
+      width: min(500px, 100%);
+      border: 1px solid #26303a; border-radius: var(--r-lg);
+      background: #0d1217; color: #e6edf3; overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
     }
-    .intro-head {
+    .intro-card-head {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0.75rem 1rem; border-bottom: 1px solid #242d36;
-      font-family: var(--font-mono); font-size: 0.76rem; color: #8c98a4;
+      padding: 0.65rem 0.95rem; border-bottom: 1px solid #232c35;
+      font-family: var(--font-mono); font-size: 0.74rem; color: #8c99a6;
     }
-    .dots { display: inline-flex; gap: 6px; }
-    .dots i { width: 9px; height: 9px; border-radius: 50%; background: #36414b; display: block; }
-    .intro-body {
-      padding: 1.25rem 1.25rem 1.4rem;
-      font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.85; color: #d9e2ea;
-      min-height: 168px;
-    }
-    .intro-line { opacity: 0; transform: translateY(6px); transition: opacity 240ms var(--ease), transform 240ms var(--ease); }
+    .intro-lines { padding: 1.05rem 1.2rem; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.85; min-height: 142px; }
+    .intro-line { opacity: 0; transform: translateY(6px); transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out); }
     .intro-line.on { opacity: 1; transform: translateY(0); }
-    .intro-ok { color: #2ee6a8; font-weight: 600; }
-    .intro-dim { color: #7e8b97; }
-    .intro-foot {
-      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-      padding: 0.7rem 1rem; border-top: 1px solid #242d36;
-      font-size: 0.8rem; color: #8c98a4;
+    .i-ok { color: #2ee6a8; font-weight: 600; }
+    .i-dim { color: #7c8996; }
+    .intro-controls { display: flex; align-items: center; gap: 0.75rem; }
+    .sound-pill {
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      padding: 0.28rem; border-radius: 999px;
+      border: 1px solid var(--rule); background: var(--pill-bg);
+      backdrop-filter: blur(16px); font-size: 0.78rem; color: var(--muted);
     }
-    .skip-btn {
-      background: transparent; border: 1px solid #36414b; color: #edf2f6;
-      border-radius: 999px; padding: 0.3rem 0.85rem; font-size: 0.78rem; font-weight: 600;
-      transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    .sound-pill span { padding: 0 0.5rem 0 0.55rem; font-weight: 500; }
+    .sound-pill button {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 0.28rem 0.72rem; border-radius: 999px; font-weight: 600;
+      transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
     }
-    .skip-btn:hover { background: #1e262f; border-color: #4f5c69; }
+    .sound-pill button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+    .skip-link-btn {
+      background: transparent; border: 1px solid var(--rule-strong); color: var(--ink);
+      padding: 0.42rem 0.95rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      transition: background var(--t-fast) var(--ease-out);
+    }
+    .skip-link-btn:hover { background: var(--wash); }
 
-    /* ---------- Floating Centered Glass Pill Header (adamperlis.com + rea.tools) ---------- */
-    .site-nav-wrap {
+    /* ---------- Floating Pill Header (centered, translucent, hardware-clean) ---------- */
+    .header-wrap {
       position: fixed; inset-inline: 0; top: 0; z-index: 80;
-      display: flex; justify-content: center;
-      padding: 0.85rem 1rem 0;
-      pointer-events: none;
+      display: flex; justify-content: center; gap: 0.5rem;
+      padding: 0.8rem 1rem 0; pointer-events: none;
     }
-    .site-nav {
+    .header-pill {
       pointer-events: auto;
-      display: flex; align-items: center; gap: 0.35rem;
-      max-width: 100%;
-      padding: 0.35rem 0.45rem 0.35rem 0.65rem;
-      border-radius: 999px;
+      display: flex; align-items: center; gap: 0.25rem;
+      padding: 0.34rem 0.4rem 0.34rem 0.58rem;
+      border-radius: 999px; border: 1px solid var(--rule);
       background: var(--pill-bg);
       backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
-      border: 1px solid var(--line);
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
+      max-width: 100%;
     }
-    .nav-brand {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      color: var(--ink); font-weight: 700; font-size: 0.92rem; letter-spacing: -0.02em;
-      padding: 0.35rem 0.65rem 0.35rem 0.25rem; white-space: nowrap;
+    .brand {
+      display: inline-flex; align-items: center; gap: 0.48rem;
+      color: var(--ink); font-weight: 700; font-size: 0.9rem; letter-spacing: -0.02em;
+      padding: 0.3rem 0.58rem 0.3rem 0.2rem; white-space: nowrap;
     }
-    .nav-brand:hover { text-decoration: none; }
-    .nav-brand img { width: 24px; height: 24px; border-radius: 7px; display: block; }
-    .nav-sep { width: 1px; height: 18px; background: var(--line); margin-inline: 0.15rem; flex-shrink: 0; }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 24px; height: 24px; border-radius: 7px; display: block; }
+    .nav-sep { width: 1px; height: 18px; background: var(--rule); margin-inline: 0.18rem; flex-shrink: 0; }
     .nav-links { display: flex; align-items: center; gap: 0.1rem; }
     .nav-links a {
-      color: var(--muted); font-size: 0.84rem; font-weight: 500;
-      padding: 0.42rem 0.72rem; border-radius: 999px; white-space: nowrap;
-      transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+      color: var(--muted); font-size: 0.83rem; font-weight: 500;
+      padding: 0.4rem 0.7rem; border-radius: 999px; white-space: nowrap;
+      transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
     }
-    .nav-links a:hover, .nav-links a[aria-current="true"] {
-      color: var(--ink); background: var(--tint); text-decoration: none;
-    }
-    .nav-actions { display: flex; align-items: center; gap: 0.25rem; margin-left: 0.2rem; }
-    .icon-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 36px; height: 36px; border-radius: 999px;
+    .nav-links a:hover { color: var(--ink); background: var(--wash); text-decoration: none; }
+    .nav-btns { display: flex; align-items: center; gap: 0.22rem; margin-left: 0.15rem; }
+    .ico-btn {
+      width: 34px; height: 34px; border-radius: 999px;
       border: 1px solid transparent; background: transparent; color: var(--muted);
-      transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
     }
-    .icon-btn:hover { color: var(--ink); background: var(--soft); border-color: var(--line); text-decoration: none; }
-    .icon-btn svg { width: 17px; height: 17px; display: block; }
-    :root[data-theme="dark"] .ico-moon { display: none; }
-    :root[data-theme="light"] .ico-sun { display: none; }
-    .nav-cta {
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      padding: 0.42rem 0.9rem; border-radius: 999px;
+    .ico-btn:hover { color: var(--ink); background: var(--wash); border-color: var(--rule); text-decoration: none; }
+    .ico-btn[aria-pressed="true"] { color: var(--accent); background: var(--tint); }
+    .ico-btn svg { width: 16px; height: 16px; display: block; }
+    :root[data-theme="dark"] .t-moon { display: none; }
+    :root[data-theme="light"] .t-sun { display: none; }
+    .pill-cta {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.4rem 0.88rem; border-radius: 999px;
       background: var(--accent); color: var(--accent-ink);
-      font-size: 0.82rem; font-weight: 700; white-space: nowrap;
-      transition: transform var(--t-fast) var(--ease), filter var(--t-fast) var(--ease);
+      font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+      transition: transform var(--t-fast) var(--ease-spring), filter var(--t-fast) var(--ease-out);
     }
-    .nav-cta:hover { text-decoration: none; filter: brightness(1.06); transform: translateY(-1px); }
+    .pill-cta:hover { text-decoration: none; transform: translateY(-1px) scale(1.02); filter: brightness(1.06); }
 
-    /* ---------- Hero (rea.tools structure + adamperlis.com editorial restraint) ---------- */
+    /* ---------- 100svh Asymmetric Hero with Real WebGL Liquid-Metal Stage ---------- */
     .hero {
-      position: relative;
-      padding: clamp(6.4rem, 13vh, 9rem) 0 clamp(2.8rem, 6vh, 4rem);
+      position: relative; min-height: clamp(640px, 94svh, 960px);
+      padding: clamp(5.8rem, 10vh, 7.5rem) 0 2.5rem;
+      display: flex; flex-direction: column; justify-content: space-between;
       overflow: hidden;
     }
-    .hero-bg {
-      position: absolute; inset: 0 0 auto 0; height: 640px; pointer-events: none; z-index: 0;
-      background:
-        radial-gradient(640px 380px at 22% 14%, var(--tint), transparent 68%),
-        radial-gradient(560px 340px at 80% 10%, rgba(56, 189, 248, 0.11), transparent 70%),
-        radial-gradient(circle, var(--line) 1px, transparent 1px);
-      background-size: auto, auto, 26px 26px;
-      mask-image: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.22) 68%, transparent 100%);
-      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.22) 68%, transparent 100%);
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+      gap: clamp(2rem, 5vw, 4rem);
+      align-items: center;
+      margin-block: auto;
     }
-    .hero-inner { position: relative; z-index: 1; text-align: center; }
-    .announce {
-      display: inline-flex; align-items: center; gap: 0.55rem;
-      padding: 0.38rem 0.9rem; border-radius: 999px;
-      border: 1px solid var(--line); background: var(--pill-bg);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted);
-      margin-bottom: 1.75rem;
-      transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    .hero-grid > * { min-width: 0; }
+    .eyebrow-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.35rem 0.82rem; border-radius: 999px;
+      border: 1px solid var(--rule); background: var(--wash);
+      font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted);
+      margin-bottom: 1.4rem; max-width: 100%;
     }
-    .announce:hover { border-color: var(--line-strong); color: var(--ink); text-decoration: none; }
-    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--tint); }
+    .eyebrow-pill:hover { color: var(--ink); border-color: var(--rule-strong); text-decoration: none; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--tint); flex-shrink: 0; }
     .hero h1 {
-      font-size: clamp(2.65rem, 6.4vw, 5rem);
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1.05;
-      text-wrap: balance;
-      max-width: 15ch;
-      margin: 0 auto 1.3rem;
+      font-size: clamp(2.8rem, 6.2vw, 5.15rem);
+      font-weight: 700; letter-spacing: -0.042em; line-height: 1.03;
+      text-wrap: balance; margin-bottom: 1.25rem;
     }
     .hero h1 .muted { display: block; color: var(--muted); font-weight: 600; }
-    .hero-lede {
-      font-size: clamp(1.02rem, 2vw, 1.2rem);
-      color: var(--article);
-      max-width: 58ch;
-      margin: 0 auto 1.75rem;
-      line-height: 1.62;
+    .hero-sub {
+      font-size: clamp(1rem, 1.8vw, 1.16rem); color: var(--prose);
+      max-width: 48ch; line-height: 1.6; margin-bottom: 1.7rem;
     }
-    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.85rem; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-      min-height: 46px; padding: 0 1.35rem; border-radius: var(--radius-md);
-      font-weight: 600; font-size: 0.94rem; border: 1px solid transparent;
-      transition: transform var(--t-fast) var(--ease), background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), filter var(--t-fast) var(--ease);
-    }
-    .btn svg { width: 17px; height: 17px; flex-shrink: 0; }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); }
-    .btn-primary:hover { text-decoration: none; transform: translateY(-1px); filter: brightness(1.06); }
-    .btn-quiet {
-      color: var(--ink); border-color: var(--line); background: var(--raised);
-    }
-    .btn-quiet:hover { text-decoration: none; border-color: var(--line-strong); background: var(--soft); transform: translateY(-1px); }
-    .hero-sublinks {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.65rem 1.25rem;
-      margin-top: 1.3rem; font-size: 0.85rem; color: var(--muted);
-    }
-    .hero-sublinks a, .hero-sublinks button {
-      color: var(--muted); background: none; border: 0; padding: 0;
-      display: inline-flex; align-items: center; gap: 0.35rem;
-    }
-    .hero-sublinks a:hover, .hero-sublinks button:hover { color: var(--ink); text-decoration: underline; }
 
-    /* ---------- Setup & Verify Split Panel (signature rea.tools card!) ---------- */
-    .setup-panel {
-      margin-top: 3rem;
-      padding: clamp(1.35rem, 3vw, 2.2rem);
-      border-radius: var(--radius-xl);
-      border: 1px solid var(--line);
-      background: var(--soft);
-      display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-      gap: clamp(1.5rem, 3vw, 2.5rem);
-      text-align: left;
+    /* Interactive Terminal Launcher inside Hero ($ verscall start [Run ⏎]) */
+    .hero-cli {
+      border: 1px solid #26303a; border-radius: var(--r-lg);
+      background: var(--term-bg); color: #e6edf3; overflow: hidden;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.24);
+      max-width: 540px;
     }
-    .setup-panel > *, .lab-grid > * { min-width: 0; }
-    .announce { max-width: 100%; }
-    .setup-panel h2 { font-size: 1.35rem; letter-spacing: -0.025em; margin-bottom: 0.4rem; }
-    .setup-panel .sub { color: var(--muted); font-size: 0.93rem; margin-bottom: 1.1rem; }
-
-    .terminal {
-      border: 1px solid #26303a;
-      border-radius: var(--radius-md);
-      background: var(--term-bg);
-      color: #e6edf3;
-      overflow: hidden;
+    .cli-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.55rem 0.85rem; background: var(--term-bar); border-bottom: 1px solid #232d37;
+      font-family: var(--font-mono); font-size: 0.72rem; color: #8c9aa8;
     }
-    .term-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
-      padding: 0.55rem 0.8rem;
-      background: var(--term-bar);
-      border-bottom: 1px solid #26303a;
-      font-family: var(--font-mono); font-size: 0.74rem; color: #91a0ae;
+    .cli-form {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.72rem 0.85rem; border-bottom: 1px solid #1e2730;
     }
-    .term-left { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
-    .term-modes { display: inline-flex; gap: 0.2rem; background: rgba(0,0,0,0.28); padding: 2px; border-radius: 6px; }
-    .term-modes button {
-      border: 0; background: transparent; color: #91a0ae; font-size: 0.72rem;
-      font-family: var(--font-mono); padding: 0.22rem 0.52rem; border-radius: 4px;
-      transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    .cli-prompt { font-family: var(--font-mono); color: #2ee6a8; font-weight: 600; flex-shrink: 0; }
+    .cli-input {
+      flex: 1; min-width: 0; background: transparent; border: 0; outline: 0;
+      font-family: var(--font-mono); font-size: 0.86rem; color: #f0f6fc;
     }
-    .term-modes button[aria-pressed="true"] { background: #26313c; color: #f0f6fc; }
-    .copy-btn {
-      border: 1px solid #34414e; background: #1d252e; color: #e6edf3;
-      border-radius: 5px; padding: 0.25rem 0.6rem; font-size: 0.73rem; font-family: var(--font-mono);
-      transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    .cli-run {
+      border: 1px solid #364350; background: #1e2730; color: #f0f6fc;
+      padding: 0.3rem 0.7rem; border-radius: 6px; font-family: var(--font-mono); font-size: 0.74rem;
+      transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
     }
-    .copy-btn:hover { background: #28333f; border-color: #4f6070; }
-    .term-code {
-      padding: 1rem 1.05rem;
-      font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.72;
-      overflow-x: auto; white-space: pre;
+    .cli-run:hover { background: #293542; border-color: #4f6172; }
+    .cli-out {
+      padding: 0.72rem 0.9rem; font-family: var(--font-mono); font-size: 0.77rem;
+      line-height: 1.65; color: #b7c4d0; min-height: 82px; max-height: 165px; overflow-y: auto;
       scrollbar-width: thin; scrollbar-color: #36414b transparent;
     }
-    .term-code::-webkit-scrollbar, .lab-code pre::-webkit-scrollbar { height: 6px; }
-    .term-code::-webkit-scrollbar-track, .lab-code pre::-webkit-scrollbar-track { background: transparent; }
-    .term-code::-webkit-scrollbar-thumb, .lab-code pre::-webkit-scrollbar-thumb { background: #36414b; border-radius: 999px; }
-    .term-prompt { color: var(--accent); user-select: none; margin-right: 0.45rem; }
-    .term-comment { color: #71808e; }
-    .caret {
-      display: inline-block; width: 0.52em; height: 1em; background: var(--accent);
-      vertical-align: -0.15em; margin-left: 0.25rem;
-      animation: blink 1.1s steps(1) infinite;
+    .cli-out .ok { color: #2ee6a8; }
+    .cli-out .dim { color: #707e8c; }
+    .cli-chips { display: flex; flex-wrap: wrap; gap: 0.38rem; margin-top: 0.8rem; }
+    .cli-chip {
+      border: 1px solid var(--rule); background: var(--wash); color: var(--muted);
+      font-family: var(--font-mono); font-size: 0.72rem;
+      padding: 0.28rem 0.62rem; border-radius: 999px;
+      transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring);
     }
-    @keyframes blink { 50% { opacity: 0; } }
+    .cli-chip:hover { border-color: var(--rule-strong); color: var(--ink); transform: translateY(-1px); }
 
-    .quick-dl-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.6rem; }
-    .quick-dl-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-      padding: 0.7rem 0.9rem; border-radius: var(--radius-md);
-      border: 1px solid var(--line); background: var(--raised);
-      transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+    .hero-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.4rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      min-height: 44px; padding: 0 1.25rem; border-radius: var(--r-md);
+      font-weight: 600; font-size: 0.92rem; border: 1px solid transparent;
+      transition: transform var(--t-fast) var(--ease-spring), background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), filter var(--t-fast) var(--ease-out);
     }
-    .quick-dl-row:hover { border-color: var(--line-strong); text-decoration: none; }
-    .quick-dl-row.is-primary { border-color: var(--accent-ring); background: var(--tint); }
-    .qdl-name { font-weight: 600; font-size: 0.9rem; color: var(--ink); display: flex; align-items: center; gap: 0.45rem; }
-    .qdl-tag {
-      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; text-transform: uppercase;
-      padding: 0.12rem 0.42rem; border-radius: 4px; background: var(--accent); color: var(--accent-ink);
-    }
-    .qdl-meta { font-family: var(--font-mono); font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
-    .setup-foot-note { font-size: 0.8rem; color: var(--muted); margin-top: 0.8rem; }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { text-decoration: none; transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-ghost { background: var(--raised); border-color: var(--rule); color: var(--ink); }
+    .btn-ghost:hover { text-decoration: none; border-color: var(--rule-strong); background: var(--wash); transform: translateY(-1px); }
 
-    /* Three-column anchor strip (rea.tools signature!) */
-    .tri-strip {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.5rem; margin-top: 2.25rem; padding-top: 1.75rem;
-      border-top: 1px solid var(--line);
-      text-align: left;
+    /* WebGL Liquid-Metal Stage (right hero column!) */
+    .metal-stage {
+      position: relative; aspect-ratio: 1 / 1; max-width: 440px; width: 100%; margin-inline: auto;
+      border-radius: 38px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12);
+      background:
+        radial-gradient(340px 260px at 26% 22%, rgba(255,255,255,0.22), transparent 62%),
+        radial-gradient(380px 300px at 78% 82%, var(--accent-ring), transparent 64%),
+        radial-gradient(300px 240px at 76% 18%, rgba(56,189,248,0.22), transparent 66%),
+        linear-gradient(145deg, #1b222b 0%, #0b1016 42%, #1d2930 74%, #0d1218 100%);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255,255,255,0.16);
     }
-    .tri-strip a { display: block; color: var(--ink); font-weight: 600; font-size: 0.98rem; margin-bottom: 0.25rem; }
-    .tri-strip a:hover { color: var(--accent); text-decoration: none; }
-    .tri-strip p { color: var(--muted); font-size: 0.88rem; }
+    .metal-stage::before {
+      content: ""; position: absolute; inset: -35%;
+      background:
+        radial-gradient(circle at 38% 36%, rgba(255,255,255,0.16), transparent 34%),
+        radial-gradient(circle at 64% 62%, var(--tint), transparent 40%),
+        repeating-radial-gradient(circle at 46% 48%, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 22px);
+      filter: blur(18px);
+      animation: mercury-drift 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes mercury-drift {
+      from { transform: translate(-4%, -3%) rotate(0deg) scale(1); }
+      to   { transform: translate(4%, 3%) rotate(14deg) scale(1.06); }
+    }
+    .metal-stage canvas { width: 100%; height: 100%; display: block; position: relative; z-index: 1; opacity: 0; transition: opacity 320ms var(--ease-out); }
+    .metal-center { z-index: 2; }
+    .metal-meta { z-index: 2; }
+    .metal-center {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+    }
+    .metal-logo {
+      width: 112px; height: 112px; border-radius: 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.22);
+      transition: transform 280ms var(--ease-out);
+    }
+    .metal-badge {
+      padding: 0.35rem 0.82rem; border-radius: 999px;
+      background: rgba(8, 12, 16, 0.68); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.16); color: #edf2f6;
+      font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em;
+    }
+    .metal-meta {
+      position: absolute; inset: auto 1rem 1rem 1rem; pointer-events: none;
+      display: flex; justify-content: space-between; gap: 0.5rem;
+      font-family: var(--font-mono); font-size: 0.68rem; color: rgba(237,242,246,0.72);
+    }
 
-    /* ---------- Sections ---------- */
-    section.band {
-      padding: clamp(3.8rem, 8vh, 5.8rem) 0;
-      border-top: 1px solid var(--line);
+    /* ---------- Seamless LogoTrain Marquee ---------- */
+    .train-wrap {
+      border-block: 1px solid var(--rule); background: var(--wash);
+      overflow: hidden; padding: 0.9rem 0; margin-top: 2rem;
     }
-    .band-head { max-width: 660px; margin-bottom: 2.2rem; }
+    .train-track {
+      display: flex; gap: 2.8rem; width: max-content;
+      animation: marquee 32s linear infinite;
+    }
+    .train-wrap:hover .train-track { animation-play-state: paused; }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+    .train-item {
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      font-family: var(--font-mono); font-size: 0.82rem; font-weight: 500;
+      color: var(--muted); white-space: nowrap;
+    }
+    .train-item i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.85; }
+
+    /* ---------- Section Cadence ---------- */
+    section.moment { padding: clamp(4rem, 9vh, 6.2rem) 0; border-bottom: 1px solid var(--rule); }
+    .moment-head { max-width: 640px; margin-bottom: 2.25rem; }
     .eyebrow {
-      font-family: var(--font-mono); font-size: 0.76rem; font-weight: 600;
+      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600;
       text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);
-      margin-bottom: 0.65rem; display: block;
+      display: block; margin-bottom: 0.6rem;
     }
-    .band-head h2 {
-      font-size: clamp(1.75rem, 3.6vw, 2.55rem);
-      font-weight: 700; letter-spacing: -0.032em; line-height: 1.12;
-      margin-bottom: 0.7rem; text-wrap: balance;
+    .moment-head h2 {
+      font-size: clamp(1.85rem, 3.8vw, 2.7rem);
+      font-weight: 700; letter-spacing: -0.034em; line-height: 1.1;
+      text-wrap: balance; margin-bottom: 0.65rem;
     }
-    .band-head p { color: var(--muted); font-size: 1.02rem; line-height: 1.6; }
+    .moment-head p { color: var(--muted); font-size: 1rem; }
 
-    .reveal { opacity: 0; transform: translateY(14px); transition: opacity var(--t-slow) var(--ease), transform var(--t-slow) var(--ease); }
-    .reveal.in { opacity: 1; transform: translateY(0); }
+    /* ---------- Interactive Rotary Hardware Dial (reverse-engineered LogoDial!) ---------- */
+    .dial-section {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(620px 320px at 50% 100%, var(--tint), transparent 72%),
+        var(--page);
+    }
+    .dial-stage {
+      position: relative; height: 420px; border-radius: var(--r-xl);
+      border: 1px solid var(--rule); background: var(--wash);
+      overflow: hidden; user-select: none; touch-action: pan-y;
+      cursor: grab;
+    }
+    .dial-stage:active { cursor: grabbing; }
+    .dial-readout {
+      position: relative; z-index: 5; text-align: center;
+      padding: 2.1rem 1.5rem 0; max-width: 560px; margin-inline: auto;
+    }
+    .dial-readout .d-idx { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent); margin-bottom: 0.45rem; }
+    .dial-readout h3 { font-size: clamp(1.5rem, 3vw, 2.15rem); letter-spacing: -0.03em; margin-bottom: 0.4rem; }
+    .dial-readout p { color: var(--muted); font-size: 0.96rem; min-height: 3.1em; }
+    .dial-needle {
+      position: absolute; left: 50%; top: 186px; width: 2px; height: 34px;
+      background: var(--accent); transform: translateX(-50%); z-index: 6; border-radius: 2px;
+      box-shadow: 0 0 12px var(--accent-ring);
+    }
+    .dial-needle::before {
+      content: ""; position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
+      width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+    }
+    .dial-wheel {
+      position: absolute; left: 50%; top: 612px; width: 0; height: 0; z-index: 3;
+      will-change: transform;
+    }
+    .dial-face {
+      position: absolute; border-radius: 50%;
+      width: 860px; height: 860px; left: -430px; top: -430px;
+      background:
+        radial-gradient(circle at 50% 48%, var(--raised) 0%, var(--chip) 58%, var(--rule) 100%);
+      border: 1px solid var(--rule-strong);
+      box-shadow: inset 0 2px 30px rgba(0, 0, 0, 0.25);
+    }
+    .dial-ticks {
+      position: absolute; width: 788px; height: 788px; left: -394px; top: -394px;
+      pointer-events: none;
+    }
+    .dial-label {
+      position: absolute; left: 0; top: 0;
+      font-family: var(--font-mono); font-size: 0.88rem; font-weight: 600;
+      color: var(--muted); white-space: nowrap; transform-origin: 0 0;
+      transition: color 220ms var(--ease-out);
+      pointer-events: auto; cursor: pointer;
+    }
+    .dial-label.active { color: var(--accent); }
+    .dial-controls {
+      display: flex; align-items: center; justify-content: center; gap: 0.65rem; margin-top: 1.15rem;
+    }
+    .dial-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1px solid var(--rule); background: var(--raised); color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;
+      transition: border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring);
+    }
+    .dial-btn:hover { border-color: var(--rule-strong); transform: scale(1.06); }
+    .dial-hint { font-family: var(--font-mono); font-size: 0.74rem; color: var(--faint); margin-inline: 0.4rem; }
 
-    /* ---------- Interactive Tabbed Phone Showcase (rea.tools + adamperlis.com) ---------- */
-    .showcase-bar {
+    /* ---------- Glass Carousel (pointer swipe + wheel debounce + live 1/10) ---------- */
+    .carousel-head {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 1rem; margin-bottom: 1.5rem;
+      gap: 1rem; margin-bottom: 1.25rem;
     }
-    .tablist {
-      display: flex; flex-wrap: wrap; gap: 0.25rem;
-      padding: 0.28rem; border-radius: var(--radius-md);
-      border: 1px solid var(--line); background: var(--soft);
-    }
-    .tablist button {
-      border: 0; background: transparent; color: var(--muted);
-      font-size: 0.84rem; font-weight: 500;
-      padding: 0.45rem 0.78rem; border-radius: 7px; white-space: nowrap;
-      transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
-    }
-    .tablist button:hover { color: var(--ink); }
-    .tablist button[aria-selected="true"] {
-      background: var(--raised); color: var(--ink); font-weight: 600;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 0 1px var(--line);
-    }
-    .palette-row {
-      display: inline-flex; align-items: center; gap: 0.45rem;
+    .pal-bar {
+      display: inline-flex; align-items: center; gap: 0.42rem;
       padding: 0.35rem 0.65rem; border-radius: 999px;
-      border: 1px solid var(--line); background: var(--soft);
+      border: 1px solid var(--rule); background: var(--wash);
     }
-    .palette-row .pl-lbl { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin-right: 0.15rem; }
+    .pal-bar span { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin-right: 0.12rem; }
     .swatch {
-      width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; padding: 0;
-      transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+      width: 21px; height: 21px; border-radius: 50%; border: 2px solid transparent; padding: 0;
+      transition: transform var(--t-fast) var(--ease-spring);
     }
-    .swatch:hover { transform: scale(1.12); }
+    .swatch:hover { transform: scale(1.16); }
     .swatch[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--page) inset; }
 
-    .showcase-stage {
+    .carousel-stage {
       display: grid;
-      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-      gap: clamp(1.75rem, 4vw, 3.5rem);
+      grid-template-columns: minmax(250px, 330px) minmax(0, 1fr);
+      gap: clamp(1.5rem, 4vw, 3.5rem);
       align-items: center;
-      padding: clamp(1.5rem, 3.5vw, 2.75rem);
-      border-radius: var(--radius-xl);
-      border: 1px solid var(--line);
+      padding: clamp(1.4rem, 3.5vw, 2.6rem);
+      border-radius: var(--r-xl); border: 1px solid var(--rule);
       background:
-        radial-gradient(480px 360px at 18% 50%, var(--tint), transparent 72%),
-        var(--soft);
+        radial-gradient(500px 360px at 18% 50%, var(--tint), transparent 72%),
+        var(--wash);
+      touch-action: pan-y;
     }
-    .phone-frame {
-      position: relative; width: 100%; max-width: 310px; margin-inline: auto;
+    .phone-shell {
+      position: relative; max-width: 300px; width: 100%; margin-inline: auto;
       padding: 10px; border-radius: 40px;
-      background: linear-gradient(155deg, #2a313a 0%, #101418 55%, #232a32 100%);
-      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255,255,255,0.08) inset;
+      background: linear-gradient(155deg, #2b323b 0%, #0f1318 55%, #232a32 100%);
+      box-shadow: 0 28px 66px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255,255,255,0.08) inset;
+      transition: transform 280ms var(--ease-out);
     }
-    .phone-frame button {
+    .phone-shell:hover { transform: translateY(-4px); }
+    .phone-shell button {
       display: block; width: 100%; border: 0; padding: 0; background: #000;
-      border-radius: 31px; overflow: hidden; cursor: zoom-in;
+      border-radius: 30px; overflow: hidden; cursor: zoom-in;
     }
-    .phone-frame img {
-      display: block; width: 100%; aspect-ratio: 720 / 1520; object-fit: cover;
-      transition: opacity 220ms var(--ease);
-    }
-    .stage-copy .idx { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); margin-bottom: 0.6rem; }
-    .stage-copy h3 { font-size: clamp(1.45rem, 2.8vw, 2rem); letter-spacing: -0.03em; margin-bottom: 0.75rem; line-height: 1.15; }
-    .stage-copy p { color: var(--article); font-size: 1.02rem; max-width: 52ch; margin-bottom: 1.35rem; }
-    .evidence-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.65rem; }
-    .ev-chip {
+    .phone-shell img { display: block; width: 100%; aspect-ratio: 720 / 1520; object-fit: cover; }
+    .car-copy .car-count { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); margin-bottom: 0.55rem; font-variant-numeric: tabular-nums; }
+    .car-copy h3 { font-size: clamp(1.45rem, 2.8vw, 2.05rem); letter-spacing: -0.03em; margin-bottom: 0.7rem; line-height: 1.14; }
+    .car-copy p { color: var(--prose); font-size: 1rem; max-width: 52ch; margin-bottom: 1.25rem; }
+    .ev-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.5rem; }
+    .ev-tag {
+      font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink);
+      padding: 0.32rem 0.68rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--raised);
       display: inline-flex; align-items: center; gap: 0.4rem;
-      font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink);
-      padding: 0.35rem 0.7rem; border-radius: 6px;
-      border: 1px solid var(--line); background: var(--raised);
     }
-    .ev-chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: block; }
-    .stage-nav { display: flex; align-items: center; gap: 0.6rem; }
-    .stage-nav button {
-      min-height: 40px; padding: 0 1rem; border-radius: var(--radius-sm);
-      border: 1px solid var(--line); background: var(--raised); color: var(--ink);
-      font-size: 0.85rem; font-weight: 600;
-      transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+    .ev-tag i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+    .car-arrows { display: flex; align-items: center; gap: 0.55rem; }
+    .car-arrows button {
+      min-height: 42px; padding: 0 1.05rem; border-radius: var(--r-sm);
+      border: 1px solid var(--rule); background: var(--raised); color: var(--ink); font-weight: 600; font-size: 0.88rem;
+      transition: border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring);
     }
-    .stage-nav button:hover { border-color: var(--line-strong); background: var(--soft); }
-    .stage-nav .hint { font-family: var(--font-mono); font-size: 0.74rem; color: var(--subtle); margin-left: 0.4rem; }
+    .car-arrows button:hover { border-color: var(--rule-strong); transform: translateY(-1px); }
+    .car-arrows span { font-family: var(--font-mono); font-size: 0.73rem; color: var(--faint); margin-left: 0.4rem; }
 
-    /* Compact 10-screen strip below stage */
-    .thumb-strip {
-      display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));
-      gap: 0.6rem; margin-top: 1.25rem;
+    .thumbs { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.5rem; margin-top: 1.1rem; }
+    .thumb {
+      border: 1px solid var(--rule); background: var(--raised); padding: 3px; border-radius: 10px; overflow: hidden;
+      transition: border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring);
     }
-    .thumb-btn {
-      padding: 3px; border-radius: 10px; border: 1px solid var(--line); background: var(--raised);
-      overflow: hidden; transition: border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
-    }
-    .thumb-btn:hover { border-color: var(--line-strong); transform: translateY(-2px); }
-    .thumb-btn[aria-selected="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .thumb-btn img { display: block; width: 100%; aspect-ratio: 720 / 1520; object-fit: cover; border-radius: 7px; }
+    .thumb:hover { border-color: var(--rule-strong); transform: translateY(-2px); }
+    .thumb[aria-selected="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .thumb img { display: block; width: 100%; aspect-ratio: 720 / 1520; object-fit: cover; border-radius: 7px; }
 
-    /* ---------- Demo Film Frame ---------- */
-    .film-card {
-      margin-top: 2.5rem;
-      border-radius: var(--radius-xl); border: 1px solid var(--line);
-      background: var(--term-bg); overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    .film-frame {
+      margin-top: 2.2rem; border-radius: var(--r-xl); border: 1px solid var(--rule);
+      background: var(--term-bg); overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
     }
-    .film-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-      padding: 0.65rem 1rem; border-bottom: 1px solid #242d36;
-      background: var(--term-bar); color: #91a0ae;
-      font-family: var(--font-mono); font-size: 0.76rem;
-    }
-    .film-card video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+    .film-frame video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 
-    /* ---------- Interactive Rust Health Doctor Playground ---------- */
-    .lab-grid {
-      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 1.5rem; align-items: stretch;
+    /* ---------- Rust MOS Lab ---------- */
+    .lab-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 1.4rem; }
+    .lab-grid > * { min-width: 0; }
+    .code-box {
+      border: 1px solid #26303a; border-radius: var(--r-lg); background: var(--term-bg); color: #dbe4ed;
+      overflow: hidden; display: flex; flex-direction: column;
     }
-    .lab-code {
-      border: 1px solid #26303a; border-radius: var(--radius-lg);
-      background: var(--term-bg); color: #dbe4ed; overflow: hidden;
-      display: flex; flex-direction: column;
-    }
-    .lab-code pre {
-      padding: 1.1rem 1.15rem; font-size: 0.74rem; line-height: 1.72; overflow-x: auto; flex: 1;
+    .code-box pre {
+      padding: 1.1rem 1.2rem; font-size: 0.74rem; line-height: 1.72; overflow-x: auto; flex: 1;
       scrollbar-width: thin; scrollbar-color: #36414b transparent;
     }
-    .kw { color: #79c0ff; }
-    .fn { color: #d2a8ff; }
-    .num { color: #2ee6a8; }
-    .cm { color: #6e7d8b; }
-    .lab-panel {
-      border: 1px solid var(--line); border-radius: var(--radius-lg);
-      background: var(--raised); padding: 1.5rem;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;
+    .kw { color: #79c0ff; } .fn { color: #d2a8ff; } .num { color: #2ee6a8; } .cm { color: #6e7d8b; }
+    .mos-card {
+      border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--raised);
+      padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem;
     }
-    .mos-header { display: flex; align-items: center; gap: 1.25rem; }
+    .mos-top { display: flex; align-items: center; gap: 1.15rem; }
     .mos-ring { width: 92px; height: 92px; flex-shrink: 0; position: relative; }
     .mos-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .mos-ring .bg { fill: none; stroke: var(--line); stroke-width: 7; }
-    .mos-ring .fg { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 220ms var(--ease), stroke 220ms var(--ease); }
-    .mos-val {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; font-family: var(--font-mono);
-    }
-    .mos-val b { font-size: 1.35rem; line-height: 1; font-variant-numeric: tabular-nums; }
-    .mos-val span { font-size: 0.62rem; letter-spacing: 0.08em; color: var(--muted); margin-top: 3px; }
-    .mos-meta h3 { font-size: 1.2rem; margin-bottom: 0.25rem; }
-    .mos-meta p { color: var(--muted); font-size: 0.9rem; }
-    .sliders { display: flex; flex-direction: column; gap: 1rem; }
-    .slider-row label {
-      display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 500; margin-bottom: 0.35rem;
-    }
-    .slider-row output { font-family: var(--font-mono); color: var(--accent); font-variant-numeric: tabular-nums; }
-    .slider-row input[type="range"] {
-      width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer;
-    }
-    .lab-foot { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 0.85rem; }
+    .mos-ring .bg { fill: none; stroke: var(--rule); stroke-width: 7; }
+    .mos-ring .fg { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 220ms var(--ease-out), stroke 220ms var(--ease-out); }
+    .mos-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--font-mono); }
+    .mos-center b { font-size: 1.32rem; line-height: 1; font-variant-numeric: tabular-nums; }
+    .mos-center span { font-size: 0.6rem; letter-spacing: 0.08em; color: var(--muted); margin-top: 2px; }
+    .sl-row label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 500; margin-bottom: 0.35rem; }
+    .sl-row output { font-family: var(--font-mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+    .sl-row input { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .sliders { display: flex; flex-direction: column; gap: 0.95rem; }
+    .mos-note { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 0.8rem; }
 
-    /* ---------- Editorial Features & Tables ---------- */
-    .feat-grid {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1px; background: var(--line);
-      border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
-    }
-    .feat {
-      background: var(--page); padding: 1.65rem 1.5rem;
-      transition: background var(--t-fast) var(--ease);
-    }
-    .feat:hover { background: var(--soft); }
-    .feat .f-ico {
-      width: 34px; height: 34px; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--tint); color: var(--accent); margin-bottom: 1rem;
-    }
-    .feat .f-ico svg { width: 18px; height: 18px; }
-    .feat h3 { font-size: 1.02rem; letter-spacing: -0.015em; margin-bottom: 0.4rem; }
-    .feat p { color: var(--muted); font-size: 0.9rem; line-height: 1.56; }
-
-    .table-wrap { border: 1px solid var(--line); border-radius: var(--radius-lg); overflow-x: auto; background: var(--raised); }
-    table { width: 100%; border-collapse: collapse; min-width: 540px; }
-    th, td { text-align: left; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
-    tr:last-child td { border-bottom: 0; }
-    th { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); background: var(--soft); }
-    td:first-child { font-weight: 600; white-space: nowrap; }
-    td { color: var(--article); font-size: 0.94rem; }
-
-    .steps-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
-    .step-item { padding-top: 1.15rem; border-top: 2px solid var(--line); transition: border-color var(--t-fast) var(--ease); }
-    .step-item:hover { border-top-color: var(--accent); }
-    .step-item .sn { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); margin-bottom: 0.5rem; }
-    .step-item h3 { font-size: 1.04rem; margin-bottom: 0.35rem; }
-    .step-item p { color: var(--muted); font-size: 0.9rem; }
-
-    .specs-grid {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1px; background: var(--line);
-      border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
-    }
-    .spec-cell { background: var(--raised); padding: 1.25rem 1.4rem; }
-    .spec-cell .k { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.35rem; }
-    .spec-cell .v { font-family: var(--font-mono); font-size: 1rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .spec-cell .v.hi { color: var(--accent); }
-
-    /* ---------- Downloads ---------- */
+    /* ---------- Bounce Downloads & Specs ---------- */
     .dl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
     .dl-card {
-      border: 1px solid var(--line); border-radius: var(--radius-lg);
-      background: var(--raised); padding: 1.4rem;
-      display: flex; flex-direction: column;
-      transition: border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+      border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--raised);
+      padding: 1.35rem; display: flex; flex-direction: column;
+      transition: transform 240ms var(--ease-spring), border-color var(--t-fast) var(--ease-out);
     }
-    .dl-card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
-    .dl-card.rec { border-color: var(--accent-ring); background: linear-gradient(180deg, var(--tint), var(--raised) 55%); }
-    .dl-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.45rem; }
-    .dl-card h3 { font-size: 1.12rem; font-family: var(--font-mono); }
-    .dl-size { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); margin-bottom: 0.4rem; }
-    .dl-card p { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.1rem; flex: 1; }
-    .dl-card .btn { width: 100%; min-height: 42px; font-size: 0.88rem; }
-    .sha-pill {
-      margin-top: 0.65rem; width: 100%; border: 1px solid var(--line); background: var(--soft);
-      color: var(--muted); font-family: var(--font-mono); font-size: 0.72rem;
-      padding: 0.36rem 0.6rem; border-radius: 6px;
-      transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    .dl-card:hover { transform: translateY(-4px); border-color: var(--rule-strong); }
+    .dl-card.rec { border-color: var(--accent-ring); background: linear-gradient(180deg, var(--tint), var(--raised) 58%); }
+    .dl-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem; }
+    .dl-card h3 { font-family: var(--font-mono); font-size: 1.08rem; }
+    .tag-best {
+      font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700; text-transform: uppercase;
+      padding: 0.14rem 0.45rem; border-radius: 4px; background: var(--accent); color: var(--accent-ink);
     }
-    .sha-pill:hover { border-color: var(--line-strong); color: var(--ink); }
-    .dl-note { margin-top: 1.25rem; font-size: 0.88rem; color: var(--muted); }
+    .dl-meta { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); margin-bottom: 0.4rem; }
+    .dl-card p { font-size: 0.87rem; color: var(--muted); margin-bottom: 1rem; flex: 1; }
+    .dl-card .btn { width: 100%; min-height: 42px; font-size: 0.86rem; }
+    .sha-btn {
+      margin-top: 0.6rem; width: 100%; border: 1px solid var(--rule); background: var(--wash);
+      color: var(--muted); font-family: var(--font-mono); font-size: 0.71rem;
+      padding: 0.36rem 0.5rem; border-radius: 6px;
+      transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+    }
+    .sha-btn:hover { border-color: var(--rule-strong); color: var(--ink); }
+
+    .specs-bar {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px; background: var(--rule);
+      border: 1px solid var(--rule); border-radius: var(--r-lg); overflow: hidden;
+      margin-top: 2rem;
+    }
+    .spec-cell { background: var(--raised); padding: 1.15rem 1.35rem; }
+    .spec-cell .k { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.3rem; }
+    .spec-cell .v { font-family: var(--font-mono); font-size: 0.98rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .spec-cell .v.hi { color: var(--accent); }
 
     /* ---------- FAQ ---------- */
-    .faq-list { border-top: 1px solid var(--line); max-width: 820px; }
-    .faq-list details { border-bottom: 1px solid var(--line); }
-    .faq-list summary {
-      list-style: none; cursor: pointer; padding: 1.2rem 0;
-      font-weight: 600; font-size: 1rem;
+    .faq { border-top: 1px solid var(--rule); max-width: 820px; }
+    .faq details { border-bottom: 1px solid var(--rule); }
+    .faq summary {
+      list-style: none; cursor: pointer; padding: 1.15rem 0; font-weight: 600; font-size: 0.98rem;
       display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     }
-    .faq-list summary::-webkit-details-marker { display: none; }
-    .faq-list summary::after { content: "+"; font-family: var(--font-mono); color: var(--accent); font-size: 1.25rem; line-height: 1; }
-    .faq-list details[open] summary::after { content: "−"; }
-    .faq-list .ans { padding: 0 0 1.2rem; color: var(--muted); font-size: 0.95rem; max-width: 68ch; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; font-family: var(--font-mono); color: var(--accent); font-size: 1.25rem; line-height: 1; }
+    .faq details[open] summary::after { content: "−"; }
+    .faq .ans { padding: 0 0 1.15rem; color: var(--muted); font-size: 0.94rem; max-width: 68ch; }
 
     /* ---------- Footer ---------- */
-    footer {
-      border-top: 1px solid var(--line); padding: 2.5rem 0 3rem;
-      color: var(--muted); font-size: 0.88rem;
-    }
+    footer { padding: 2.5rem 0 3rem; color: var(--muted); font-size: 0.87rem; }
     .foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
-    .foot-brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--ink); font-weight: 600; }
+    .foot-brand { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink); font-weight: 600; }
     .foot-brand img { width: 22px; height: 22px; border-radius: 6px; }
     .foot-links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
     .foot-links a { color: var(--muted); }
     .foot-links a:hover { color: var(--ink); }
-    .legal { margin-top: 1.5rem; font-size: 0.8rem; color: var(--subtle); max-width: 78ch; line-height: 1.55; }
+    .legal { margin-top: 1.25rem; font-size: 0.8rem; color: var(--faint); max-width: 78ch; line-height: 1.55; }
 
     /* ---------- Lightbox ---------- */
     dialog#lightbox {
-      margin: auto; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-lg);
-      background: var(--term-bg); color: #edf2f6; max-width: min(92vw, 520px);
+      margin: auto; padding: 0; border: 1px solid var(--rule); border-radius: var(--r-lg);
+      background: #0c1015; color: #edf2f6; max-width: min(92vw, 520px);
       box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
     }
     dialog#lightbox::backdrop { background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px); }
@@ -709,27 +670,29 @@
     .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem; font-size: 0.88rem; }
     .lb-bar button { border: 1px solid #36414b; background: #1a2129; color: #edf2f6; padding: 0.35rem 0.85rem; border-radius: 6px; font-size: 0.82rem; }
 
-    /* ---------- Responsive ---------- */
+    .reveal { opacity: 0; transform: translateY(12px); transition: opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
     @media (max-width: 980px) {
-      .setup-panel, .lab-grid { grid-template-columns: 1fr; }
-      .showcase-stage { grid-template-columns: 1fr; text-align: center; }
-      .stage-copy p { margin-inline: auto; }
-      .evidence-list, .stage-nav { justify-content: center; }
-      .feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .dl-grid, .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .thumb-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .hero { min-height: auto; padding-top: 5.5rem; }
+      .hero-grid, .lab-grid { grid-template-columns: 1fr; }
+      .metal-stage { max-width: 340px; }
+      .carousel-stage { grid-template-columns: 1fr; text-align: center; }
+      .car-copy p { margin-inline: auto; }
+      .ev-row, .car-arrows { justify-content: center; }
+      .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .thumbs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
     @media (max-width: 720px) {
       .nav-links, .nav-sep { display: none; }
-      .tri-strip { grid-template-columns: 1fr; gap: 1rem; }
-      .specs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .specs-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dial-stage { height: 390px; }
+      .dial-wheel { top: 580px; }
     }
     @media (max-width: 520px) {
-      .container { width: calc(100% - 1.5rem); }
-      .feat-grid, .dl-grid, .steps-grid, .specs-grid { grid-template-columns: 1fr; }
-      .site-nav { width: 100%; justify-content: space-between; }
-      .announce { font-size: 0.72rem; padding: 0.35rem 0.75rem; }
-      .term-code { font-size: 0.72rem; }
+      .wrap { width: calc(100% - 1.5rem); }
+      .dl-grid, .specs-bar { grid-template-columns: 1fr; }
+      .header-pill { width: 100%; justify-content: space-between; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
@@ -738,162 +701,201 @@
   </style>
 </head>
 <body>
-  <!-- Terminal Intro Gate (skips cleanly for reduced motion, hash links, or Repeat off) -->
+  <!-- Liquid-Metal Intro Terminal Gate -->
   <div class="intro-gate" id="intro-gate" role="dialog" aria-modal="true" aria-label="VersCall launch intro">
-    <div class="intro-chrome" aria-hidden="true"></div>
-    <div class="intro-panel">
-      <div class="intro-head">
+    <div class="intro-orb-wrap">
+      <div class="orb-fallback" aria-hidden="true"></div>
+      <canvas id="intro-canvas" width="288" height="288" aria-hidden="true"></canvas>
+    </div>
+    <div class="intro-card">
+      <div class="intro-card-head">
         <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>verscall@android — init</span>
+        <span>verscall · boot</span>
       </div>
-      <div class="intro-body" id="intro-body">
-        <div class="intro-line on"><span class="intro-ok">$</span> verscall init --core rust --ui liquid-glass</div>
-        <div class="intro-line"><span class="intro-dim">[1/4]</span> loading <b>verscall-core 0.1.0</b> <span class="intro-ok">ok</span></div>
-        <div class="intro-line"><span class="intro-dim">[2/4]</span> binding <b>libpjsua2.so</b> (audio + h264) <span class="intro-ok">ok</span></div>
-        <div class="intro-line"><span class="intro-dim">[3/4]</span> running jvm unit suite (<b>183/183</b>) <span class="intro-ok">pass</span></div>
-        <div class="intro-line"><span class="intro-dim">[4/4]</span> registering <b>com.vers.call</b> <span class="intro-ok">ready</span></div>
+      <div class="intro-lines">
+        <div class="intro-line on"><span class="i-ok">$</span> verscall start --core rust --glass live</div>
+        <div class="intro-line"><span class="i-dim">[1/4]</span> verscall-core 0.1.0 (tcp + mos) <span class="i-ok">ready</span></div>
+        <div class="intro-line"><span class="i-dim">[2/4]</span> libpjsua2.so (hd audio + h264) <span class="i-ok">bound</span></div>
+        <div class="intro-line"><span class="i-dim">[3/4]</span> jvm unit tests (183/183) <span class="i-ok">green</span></div>
+        <div class="intro-line"><span class="i-dim">[4/4]</span> com.vers.call <span class="i-ok">online</span></div>
       </div>
-      <div class="intro-foot">
-        <span>Built by 07essi · MIT</span>
-        <button class="skip-btn" id="skip-intro" type="button">Skip intro</button>
+    </div>
+    <div class="intro-controls">
+      <div class="sound-pill" role="group" aria-label="UI sound feedback">
+        <span>Sound</span>
+        <button type="button" data-sound="on" aria-pressed="false">On</button>
+        <button type="button" data-sound="off" aria-pressed="true">Off</button>
       </div>
+      <button class="skip-link-btn" id="skip-intro" type="button">Skip intro</button>
     </div>
   </div>
 
-  <!-- Floating Centered Glass Pill Navigation -->
-  <div class="site-nav-wrap">
-    <nav class="site-nav" aria-label="Primary navigation">
-      <a class="nav-brand" href="#top"><img src="logo.png" alt="" />VersCall</a>
+  <!-- Floating Centered Glass Pill Header -->
+  <div class="header-wrap">
+    <header class="header-pill">
+      <a class="brand" href="#top"><img src="logo.png" alt="" />VersCall</a>
       <span class="nav-sep" aria-hidden="true"></span>
-      <div class="nav-links">
-        <a href="#install">Setup</a>
-        <a href="#showcase">Showcase</a>
-        <a href="#doctor">Doctor</a>
-        <a href="#downloads">Downloads</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#dial">Stack Dial</a>
+        <a href="#screens">Screens</a>
+        <a href="#doctor">MOS Lab</a>
+        <a href="#downloads">APK</a>
         <a href="#faq">FAQ</a>
-      </div>
-      <div class="nav-actions">
-        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Toggle Light / Dark">
-          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </nav>
+      <div class="nav-btns">
+        <button class="ico-btn" id="sound-toggle" type="button" aria-pressed="false" aria-label="Toggle subtle click sound" title="UI Sound On / Off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
         </button>
-        <a class="icon-btn" href="https://github.com/07essi/VersCall" aria-label="VersCall on GitHub" title="GitHub">
+        <button class="ico-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Light / Dark">
+          <svg class="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="t-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a class="ico-btn" href="https://github.com/07essi/VersCall" aria-label="VersCall on GitHub" title="GitHub">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
         </a>
-        <a class="nav-cta" href="#downloads">Get APK</a>
+        <a class="pill-cta" href="#downloads">Get APK</a>
       </div>
-    </nav>
+    </header>
   </div>
 
   <main id="top">
-    <!-- Hero + rea.tools Quick Setup Split Panel -->
-    <header class="hero">
-      <div class="hero-bg" aria-hidden="true"></div>
-      <div class="container hero-inner">
-        <a class="announce" href="https://github.com/07essi/VersCall/releases/tag/v1.0.0">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span>v1.0.0 · com.vers.call · CI build green →</span>
-        </a>
-        <h1>
-          Your fiber landline.
-          <span class="muted">In liquid glass.</span>
-        </h1>
-        <p class="hero-lede">
-          Connect JioFiber, AirFiber, Airtel, BSNL, or any SIP line on Android with PJSIP HD calling, native Rust health diagnostics, Android Telecom integration, and zero cloud tracking.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#downloads">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download v1.0.0 APK
+    <!-- Asymmetric Hero: Interactive Terminal (Left) + WebGL Liquid-Metal Stage (Right) -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <a class="eyebrow-pill" href="https://github.com/07essi/VersCall/releases/tag/v1.0.0">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>v1.0.0 · com.vers.call · CI green →</span>
           </a>
-          <a class="btn btn-quiet" href="#showcase">Explore interactive demo ↓</a>
-        </div>
-        <div class="hero-sublinks">
-          <a href="#film">Watch walkthrough (1:12)</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/07essi/VersCall">Browse source</a>
-          <span aria-hidden="true">·</span>
-          <button type="button" id="replay-intro">Replay intro</button>
-        </div>
+          <h1>
+            Your fiber landline.
+            <span class="muted">In liquid glass.</span>
+          </h1>
+          <p class="hero-sub">
+            JioFiber, AirFiber, Airtel, BSNL, or any SIP line on Android — powered by PJSIP HD calling, native Rust diagnostics, and Android Telecom integration.
+          </p>
 
-        <!-- Split Setup & Download Card -->
-        <div class="setup-panel" id="install">
-          <div>
-            <h2>Verify or build VersCall</h2>
-            <p class="sub">Copy one command to verify the downloaded APK against GitHub checksums, or build all ABIs straight from source.</p>
-            <div class="terminal">
-              <div class="term-head">
-                <div class="term-left">
-                  <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <div class="term-modes" role="group" aria-label="Command mode">
-                    <button type="button" data-mode="verify" aria-pressed="true">Verify</button>
-                    <button type="button" data-mode="build" aria-pressed="false">Build</button>
-                  </div>
-                </div>
-                <button type="button" class="copy-btn" id="term-copy">Copy</button>
-              </div>
-              <pre class="term-code" id="term-code"><span class="term-prompt">$</span>curl -LO https://github.com/07essi/VersCall/\
-  releases/download/v1.0.0/SHA256SUMS.txt
-<span class="term-prompt">$</span>sha256sum -c SHA256SUMS.txt --ignore-missing
-<span class="term-comment"># VersCall-v1.0.0-arm64-v8a-debug.apk: OK</span><span class="caret" aria-hidden="true"></span></pre>
+          <!-- Real Interactive CLI -->
+          <div class="hero-cli" aria-label="Interactive VersCall command console">
+            <div class="cli-bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>verscall console · try a command</span>
             </div>
-            <p class="setup-foot-note">Requires JDK 21 &amp; Android SDK 36 when building locally. Prebuilt <code>libverscall_core.so</code> and <code>libpjsua2.so</code> binaries are included.</p>
+            <form class="cli-form" id="cli-form">
+              <span class="cli-prompt" aria-hidden="true">$</span>
+              <input class="cli-input" id="cli-input" type="text" value="help" aria-label="Type a VersCall command" autocomplete="off" spellcheck="false" />
+              <button class="cli-run" type="submit">Run ⏎</button>
+            </form>
+            <div class="cli-out" id="cli-out" aria-live="polite">
+              <div><span class="ok">verscall v1.0.0</span> · <span class="dim">type</span> help<span class="dim">,</span> apk<span class="dim">,</span> providers<span class="dim">,</span> mos<span class="dim">,</span> theme blue<span class="dim">,</span> light<span class="dim">, or</span> dark</div>
+            </div>
           </div>
-          <div>
-            <h2>Quick APK picker</h2>
-            <p class="sub">CI-built debug APKs from clean source (<code>183</code> passing JVM tests). Pick <code>arm64-v8a</code> for most modern phones.</p>
-            <div class="quick-dl-list">
-              <a class="quick-dl-row is-primary" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">
-                <span class="qdl-name">arm64-v8a <span class="qdl-tag">Best</span></span>
-                <span class="qdl-meta">65.9 MiB ↓</span>
-              </a>
-              <a class="quick-dl-row" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-universal-debug.apk">
-                <span class="qdl-name">universal</span>
-                <span class="qdl-meta">74.9 MiB ↓</span>
-              </a>
-              <a class="quick-dl-row" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-armeabi-v7a-debug.apk">
-                <span class="qdl-name">armeabi-v7a</span>
-                <span class="qdl-meta">65.3 MiB ↓</span>
-              </a>
-              <a class="quick-dl-row" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-x86-debug.apk">
-                <span class="qdl-name">x86</span>
-                <span class="qdl-meta">66.3 MiB ↓</span>
-              </a>
-            </div>
-            <p class="setup-foot-note">Checksums: <a href="https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="https://github.com/07essi/VersCall/actions/runs/52565496974">CI run #52565496974</a></p>
+          <div class="cli-chips">
+            <button class="cli-chip" type="button" data-cmd="apk">apk</button>
+            <button class="cli-chip" type="button" data-cmd="providers">providers</button>
+            <button class="cli-chip" type="button" data-cmd="verify">verify</button>
+            <button class="cli-chip" type="button" data-cmd="theme purple">theme purple</button>
+            <button class="cli-chip" type="button" data-cmd="light">light</button>
+            <button class="cli-chip" type="button" data-cmd="replay">replay intro</button>
+          </div>
+
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              arm64-v8a (65.9 MiB)
+            </a>
+            <a class="btn btn-ghost" href="#dial">Spin the dial ↓</a>
           </div>
         </div>
 
-        <div class="tri-strip">
-          <div>
-            <a href="#showcase">Interactive phone tour →</a>
-            <p>Step through all 10 blurred portrait captures and test the 6 live glass palettes.</p>
+        <!-- Original 60fps WebGL Liquid-Metal Chrome Surface -->
+        <div class="metal-stage" id="metal-stage" aria-label="Interactive liquid metal chrome surface">
+          <canvas id="metal-canvas" width="760" height="760"></canvas>
+          <div class="metal-center">
+            <img class="metal-logo" id="metal-logo" src="logo.png" alt="VersCall emerald liquid-glass icon" />
+            <div class="metal-badge">VERSCALL-CORE 0.1.0 · RUST</div>
           </div>
-          <div>
-            <a href="#doctor">Rust Health Doctor lab →</a>
-            <p>Test the exact ITU-T E-model MOS formula from <code>native/verscall-rust/src/lib.rs</code>.</p>
-          </div>
-          <div>
-            <a href="https://github.com/07essi/VersCall/releases/tag/v1.0.0">Release v1.0.0 &amp; source →</a>
-            <p>MIT-licensed Kotlin, Jetpack Compose, PJSIP, and Rust with automated tag CI.</p>
+          <div class="metal-meta">
+            <span>API 28–36</span>
+            <span>183/183 TESTS</span>
+            <span>MIT · 07ESSI</span>
           </div>
         </div>
       </div>
-    </header>
 
-    <!-- Interactive Tabbed Phone Showcase -->
-    <section class="band" id="showcase">
-      <div class="container">
-        <div class="band-head reveal">
-          <span class="eyebrow">01 · Interface</span>
-          <h2>See every screen before installing.</h2>
-          <p>Switch tabs or pick any of VersCall's six live liquid-glass palettes to recolor the showcase. Personal numbers, contacts, IPs, serials, and MAC addresses are blurred for privacy.</p>
+      <!-- Seamless LogoTrain Marquee -->
+      <div class="train-wrap" aria-label="Supported providers and architecture">
+        <div class="train-track" id="train-track">
+          <span class="train-item"><i></i>JioFiber</span>
+          <span class="train-item"><i></i>AirFiber</span>
+          <span class="train-item"><i></i>Airtel Xstream</span>
+          <span class="train-item"><i></i>BSNL Bharat Fibre</span>
+          <span class="train-item"><i></i>Generic SIP / PBX</span>
+          <span class="train-item"><i></i>verscall-core 0.1.0</span>
+          <span class="train-item"><i></i>PJSIP libpjsua2.so</span>
+          <span class="train-item"><i></i>Android Telecom</span>
+          <span class="train-item"><i></i>REST API :8088</span>
+          <span class="train-item"><i></i>mDNS _verscall._tcp</span>
+          <span class="train-item"><i></i>SHA-256 App Lock</span>
+          <span class="train-item"><i></i>JioFiber</span>
+          <span class="train-item"><i></i>AirFiber</span>
+          <span class="train-item"><i></i>Airtel Xstream</span>
+          <span class="train-item"><i></i>BSNL Bharat Fibre</span>
+          <span class="train-item"><i></i>Generic SIP / PBX</span>
+          <span class="train-item"><i></i>verscall-core 0.1.0</span>
+          <span class="train-item"><i></i>PJSIP libpjsua2.so</span>
+          <span class="train-item"><i></i>Android Telecom</span>
+          <span class="train-item"><i></i>REST API :8088</span>
+          <span class="train-item"><i></i>mDNS _verscall._tcp</span>
+          <span class="train-item"><i></i>SHA-256 App Lock</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reverse-Engineered Rotary Hardware Dial (Providers & Core Stack) -->
+    <section class="moment dial-section" id="dial">
+      <div class="wrap">
+        <div class="moment-head reveal">
+          <span class="eyebrow">01 · Hardware Dial</span>
+          <h2>Turn the dial to explore the stack.</h2>
+          <p>Drag left or right, click any label, scroll horizontally, or use the arrows to inspect every provider and native engine inside VersCall.</p>
         </div>
 
-        <div class="showcase-bar">
-          <div class="tablist" role="tablist" aria-label="VersCall screens" id="screen-tabs"></div>
-          <div class="palette-row" role="group" aria-label="Liquid-glass accent palette">
-            <span class="pl-lbl">Glass</span>
+        <div class="dial-stage reveal" id="dial-stage" tabindex="0" aria-label="Rotary VersCall stack dial">
+          <div class="dial-readout">
+            <div class="d-idx" id="dial-idx">01 / 08 · PROVIDER</div>
+            <h3 id="dial-title">JioFiber</h3>
+            <p id="dial-detail">Automatic router discovery over Wi-Fi, then permanent one-time OTP registration or temporary no-OTP mode that renews itself.</p>
+          </div>
+          <div class="dial-needle" aria-hidden="true"></div>
+          <div class="dial-wheel" id="dial-wheel">
+            <div class="dial-face" aria-hidden="true"></div>
+            <svg class="dial-ticks" id="dial-ticks" viewBox="0 0 788 788" aria-hidden="true">
+              <circle cx="394" cy="394" r="390" fill="none" stroke="currentColor" stroke-opacity="0.32" stroke-width="8" stroke-dasharray="1 12.61" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="dial-controls">
+          <button class="dial-btn" id="dial-prev" type="button" aria-label="Previous dial item">←</button>
+          <span class="dial-hint">Drag · Click · Wheel · Arrows</span>
+          <button class="dial-btn" id="dial-next" type="button" aria-label="Next dial item">→</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pointer-Draggable Glass Carousel + Live 6-Palette Theme Switcher -->
+    <section class="moment" id="screens">
+      <div class="wrap">
+        <div class="moment-head reveal">
+          <span class="eyebrow">02 · Glass Carousel</span>
+          <h2>Ten real portrait screens. Six live palettes.</h2>
+          <p>Swipe the card, scroll sideways, or click any thumbnail. Personal phone numbers, contacts, router IPs, serials, and MAC addresses are blurred for privacy.</p>
+        </div>
+
+        <div class="carousel-head">
+          <div class="pal-bar" role="group" aria-label="Glass accent palette">
+            <span>Glass</span>
             <button class="swatch" type="button" data-pal="green"  style="background:#4ade80" aria-label="Green palette"  aria-pressed="false"></button>
             <button class="swatch" type="button" data-pal="blue"   style="background:#4cc3ff" aria-label="Blue palette"   aria-pressed="false"></button>
             <button class="swatch" type="button" data-pal="purple" style="background:#b794f4" aria-label="Purple palette" aria-pressed="false"></button>
@@ -901,39 +903,39 @@
             <button class="swatch" type="button" data-pal="pink"   style="background:#f472b6" aria-label="Pink palette"   aria-pressed="false"></button>
             <button class="swatch" type="button" data-pal="teal"   style="background:#2ee6a8" aria-label="Teal palette"   aria-pressed="true"></button>
           </div>
+          <span id="car-status" style="font-family:var(--font-mono);font-size:0.76rem;color:var(--muted)">Drag phone card or use ← / →</span>
         </div>
 
-        <div class="showcase-stage reveal" id="showcase-panel" role="tabpanel">
-          <div class="phone-frame">
-            <button type="button" id="stage-zoom" aria-label="Enlarge screenshot">
-              <img id="stage-img" src="assets/screenshots/phone/01-welcome-glass.png" alt="Welcome, glass themes and App Lock" />
+        <div class="carousel-stage reveal" id="carousel-stage">
+          <div class="phone-shell">
+            <button type="button" id="zoom-btn" aria-label="Enlarge screenshot">
+              <img id="car-img" src="assets/screenshots/phone/01-welcome-glass.png" alt="Welcome, glass themes and App Lock" />
             </button>
           </div>
-          <div class="stage-copy">
-            <div class="idx" id="stage-idx">01 / 10 · ONBOARDING</div>
-            <h3 id="stage-title">Welcome, Glass Themes &amp; App Lock</h3>
-            <p id="stage-desc">On first launch, one compact popup lets you pick from six liquid-glass palettes, toggle dark or light mode, enable the optional refraction shader, and turn on a 4-digit salted SHA-256 App Lock.</p>
-            <div class="evidence-list" id="stage-chips">
-              <span class="ev-chip"><i></i>6 live palettes</span>
-              <span class="ev-chip"><i></i>SHA-256 PIN</span>
-              <span class="ev-chip"><i></i>0.0% idle CPU</span>
+          <div class="car-copy">
+            <div class="car-count" id="car-count">1 / 10 · ONBOARDING</div>
+            <h3 id="car-title">Welcome, Glass Themes &amp; App Lock</h3>
+            <p id="car-desc">On first launch, one compact popup lets you pick from six liquid-glass palettes, toggle dark or light mode, enable the optional refraction shader, and lock the app with a 4-digit salted SHA-256 PIN.</p>
+            <div class="ev-row" id="car-chips">
+              <span class="ev-tag"><i></i>6 live palettes</span>
+              <span class="ev-tag"><i></i>SHA-256 PIN</span>
+              <span class="ev-tag"><i></i>0.0% idle CPU</span>
             </div>
-            <div class="stage-nav">
-              <button type="button" id="prev-screen">← Previous</button>
-              <button type="button" id="next-screen">Next →</button>
-              <span class="hint">or arrow keys</span>
+            <div class="car-arrows">
+              <button type="button" id="car-prev">← Prev</button>
+              <button type="button" id="car-next">Next →</button>
+              <span>Swipe or wheel</span>
             </div>
           </div>
         </div>
 
-        <div class="thumb-strip" id="thumb-strip" aria-label="Screen thumbnails"></div>
+        <div class="thumbs" id="thumbs" aria-label="Screen thumbnails"></div>
 
-        <!-- Walkthrough Film -->
-        <div class="film-card reveal" id="film">
-          <div class="film-bar">
+        <div class="film-frame reveal" id="film">
+          <div class="cli-bar">
             <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span>verscall-demo-user-final.mp4 · 1920×1080 · 1:12</span>
-            <a href="verscall-demo-user-final.mp4" download>MP4 ↓</a>
+            <a href="verscall-demo-user-final.mp4" download style="color:#91a0ae">MP4 ↓</a>
           </div>
           <video controls playsinline preload="metadata" poster="verscall-launch-user.gif?v=2">
             <source src="verscall-demo-user-final.mp4?v=2" type="video/mp4" />
@@ -942,18 +944,18 @@
       </div>
     </section>
 
-    <!-- Interactive Rust Health Doctor MOS Lab -->
-    <section class="band" id="doctor">
-      <div class="container">
-        <div class="band-head reveal">
-          <span class="eyebrow">02 · Rust Core</span>
-          <h2>Try the call-quality math yourself.</h2>
-          <p>VersCall ships a native Rust library (<code>verscall-core 0.1.0</code>) for fast TCP router probes and ITU-T E-model MOS estimation. Adjust the network sliders below to run the exact formula live.</p>
+    <!-- Live Rust Health Doctor MOS Lab -->
+    <section class="moment" id="doctor">
+      <div class="wrap">
+        <div class="moment-head reveal">
+          <span class="eyebrow">03 · Rust Core</span>
+          <h2>Run the ITU-T E-model formula live.</h2>
+          <p>Exact browser mirror of <code>calculate_mos()</code> inside <code>native/verscall-rust/src/lib.rs</code>. Adjust packet loss, jitter, and RTT to inspect the health ring.</p>
         </div>
 
         <div class="lab-grid reveal">
-          <div class="lab-code">
-            <div class="term-head">
+          <div class="code-box">
+            <div class="cli-bar">
               <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
               <span>native/verscall-rust/src/lib.rs</span>
               <a href="https://github.com/07essi/VersCall/blob/main/native/verscall-rust/src/lib.rs" style="color:#91a0ae">Source ↗</a>
@@ -978,183 +980,104 @@
     mos.clamp(<span class="num">1.0</span>, <span class="num">4.5</span>)
 }</code></pre>
           </div>
-
-          <div class="lab-panel">
-            <div class="mos-header">
+          <div class="mos-card">
+            <div class="mos-top">
               <div class="mos-ring">
                 <svg viewBox="0 0 100 100" aria-hidden="true">
                   <circle class="bg" cx="50" cy="50" r="42" />
-                  <circle class="fg" id="mos-arc" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="40" />
+                  <circle class="fg" id="mos-arc" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="50" />
                 </svg>
-                <div class="mos-val">
-                  <b id="mos-num">3.83</b>
-                  <span>MOS</span>
-                </div>
+                <div class="mos-center"><b id="mos-num">3.83</b><span>MOS</span></div>
               </div>
-              <div class="mos-meta">
-                <h3 id="mos-label">Good call quality</h3>
-                <p id="mos-summary">R-factor 81.4 · Delay 288 ms · Low packet loss keeps voice natural.</p>
+              <div>
+                <h3 id="mos-lbl" style="font-size:1.18rem;margin-bottom:0.2rem">Good call quality</h3>
+                <p id="mos-sum" style="font-size:0.89rem;color:var(--muted)">R-factor 75.1 · One-way delay 288 ms · Loss 0.0%.</p>
               </div>
             </div>
-
             <div class="sliders">
-              <div class="slider-row">
+              <div class="sl-row">
                 <label for="s-loss"><span>Packet loss</span><output id="o-loss">0.0%</output></label>
                 <input id="s-loss" type="range" min="0" max="15" step="0.5" value="0" />
               </div>
-              <div class="slider-row">
-                <label for="s-jitter"><span>Jitter</span><output id="o-jitter">6 ms</output></label>
-                <input id="s-jitter" type="range" min="0" max="120" step="1" value="6" />
+              <div class="sl-row">
+                <label for="s-jit"><span>Jitter</span><output id="o-jit">6 ms</output></label>
+                <input id="s-jit" type="range" min="0" max="120" step="1" value="6" />
               </div>
-              <div class="slider-row">
+              <div class="sl-row">
                 <label for="s-rtt"><span>Round-trip time (RTT)</span><output id="o-rtt">24 ms</output></label>
                 <input id="s-rtt" type="range" min="4" max="320" step="2" value="24" />
               </div>
             </div>
-
-            <div class="lab-foot">Live browser mirror of <code>calculate_mos()</code> · Rust library compiled for <code>arm64-v8a</code>, <code>armeabi-v7a</code> &amp; <code>x86</code>.</div>
+            <div class="mos-note">Compiled Rust <code>libverscall_core.so</code> ships for <code>arm64-v8a</code>, <code>armeabi-v7a</code> &amp; <code>x86</code>.</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Architecture & Features -->
-    <section class="band" id="features">
-      <div class="container">
-        <div class="band-head reveal">
-          <span class="eyebrow">03 · Capabilities</span>
-          <h2>Engineered like a native dialer.</h2>
-          <p>Built on PJSIP, Android Telecom, Jetpack Compose, and Rust — no cloud proxy between you and your router.</p>
-        </div>
-
-        <div class="feat-grid reveal">
-          <article class="feat">
-            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 19a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
-            <h3>HD Voice &amp; Video</h3>
-            <p>SmartDial keypad, call history filters, H.264 video calling via <code>libpjsua2.so</code>, Bluetooth routing, and local recording.</p>
-          </article>
-          <article class="feat">
-            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
-            <h3>Auto Router Discovery</h3>
-            <p>Finds JioFiber &amp; AirFiber routers over Wi-Fi. Register permanently with one OTP or use auto-renewing no-OTP mode.</p>
-          </article>
-          <article class="feat">
-            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
-            <h3>Rust Health Doctor</h3>
-            <p>Live TCP latency probes, full diagnostics scan, and automatic reconnect organized under <b>All · Health · Calling · System</b>.</p>
-          </article>
-          <article class="feat">
-            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
-            <h3>Android Telecom</h3>
-            <p>Registers a real system <code>PhoneAccount</code> with Default Dialer, Call Log Sync, Battery, Notifications, and App Info shortcuts.</p>
-          </article>
-          <article class="feat">
-            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
-            <h3>Remote Gateway</h3>
-            <p>Optional local HTTP REST API on port <code>:8088</code> advertised over mDNS as <code>_verscall._tcp</code> for LAN companion apps.</p>
-          </article>
-          <article class="feat">
-            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-            <h3>Local-First Privacy</h3>
-            <p>Salted SHA-256 4-digit App Lock plus <code>allowBackup="false"</code>. Credentials stay on your phone with zero VersCall servers.</p>
-          </article>
-        </div>
-
-        <div style="margin-top:2rem" class="table-wrap reveal">
-          <table>
-            <thead><tr><th>Provider</th><th>How you connect</th></tr></thead>
-            <tbody>
-              <tr><td>JioFiber / AirFiber</td><td>Automatic router discovery on Wi-Fi, then permanent OTP or temporary auto-renewing no-OTP mode with account deduplication.</td></tr>
-              <tr><td>Airtel</td><td>Guided account setup from the <b>Accounts</b> screen with your SIP details.</td></tr>
-              <tr><td>BSNL</td><td>Guided account setup from the <b>Accounts</b> screen with your SIP details.</td></tr>
-              <tr><td>Any SIP provider</td><td>Manual server, username, and password setup for Asterisk, FreePBX, or VoIP providers.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Provisioning Flow & Package Specs -->
-    <section class="band" id="specs">
-      <div class="container">
-        <div class="band-head reveal">
-          <span class="eyebrow">04 · Architecture</span>
-          <h2>From router to ringing phone.</h2>
-        </div>
-        <div class="steps-grid reveal">
-          <div class="step-item"><div class="sn">01</div><h3>Discovery</h3><p>Locates your JioFiber or AirFiber router on Wi-Fi and reads provisioned line details.</p></div>
-          <div class="step-item"><div class="sn">02</div><h3>Registration</h3><p>Permanent one-time OTP registration or temporary no-OTP credentials that auto-renew.</p></div>
-          <div class="step-item"><div class="sn">03</div><h3>Calling Account</h3><p>Registers with Android Telecom so calls behave like a native phone line.</p></div>
-          <div class="step-item"><div class="sn">04</div><h3>Auto-Heal</h3><p>The Rust doctor probes reachability and reconnects automatically if registration drops.</p></div>
-        </div>
-
-        <div style="margin-top:2.5rem" class="specs-grid reveal">
-          <div class="spec-cell"><div class="k">Package ID</div><div class="v hi">com.vers.call</div></div>
-          <div class="spec-cell"><div class="k">Version</div><div class="v">1.0.0 (code 1)</div></div>
-          <div class="spec-cell"><div class="k">Android SDK</div><div class="v">API 28–36 (9+)</div></div>
-          <div class="spec-cell"><div class="k">Native Core</div><div class="v">verscall-core 0.1.0</div></div>
-          <div class="spec-cell"><div class="k">Unit Tests</div><div class="v">183 passing</div></div>
-          <div class="spec-cell"><div class="k">License</div><div class="v">MIT</div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Downloads -->
-    <section class="band" id="downloads">
-      <div class="container">
-        <div class="band-head reveal">
-          <span class="eyebrow">05 · Release v1.0.0</span>
-          <h2>Download VersCall.</h2>
-          <p>Fresh CI-built debug APKs from GitHub Actions (<a href="https://github.com/07essi/VersCall/actions/runs/52565496974">Run #52565496974</a>). Click any hash pill to copy its full SHA-256 digest.</p>
+    <!-- Downloads & Package Specs -->
+    <section class="moment" id="downloads">
+      <div class="wrap">
+        <div class="moment-head reveal">
+          <span class="eyebrow">04 · Release v1.0.0</span>
+          <h2>Download &amp; verify.</h2>
+          <p>CI-built debug APKs from clean source (<a href="https://github.com/07essi/VersCall/actions/runs/52565496974">Run #52565496974</a>). Click any hash pill to copy its full SHA-256 digest.</p>
         </div>
 
         <div class="dl-grid reveal">
           <div class="dl-card rec">
-            <div class="dl-top"><h3>arm64-v8a</h3><span class="qdl-tag">Best</span></div>
-            <div class="dl-size">65.9 MiB · CI Debug APK</div>
+            <div class="dl-top"><h3>arm64-v8a</h3><span class="tag-best">Best</span></div>
+            <div class="dl-meta">65.9 MiB · CI Debug</div>
             <p>Most modern Android phones.</p>
             <a class="btn btn-primary" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">Download APK</a>
-            <button class="sha-pill" type="button" data-hash="c68a5fd165fd843f9d374094b9b94b72accd6ecb0d71f47a7efd4407d68773c3">SHA-256: c68a5fd1…73c3</button>
+            <button class="sha-btn" type="button" data-hash="c68a5fd165fd843f9d374094b9b94b72accd6ecb0d71f47a7efd4407d68773c3">SHA-256: c68a5fd1…73c3</button>
           </div>
           <div class="dl-card">
             <div class="dl-top"><h3>universal</h3></div>
-            <div class="dl-size">74.9 MiB · CI Debug APK</div>
-            <p>Includes arm64-v8a, armeabi-v7a &amp; x86.</p>
-            <a class="btn btn-quiet" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-universal-debug.apk">Download APK</a>
-            <button class="sha-pill" type="button" data-hash="e99c472916043ecd54ab254433bd8255277bd1805e966fb62ac9c7e7c3c9fdc4">SHA-256: e99c4729…fdc4</button>
+            <div class="dl-meta">74.9 MiB · CI Debug</div>
+            <p>arm64-v8a, armeabi-v7a &amp; x86.</p>
+            <a class="btn btn-ghost" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-universal-debug.apk">Download APK</a>
+            <button class="sha-btn" type="button" data-hash="e99c472916043ecd54ab254433bd8255277bd1805e966fb62ac9c7e7c3c9fdc4">SHA-256: e99c4729…fdc4</button>
           </div>
           <div class="dl-card">
             <div class="dl-top"><h3>armeabi-v7a</h3></div>
-            <div class="dl-size">65.3 MiB · CI Debug APK</div>
-            <p>Older 32-bit Android devices.</p>
-            <a class="btn btn-quiet" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-armeabi-v7a-debug.apk">Download APK</a>
-            <button class="sha-pill" type="button" data-hash="9dbcbc8e82e8d01831fb0362e9658161f2794d73683f2c87b8cfbc556bd09bb2">SHA-256: 9dbcbc8e…9bb2</button>
+            <div class="dl-meta">65.3 MiB · CI Debug</div>
+            <p>Older 32-bit Android phones.</p>
+            <a class="btn btn-ghost" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-armeabi-v7a-debug.apk">Download APK</a>
+            <button class="sha-btn" type="button" data-hash="9dbcbc8e82e8d01831fb0362e9658161f2794d73683f2c87b8cfbc556bd09bb2">SHA-256: 9dbcbc8e…9bb2</button>
           </div>
           <div class="dl-card">
             <div class="dl-top"><h3>x86</h3></div>
-            <div class="dl-size">66.3 MiB · CI Debug APK</div>
+            <div class="dl-meta">66.3 MiB · CI Debug</div>
             <p>Emulators &amp; x86 devices.</p>
-            <a class="btn btn-quiet" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-x86-debug.apk">Download APK</a>
-            <button class="sha-pill" type="button" data-hash="a417fe73f27a9013a48d2bf110fa7bcaa6b0d9e66c92c592914caf8fcab932a7">SHA-256: a417fe73…32a7</button>
+            <a class="btn btn-ghost" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-x86-debug.apk">Download APK</a>
+            <button class="sha-btn" type="button" data-hash="a417fe73f27a9013a48d2bf110fa7bcaa6b0d9e66c92c592914caf8fcab932a7">SHA-256: a417fe73…32a7</button>
           </div>
         </div>
-        <p class="dl-note">Verify downloads with <a href="https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="https://github.com/07essi/VersCall/releases">All GitHub Releases</a> · <a href="https://github.com/07essi/VersCall/blob/main/CHANGELOG.md">CHANGELOG.md</a></p>
+
+        <div class="specs-bar reveal">
+          <div class="spec-cell"><div class="k">Package ID</div><div class="v hi">com.vers.call</div></div>
+          <div class="spec-cell"><div class="k">Version</div><div class="v">1.0.0 (code 1)</div></div>
+          <div class="spec-cell"><div class="k">Android SDK</div><div class="v">API 28–36 (9+)</div></div>
+          <div class="spec-cell"><div class="k">Rust Core</div><div class="v">verscall-core 0.1.0</div></div>
+          <div class="spec-cell"><div class="k">Unit Tests</div><div class="v">183 passing</div></div>
+          <div class="spec-cell"><div class="k">License</div><div class="v">MIT</div></div>
+        </div>
+        <p style="margin-top:1rem;font-size:0.86rem;color:var(--muted)">Verify with <a href="https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="https://github.com/07essi/VersCall/releases">GitHub Releases</a> · <a href="https://github.com/07essi/VersCall/blob/main/CHANGELOG.md">CHANGELOG.md</a></p>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section class="band" id="faq">
-      <div class="container">
-        <div class="band-head reveal">
-          <span class="eyebrow">06 · Questions</span>
+    <section class="moment" id="faq">
+      <div class="wrap">
+        <div class="moment-head reveal">
+          <span class="eyebrow">05 · Questions</span>
           <h2>FAQ</h2>
         </div>
-        <div class="faq-list reveal">
+        <div class="faq reveal">
           <details><summary>Is VersCall an official Jio, Airtel, or BSNL app?</summary><div class="ans">No. VersCall is an independent open-source project and is not affiliated with, endorsed by, or sponsored by any telecom provider.</div></details>
-          <details><summary>What is the Android package ID and minimum OS?</summary><div class="ans"><code>com.vers.call</code>, version <code>1.0.0</code> (<code>versionCode 1</code>), supporting Android 9.0+ (API 28–36).</div></details>
-          <details><summary>Which APK should I install?</summary><div class="ans"><code>arm64-v8a</code> fits most modern Android phones. Grab <b>universal</b> if you are unsure which architecture your device uses.</div></details>
-          <details><summary>Do I need an OTP for JioFiber / AirFiber?</summary><div class="ans">Only for permanent registration. Temporary no-OTP mode connects right away and renews credentials automatically.</div></details>
-          <details><summary>Why does Android show an unknown-source warning when sideloading?</summary><div class="ans">These APKs are debug-signed community builds distributed through GitHub Releases rather than Google Play. Verify the SHA-256 digest against <code>SHA256SUMS.txt</code>, or build and sign directly from source.</div></details>
+          <details><summary>What is the Android package ID?</summary><div class="ans"><code>com.vers.call</code>, version <code>1.0.0</code> (<code>versionCode 1</code>), supporting Android 9.0+ (API 28–36).</div></details>
+          <details><summary>Do I need an OTP for JioFiber / AirFiber?</summary><div class="ans">Only for permanent registration. Temporary no-OTP mode connects without an OTP and renews automatically.</div></details>
+          <details><summary>Why does Android show an unknown-source prompt when sideloading?</summary><div class="ans">These APKs are debug-signed community builds distributed through GitHub Releases rather than Google Play. Verify the SHA-256 digest against <code>SHA256SUMS.txt</code>, or build and sign directly from source.</div></details>
           <details><summary>Where are my line credentials stored?</summary><div class="ans">Locally on your device (<code>allowBackup="false"</code>). VersCall never sends SIP credentials to any VersCall server.</div></details>
         </div>
       </div>
@@ -1162,7 +1085,7 @@
   </main>
 
   <footer>
-    <div class="container">
+    <div class="wrap">
       <div class="foot-in">
         <span class="foot-brand"><img src="logo.png" alt="" />VersCall v1.0.0 · <code style="background:none;padding:0;color:var(--muted)">com.vers.call</code></span>
         <div class="foot-links">
@@ -1178,249 +1101,460 @@
 
   <dialog id="lightbox" aria-label="Screenshot preview">
     <img id="lb-img" src="" alt="" />
-    <div class="lb-bar">
-      <span id="lb-cap"></span>
-      <button id="lb-close" type="button">Close</button>
-    </div>
+    <div class="lb-bar"><span id="lb-cap"></span><button id="lb-close" type="button">Close</button></div>
   </dialog>
 
   <script>
     (() => {
       const root = document.documentElement;
       const metaColor = document.getElementById("meta-theme-color");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
-      // --- Intro Gate ---
-      const introGate = document.getElementById("intro-gate");
-      const introLines = [...document.querySelectorAll(".intro-line")];
-      let introTimers = [];
-      function clearIntroTimers() { introTimers.forEach(clearTimeout); introTimers = []; }
-      function closeIntro() {
-        clearIntroTimers();
-        if (!root.classList.contains("intro-active")) return;
-        introGate.classList.add("is-closing");
-        root.classList.remove("intro-active");
-        root.classList.add("intro-done");
-        try { sessionStorage.setItem("verscall-intro-seen", "1"); } catch {}
-        setTimeout(() => introGate.classList.remove("is-closing"), 520);
+      // ---------- Subtle WebAudio Micro-Foley (off by default!) ----------
+      let soundOn = false, audioCtx = null;
+      const soundBtn = document.getElementById("sound-toggle");
+      function tickSound(freq = 640, dur = 0.028, vol = 0.03) {
+        if (!soundOn || reduce) return;
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + dur);
+        } catch {}
       }
-      function playIntro() {
-        clearIntroTimers();
-        introLines.forEach(el => el.classList.remove("on"));
-        root.classList.remove("intro-done");
-        root.classList.add("intro-active");
-        introLines.forEach((el, i) => {
-          introTimers.push(setTimeout(() => el.classList.add("on"), 180 + i * 320));
-        });
-        introTimers.push(setTimeout(closeIntro, 2650));
+      function setSound(on) {
+        soundOn = on;
+        soundBtn.setAttribute("aria-pressed", String(on));
+        document.querySelectorAll("[data-sound]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.sound === "on") === on)));
+        if (on) tickSound(780, 0.05, 0.035);
       }
-      if (root.classList.contains("intro-active")) {
-        introLines.forEach((el, i) => {
-          if (i === 0) { el.classList.add("on"); return; }
-          introTimers.push(setTimeout(() => el.classList.add("on"), 120 + i * 280));
-        });
-        introTimers.push(setTimeout(closeIntro, 2400));
-      }
-      document.getElementById("skip-intro").addEventListener("click", closeIntro);
-      document.getElementById("replay-intro").addEventListener("click", playIntro);
-      document.addEventListener("keydown", e => {
-        if (e.key === "Escape" && root.classList.contains("intro-active")) closeIntro();
-      });
+      soundBtn.addEventListener("click", () => setSound(!soundOn));
+      document.querySelectorAll("[data-sound]").forEach(b => b.addEventListener("click", () => setSound(b.dataset.sound === "on")));
 
-      // --- Theme & Glass Palette Switcher ---
+      // ---------- Theme & Palette ----------
       document.getElementById("theme-toggle").addEventListener("click", () => {
         const next = root.dataset.theme === "dark" ? "light" : "dark";
         root.dataset.theme = next;
         if (metaColor) metaColor.content = next === "light" ? "#fbfbfa" : "#0b0e11";
         try { localStorage.setItem("verscall-theme", next); } catch {}
+        tickSound(next === "dark" ? 420 : 680);
       });
-
       const swatches = [...document.querySelectorAll(".swatch")];
+      const palRGB = {
+        teal: [0.18, 0.90, 0.66], green: [0.29, 0.87, 0.50], blue: [0.30, 0.76, 1.0],
+        purple: [0.72, 0.58, 0.96], coral: [0.98, 0.54, 0.38], pink: [0.96, 0.45, 0.71]
+      };
+      let targetTint = palRGB[root.dataset.palette || "teal"];
       function setPalette(p) {
+        if (!palRGB[p]) return;
         root.dataset.palette = p;
+        targetTint = palRGB[p];
         swatches.forEach(s => s.setAttribute("aria-pressed", String(s.dataset.pal === p)));
         try { localStorage.setItem("verscall-palette", p); } catch {}
+        tickSound(560);
       }
       setPalette(root.dataset.palette || "teal");
       swatches.forEach(s => s.addEventListener("click", () => setPalette(s.dataset.pal)));
 
-      // --- Setup Terminal Mode Toggle & Copy ---
-      const cmds = {
-        verify: {
-          html: `<span class="term-prompt">$</span>curl -LO https://github.com/07essi/VersCall/\\\n  releases/download/v1.0.0/SHA256SUMS.txt\n<span class="term-prompt">$</span>sha256sum -c SHA256SUMS.txt --ignore-missing\n<span class="term-comment"># VersCall-v1.0.0-arm64-v8a-debug.apk: OK</span><span class="caret" aria-hidden="true"></span>`,
-          plain: `curl -LO https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt\nsha256sum -c SHA256SUMS.txt --ignore-missing`
-        },
-        build: {
-          html: `<span class="term-prompt">$</span>git clone https://github.com/07essi/VersCall.git &amp;&amp; cd VersCall\n<span class="term-prompt">$</span>./gradlew testDebugUnitTest   <span class="term-comment"># 183 JVM tests</span>\n<span class="term-prompt">$</span>./gradlew assembleDebug       <span class="term-comment"># all ABIs + universal</span><span class="caret" aria-hidden="true"></span>`,
-          plain: `git clone https://github.com/07essi/VersCall.git && cd VersCall\n./gradlew testDebugUnitTest\n./gradlew assembleDebug`
-        }
-      };
-      let activeMode = "verify";
-      const termCode = document.getElementById("term-code");
-      const termCopy = document.getElementById("term-copy");
-      document.querySelectorAll(".term-modes button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeMode = btn.dataset.mode;
-          document.querySelectorAll(".term-modes button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-          termCode.innerHTML = cmds[activeMode].html;
-        });
-      });
-      termCopy.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(cmds[activeMode].plain);
-          termCopy.textContent = "Copied";
-        } catch {
-          termCopy.textContent = "Ready";
-        }
-        setTimeout(() => { termCopy.textContent = "Copy"; }, 1600);
-      });
-
-      // --- SHA-256 Pills ---
-      document.querySelectorAll(".sha-pill").forEach(btn => {
-        const orig = btn.textContent;
-        btn.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(btn.dataset.hash);
-            btn.textContent = "Copied full SHA-256";
-          } catch {
-            btn.textContent = "See SHA256SUMS.txt";
-          }
-          setTimeout(() => { btn.textContent = orig; }, 1600);
-        });
-      });
-
-      // --- Interactive Tabbed Phone Showcase ---
-      const screens = [
-        { tab: "Welcome",   tag: "ONBOARDING",   src: "assets/screenshots/phone/01-welcome-glass.png",     title: "Welcome, Glass Themes & App Lock",    desc: "On first launch, one compact popup lets you pick from six liquid-glass palettes, toggle dark or light mode, enable the optional refraction shader, and lock the app with a 4-digit salted SHA-256 PIN.", chips: ["6 live palettes", "SHA-256 App Lock", "0.0% idle CPU"] },
-        { tab: "Providers", tag: "PROVISIONING", src: "assets/screenshots/phone/02-providers-popup.png",   title: "Inline Provider Setup Popup",         desc: "Choose JioFiber/AirFiber automatic router discovery, Airtel Xstream Fiber, BSNL Bharat Fibre, or any generic SIP/PBX right inside the onboarding flow.", chips: ["JioFiber & AirFiber", "Airtel & BSNL", "Generic SIP / PBX"] },
-        { tab: "Dialer",    tag: "EXPRESSIVE UI",src: "assets/screenshots/phone/03-dial-dark.png",         title: "Dialer (Dark Glass)",                 desc: "Tactile spring-morphing keypad with instant SmartDial search, clipboard number detection, one-tap HD video calling, and live account indicator dot.", chips: ["SmartDial search", "H.264 video call", "PJSIP engine"] },
-        { tab: "Light",     tag: "THEMING",      src: "assets/screenshots/phone/04-dial-light.png",        title: "Dialer (Light Glass)",                desc: "Switch between crisp daylight surfaces and obsidian dark glass anytime from the top bar without restarting or losing an active SIP registration.", chips: ["Instant toggle", "DotGrid backdrop", "WCAG contrast"] },
-        { tab: "Recents",   tag: "CALL HISTORY", src: "assets/screenshots/phone/05-recents.png",           title: "Recents & Call Filters",              desc: "Filter incoming, outgoing, missed, and recorded calls in one tap, with optional mirroring into Android's native system call log.", chips: ["All / Missed / Recorded", "Call-log sync", "Privacy blur"] },
-        { tab: "Accounts",  tag: "MANAGEMENT",   src: "assets/screenshots/phone/06-accounts.png",          title: "Accounts & Auto-Deduplication",       desc: "Clean multi-provider account cards with live registration dots, quick Airtel/BSNL/SIP setup buttons, and automatic cleanup of duplicate router lines.", chips: ["Auto-dedup", "Multi-account", "Live status dot"] },
-        { tab: "Connect",   tag: "JIOFIBER",     src: "assets/screenshots/phone/07-connect-jiofiber.png",  title: "Connect JioFiber / AirFiber",         desc: "Discovers your router over Wi-Fi, reads provisioned line metadata, and registers permanently with one OTP or temporarily with automatic credential renewal.", chips: ["Auto LAN scan", "OTP permanent", "No-OTP auto-renew"] },
-        { tab: "Doctor",    tag: "RUST CORE",    src: "assets/screenshots/phone/08-doctor.png",            title: "Rust Health Doctor",                  desc: "Real-time health score backed by verscall-core 0.1.0 TCP probes (:8080 & SIP port), full diagnostic scan, and an auto-reconnect engine.", chips: ["verscall-core 0.1.0", "TCP latency probes", "Auto-reconnect"] },
-        { tab: "System",    tag: "TELECOM",      src: "assets/screenshots/phone/09-system-voip.png",       title: "Native VoIP, Telecom & Gateway",      desc: "Organized All · Health · Calling · System tabs housing App Lock, Android Telecom PhoneAccount, Call Log Sync, and the HTTP REST gateway (:8088 + mDNS).", chips: ["PhoneAccount", "REST API :8088", "_verscall._tcp"] },
-        { tab: "About",     tag: "SHORTCUTS",    src: "assets/screenshots/phone/10-about-07essi.png",      title: "System Shortcuts & About VersCall",   desc: "Direct jumps into Android Calling Accounts, Default Dialer, Battery exemption, Notifications, App Info & Permissions, and Glass Studio.", chips: ["Default Dialer", "Battery & Perms", "MIT · @07essi"] }
-      ];
-      let cur = 0;
-      const tablist = document.getElementById("screen-tabs");
-      const thumbStrip = document.getElementById("thumb-strip");
-      const sImg = document.getElementById("stage-img");
-      const sIdx = document.getElementById("stage-idx");
-      const sTitle = document.getElementById("stage-title");
-      const sDesc = document.getElementById("stage-desc");
-      const sChips = document.getElementById("stage-chips");
-
-      screens.forEach((sc, i) => {
-        const tb = document.createElement("button");
-        tb.type = "button"; tb.role = "tab"; tb.textContent = sc.tab;
-        tb.setAttribute("aria-selected", String(i === 0));
-        tb.tabIndex = i === 0 ? 0 : -1;
-        tb.addEventListener("click", () => selectScreen(i));
-        tb.addEventListener("keydown", e => {
-          if (e.key === "ArrowRight") { e.preventDefault(); selectScreen((i + 1) % screens.length, true); }
-          if (e.key === "ArrowLeft")  { e.preventDefault(); selectScreen((i - 1 + screens.length) % screens.length, true); }
-        });
-        tablist.appendChild(tb);
-
-        const th = document.createElement("button");
-        th.type = "button"; th.className = "thumb-btn";
-        th.setAttribute("aria-label", sc.title);
-        th.setAttribute("aria-selected", String(i === 0));
-        th.innerHTML = `<img src="${sc.src}" alt="" loading="lazy" />`;
-        th.addEventListener("click", () => selectScreen(i));
-        thumbStrip.appendChild(th);
-      });
-
-      const tabBtns = [...tablist.querySelectorAll("button")];
-      const thumbBtns = [...thumbStrip.querySelectorAll("button")];
-
-      function selectScreen(idx, focusTab = false) {
-        cur = idx;
-        const sc = screens[idx];
-        sImg.style.opacity = "0.25";
-        setTimeout(() => {
-          sImg.src = sc.src;
-          sImg.alt = sc.title;
-          sImg.style.opacity = "1";
-        }, 90);
-        sIdx.textContent = `${String(idx + 1).padStart(2, "0")} / ${screens.length} · ${sc.tag}`;
-        sTitle.textContent = sc.title;
-        sDesc.textContent = sc.desc;
-        sChips.innerHTML = sc.chips.map(c => `<span class="ev-chip"><i></i>${c}</span>`).join("");
-        tabBtns.forEach((b, i) => { b.setAttribute("aria-selected", String(i === idx)); b.tabIndex = i === idx ? 0 : -1; });
-        thumbBtns.forEach((b, i) => b.setAttribute("aria-selected", String(i === idx)));
-        if (focusTab) tabBtns[idx].focus();
+      // ---------- Intro Gate ----------
+      const introGate = document.getElementById("intro-gate");
+      const introLines = [...document.querySelectorAll(".intro-line")];
+      let introTimers = [];
+      const clearIntro = () => { introTimers.forEach(clearTimeout); introTimers = []; };
+      function closeIntro() {
+        clearIntro();
+        if (!root.classList.contains("intro-on")) return;
+        introGate.classList.add("closing");
+        root.classList.remove("intro-on");
+        root.classList.add("intro-skip");
+        try { sessionStorage.setItem("verscall-intro-seen", "1"); } catch {}
+        setTimeout(() => introGate.classList.remove("closing"), 540);
       }
-      document.getElementById("prev-screen").addEventListener("click", () => selectScreen((cur - 1 + screens.length) % screens.length));
-      document.getElementById("next-screen").addEventListener("click", () => selectScreen((cur + 1) % screens.length));
+      function playIntro() {
+        clearIntro();
+        introLines.forEach((l, i) => l.classList.toggle("on", i === 0));
+        root.classList.remove("intro-skip"); root.classList.add("intro-on");
+        introLines.forEach((l, i) => {
+          if (i === 0) return;
+          introTimers.push(setTimeout(() => { l.classList.add("on"); tickSound(440 + i * 70, 0.025, 0.02); }, 180 + i * 320));
+        });
+        introTimers.push(setTimeout(closeIntro, 2400));
+      }
+      if (root.classList.contains("intro-on")) {
+        introLines.forEach((l, i) => {
+          if (i === 0) return;
+          introTimers.push(setTimeout(() => l.classList.add("on"), 150 + i * 280));
+        });
+        introTimers.push(setTimeout(closeIntro, 2300));
+      }
+      document.getElementById("skip-intro").addEventListener("click", closeIntro);
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && root.classList.contains("intro-on")) closeIntro(); });
 
-      // --- Lightbox ---
-      const lb = document.getElementById("lightbox");
-      const lbImg = document.getElementById("lb-img");
-      const lbCap = document.getElementById("lb-cap");
-      document.getElementById("stage-zoom").addEventListener("click", () => {
+      // ---------- Real WebGL Liquid-Metal Chrome Shader (Original GLSL) ----------
+      function mountLiquidMetal(canvas, interactive) {
+        const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+        if (!gl) return;
+        const vs = `attribute vec2 a_pos; varying vec2 v_uv; void main(){ v_uv = a_pos * 0.5 + 0.5; gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+        const fs = `
+          precision mediump float;
+          varying vec2 v_uv;
+          uniform float u_time;
+          uniform vec2 u_mouse;
+          uniform vec3 u_tint;
+
+          void main() {
+            vec2 uv = v_uv - 0.5;
+            vec2 m = (u_mouse - 0.5) * 0.22;
+            vec2 p = uv * 2.15 - m;
+            float t = u_time * 0.55;
+
+            // Multi-octave domain warp evoking brushed liquid mercury
+            vec2 w = p;
+            for (int i = 1; i <= 3; i++) {
+              float fi = float(i);
+              w += vec2(
+                sin(w.y * (1.8 * fi) + t * (0.9 + fi * 0.17)),
+                cos(w.x * (1.6 * fi) - t * (0.7 + fi * 0.15))
+              ) * (0.34 / fi);
+            }
+            float d = length(w - m * 0.6);
+            float ridge = 0.5 + 0.5 * sin(d * 7.2 - t * 1.4 + atan(w.y, w.x) * 2.0);
+            float metal = smoothstep(0.08, 0.92, ridge);
+            float sheen = pow(max(0.0, sin(w.x * 4.5 + w.y * 3.8 + t)), 6.0);
+
+            vec3 obsidian = vec3(0.035, 0.052, 0.068);
+            vec3 chrome = vec3(0.76, 0.82, 0.88);
+            vec3 col = mix(obsidian, chrome * 0.34, metal);
+            col += u_tint * (0.28 * pow(metal, 2.2) + 0.14 * smoothstep(1.25, 0.25, length(uv)));
+            col += (chrome * 0.42 + u_tint * 0.35) * sheen * 0.48;
+
+            float vig = smoothstep(1.08, 0.2, length(uv * 1.25));
+            gl_FragColor = vec4(col * (0.38 + 0.62 * vig), 1.0);
+          }
+        `;
+        const compile = (type, src) => {
+          const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+          return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+        };
+        const vsh = compile(gl.VERTEX_SHADER, vs), fsh = compile(gl.FRAGMENT_SHADER, fs);
+        if (!vsh || !fsh) return;
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vsh); gl.attachShader(prog, fsh); gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, "a_pos");
+        gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+        const uTime = gl.getUniformLocation(prog, "u_time");
+        const uMouse = gl.getUniformLocation(prog, "u_mouse");
+        const uTint = gl.getUniformLocation(prog, "u_tint");
+
+        let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5, curTint = [...targetTint], visible = true;
+        if (interactive) {
+          const host = canvas.parentElement;
+          const logo = document.getElementById("metal-logo");
+          host.addEventListener("pointermove", e => {
+            const r = host.getBoundingClientRect();
+            tx = (e.clientX - r.left) / r.width;
+            ty = 1 - (e.clientY - r.top) / r.height;
+            if (logo && !reduce) logo.style.transform = `translate3d(${(tx - 0.5) * 14}px, ${(0.5 - ty) * 14}px, 0)`;
+          });
+          host.addEventListener("pointerleave", () => {
+            tx = 0.5; ty = 0.5;
+            if (logo) logo.style.transform = "";
+          });
+        }
+        const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+        io.observe(canvas);
+
+        let raf = 0;
+        const start = performance.now();
+        let drawn = false;
+        function frame(now) {
+          if (visible && !document.hidden) {
+            mx += (tx - mx) * 0.08;
+            my += (ty - my) * 0.08;
+            for (let i = 0; i < 3; i++) curTint[i] += (targetTint[i] - curTint[i]) * 0.08;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            gl.uniform1f(uTime, reduce ? 1.2 : (now - start) / 1000);
+            gl.uniform2f(uMouse, mx, my);
+            gl.uniform3f(uTint, curTint[0], curTint[1], curTint[2]);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            if (!drawn) { drawn = true; canvas.style.opacity = "1"; }
+          }
+          if (!reduce) raf = requestAnimationFrame(frame);
+        }
+        frame(start);
+        return () => cancelAnimationFrame(raf);
+      }
+      mountLiquidMetal(document.getElementById("metal-canvas"), true);
+      mountLiquidMetal(document.getElementById("intro-canvas"), false);
+
+      // ---------- Interactive Console ----------
+      const cliForm = document.getElementById("cli-form");
+      const cliInput = document.getElementById("cli-input");
+      const cliOut = document.getElementById("cli-out");
+      function printCli(html) { cliOut.innerHTML = html; }
+      function runCmd(raw) {
+        const cmd = raw.trim().toLowerCase();
+        tickSound(520, 0.03, 0.025);
+        if (cmd === "help" || cmd === "") {
+          printCli(`<span class="ok">commands:</span> apk · verify · providers · mos · specs · theme &lt;teal|green|blue|purple|coral|pink&gt; · light · dark · replay · clear`);
+        } else if (cmd === "apk") {
+          printCli(`<span class="ok">v1.0.0 CI debug APKs:</span> arm64-v8a (65.9 MiB) · universal (74.9 MiB) · armeabi-v7a (65.3 MiB) · x86 (66.3 MiB) → scrolling to #downloads`);
+          location.hash = "#downloads";
+        } else if (cmd === "verify") {
+          const s = `curl -LO https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt --ignore-missing`;
+          navigator.clipboard?.writeText(s).catch(() => {});
+          printCli(`<span class="ok">copied verify command:</span><br>${s}`);
+        } else if (cmd === "providers") {
+          printCli(`<span class="ok">providers:</span> JioFiber (auto) · AirFiber (auto) · Airtel Xstream (guided) · BSNL Bharat Fibre (guided) · Generic SIP / PBX (manual)`);
+        } else if (cmd === "mos") {
+          printCli(`<span class="ok">verscall-core 0.1.0:</span> opening live ITU-T E-model MOS calculator → #doctor`);
+          location.hash = "#doctor";
+        } else if (cmd === "specs") {
+          printCli(`<span class="ok">package:</span> com.vers.call · v1.0.0 · API 28–36 · Kotlin 2.3.20 · PJSIP · verscall-core 0.1.0 · 183/183 JVM tests · MIT`);
+        } else if (cmd.startsWith("theme ")) {
+          const p = cmd.split(/\s+/)[1];
+          if (palRGB[p]) { setPalette(p); printCli(`<span class="ok">glass palette →</span> ${p}`); }
+          else printCli(`<span class="dim">unknown palette:</span> try teal, green, blue, purple, coral, or pink`);
+        } else if (cmd === "light" || cmd === "dark") {
+          root.dataset.theme = cmd;
+          if (metaColor) metaColor.content = cmd === "light" ? "#fbfbfa" : "#0b0e11";
+          try { localStorage.setItem("verscall-theme", cmd); } catch {}
+          printCli(`<span class="ok">theme →</span> ${cmd}`);
+        } else if (cmd === "replay") {
+          playIntro();
+        } else if (cmd === "clear") {
+          printCli(`<span class="dim">ready.</span>`);
+        } else {
+          printCli(`<span class="dim">unknown command:</span> ${cmd.replace(/[<>]/g, "")} · try <span class="ok">help</span>`);
+        }
+      }
+      cliForm.addEventListener("submit", e => { e.preventDefault(); runCmd(cliInput.value); });
+      document.querySelectorAll("[data-cmd]").forEach(btn => btn.addEventListener("click", () => {
+        cliInput.value = btn.dataset.cmd; runCmd(btn.dataset.cmd);
+      }));
+
+      // ---------- Rotary Hardware Dial (reverse-engineered LogoDial mechanics) ----------
+      const dialItems = [
+        { tag: "PROVIDER", name: "JioFiber",      detail: "Automatic router discovery over Wi-Fi, then permanent one-time OTP registration or temporary no-OTP mode that renews itself." },
+        { tag: "PROVIDER", name: "AirFiber",      detail: "Auto-discovers AirFiber gateways on your LAN and handles multi-line registration with automatic duplicate cleanup." },
+        { tag: "PROVIDER", name: "Airtel",        detail: "Guided Xstream Fiber setup from Accounts with clear ONT voice-profile instructions and manual SIP credentials." },
+        { tag: "PROVIDER", name: "BSNL",          detail: "Guided Bharat Fibre FTTH setup using your SIP server, username, and password stored strictly on your device." },
+        { tag: "PROTOCOL", name: "Generic SIP",   detail: "Works with Asterisk, FreePBX, VoIP.ms, Grandstream, and any standard SIP server for audio and H.264 video." },
+        { tag: "ENGINE",   name: "verscall-core", detail: "Native Rust library (0.1.0) running TCP latency probes (:8080 & SIP port) and ITU-T E-model MOS scoring at 0.0% idle CPU." },
+        { tag: "SYSTEM",   name: "Telecom",       detail: "Registers as a native Android VoIP PhoneAccount with Default Dialer, Call Log Sync, Battery, and Notification shortcuts." },
+        { tag: "GATEWAY",  name: "REST :8088",    detail: "Optional local HTTP REST API with mDNS discovery (_verscall._tcp) for desktop or LAN landline companions." }
+      ];
+      const wheel = document.getElementById("dial-wheel");
+      const dialStage = document.getElementById("dial-stage");
+      const dIdx = document.getElementById("dial-idx");
+      const dTitle = document.getElementById("dial-title");
+      const dDetail = document.getElementById("dial-detail");
+      const stepDeg = 360 / dialItems.length;
+      const RADIUS = 352;
+      const dialEls = dialItems.map((it, i) => {
+        const el = document.createElement("span");
+        el.className = "dial-label" + (i === 0 ? " active" : "");
+        el.textContent = it.name;
+        const angle = i * stepDeg;
+        el.style.transform = `rotate(${angle}deg) translateY(-${RADIUS}px) translate(-50%, -50%)`;
+        el.addEventListener("click", () => snapDial(i));
+        wheel.appendChild(el);
+        return el;
+      });
+      let dialRot = 0, targetRot = 0, dialIdx = 0, dragX = null, dragRotStart = 0;
+      function updateDialReadout(i) {
+        if (i === dialIdx && dTitle.textContent === dialItems[i].name) return;
+        dialIdx = i;
+        const it = dialItems[i];
+        dIdx.textContent = `${String(i + 1).padStart(2, "0")} / ${String(dialItems.length).padStart(2, "0")} · ${it.tag}`;
+        dTitle.textContent = it.name;
+        dDetail.textContent = it.detail;
+        [dTitle, dDetail].forEach((el, k) => el.animate?.([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 280, delay: k * 40, easing: EASE, fill: "backwards" }));
+        dialEls.forEach((el, j) => el.classList.toggle("active", j === i));
+        navigator.vibrate?.(6);
+        tickSound(600, 0.02, 0.022);
+      }
+      function snapDial(i) {
+        const norm = ((i % dialItems.length) + dialItems.length) % dialItems.length;
+        targetRot = -norm * stepDeg;
+        // Choose shortest rotational path
+        while (targetRot - dialRot > 180) targetRot -= 360;
+        while (targetRot - dialRot < -180) targetRot += 360;
+        updateDialReadout(norm);
+        animateDial();
+      }
+      let dialRaf = 0;
+      function animateDial() {
+        cancelAnimationFrame(dialRaf);
+        const tick = () => {
+          dialRot += (targetRot - dialRot) * (reduce ? 1 : 0.16);
+          wheel.style.transform = `rotate(${dialRot}deg)`;
+          if (Math.abs(targetRot - dialRot) > 0.08) dialRaf = requestAnimationFrame(tick);
+          else { dialRot = targetRot; wheel.style.transform = `rotate(${dialRot}deg)`; }
+        };
+        dialRaf = requestAnimationFrame(tick);
+      }
+      dialStage.addEventListener("pointerdown", e => { dragX = e.clientX; dragRotStart = targetRot; });
+      window.addEventListener("pointermove", e => {
+        if (dragX === null) return;
+        targetRot = dragRotStart + (e.clientX - dragX) * 0.28;
+        wheel.style.transform = `rotate(${targetRot}deg)`;
+        dialRot = targetRot;
+      });
+      window.addEventListener("pointerup", () => {
+        if (dragX === null) return;
+        dragX = null;
+        const nearest = Math.round(-targetRot / stepDeg);
+        snapDial(nearest);
+      });
+      dialStage.addEventListener("wheel", e => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !e.shiftKey) return;
+        e.preventDefault();
+        const delta = Math.abs(e.deltaX) > 4 ? e.deltaX : e.deltaY;
+        snapDial(dialIdx + (delta > 0 ? 1 : -1));
+      }, { passive: false });
+      dialStage.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight") snapDial(dialIdx + 1);
+        if (e.key === "ArrowLeft") snapDial(dialIdx - 1);
+      });
+      document.getElementById("dial-prev").addEventListener("click", () => snapDial(dialIdx - 1));
+      document.getElementById("dial-next").addEventListener("click", () => snapDial(dialIdx + 1));
+
+      // ---------- Glass Carousel (swipe drag + wheel debounce + 300ms stagger) ----------
+      const screens = [
+        { tag: "ONBOARDING",   src: "assets/screenshots/phone/01-welcome-glass.png",    title: "Welcome, Glass Themes & App Lock",  desc: "On first launch, one compact popup lets you pick from six liquid-glass palettes, toggle dark or light mode, enable the optional refraction shader, and lock the app with a 4-digit salted SHA-256 PIN.", chips: ["6 live palettes", "SHA-256 App Lock", "0.0% idle CPU"] },
+        { tag: "PROVISIONING", src: "assets/screenshots/phone/02-providers-popup.png",  title: "Inline Provider Setup Popup",       desc: "Choose JioFiber/AirFiber automatic router discovery, Airtel Xstream Fiber, BSNL Bharat Fibre, or any generic SIP/PBX right inside onboarding.", chips: ["JioFiber & AirFiber", "Airtel & BSNL", "Generic SIP / PBX"] },
+        { tag: "EXPRESSIVE UI",src: "assets/screenshots/phone/03-dial-dark.png",        title: "Dialer (Dark Glass)",               desc: "Tactile spring-morphing keypad with instant SmartDial search, clipboard number detection, one-tap HD video calling, and live account indicator dot.", chips: ["SmartDial search", "H.264 video call", "PJSIP engine"] },
+        { tag: "THEMING",      src: "assets/screenshots/phone/04-dial-light.png",       title: "Dialer (Light Glass)",              desc: "Switch between crisp daylight surfaces and obsidian dark glass anytime from the top bar without losing an active SIP registration.", chips: ["Instant toggle", "DotGrid backdrop", "WCAG contrast"] },
+        { tag: "CALL HISTORY", src: "assets/screenshots/phone/05-recents.png",          title: "Recents & Call Filters",            desc: "Filter incoming, outgoing, missed, and recorded calls in one tap, with optional mirroring into Android's native system call log.", chips: ["All / Missed / Recorded", "Call-log sync", "Privacy blur"] },
+        { tag: "MANAGEMENT",   src: "assets/screenshots/phone/06-accounts.png",         title: "Accounts & Auto-Deduplication",     desc: "Clean multi-provider account cards with live registration dots, quick Airtel/BSNL/SIP setup buttons, and automatic duplicate cleanup.", chips: ["Auto-dedup", "Multi-account", "Live status dot"] },
+        { tag: "JIOFIBER",     src: "assets/screenshots/phone/07-connect-jiofiber.png", title: "Connect JioFiber / AirFiber",       desc: "Discovers your router over Wi-Fi, reads provisioned line metadata, and registers permanently with one OTP or temporarily with automatic renewal.", chips: ["Auto LAN scan", "OTP permanent", "No-OTP auto-renew"] },
+        { tag: "RUST CORE",    src: "assets/screenshots/phone/08-doctor.png",           title: "Rust Health Doctor",                desc: "Real-time health score backed by verscall-core 0.1.0 TCP probes (:8080 & SIP port), full diagnostic scan, and an auto-reconnect engine.", chips: ["verscall-core 0.1.0", "TCP latency probes", "Auto-reconnect"] },
+        { tag: "TELECOM",      src: "assets/screenshots/phone/09-system-voip.png",      title: "Native VoIP, Telecom & Gateway",    desc: "Organized All · Health · Calling · System tabs housing App Lock, Android Telecom PhoneAccount, Call Log Sync, and the HTTP REST gateway (:8088 + mDNS).", chips: ["PhoneAccount", "REST API :8088", "_verscall._tcp"] },
+        { tag: "SHORTCUTS",    src: "assets/screenshots/phone/10-about-07essi.png",     title: "System Shortcuts & About VersCall", desc: "Direct jumps into Android Calling Accounts, Default Dialer, Battery exemption, Notifications, App Info & Permissions, and Glass Studio.", chips: ["Default Dialer", "Battery & Perms", "MIT · @07essi"] }
+      ];
+      let cur = 0, cDragX = null, cWheelLock = 0;
+      const carStage = document.getElementById("carousel-stage");
+      const carImg = document.getElementById("car-img");
+      const carCount = document.getElementById("car-count");
+      const carTitle = document.getElementById("car-title");
+      const carDesc = document.getElementById("car-desc");
+      const carChips = document.getElementById("car-chips");
+      const thumbsWrap = document.getElementById("thumbs");
+
+      const thumbBtns = screens.map((sc, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "thumb";
+        b.setAttribute("aria-label", sc.title);
+        b.setAttribute("aria-selected", String(i === 0));
+        b.innerHTML = `<img src="${sc.src}" alt="" loading="lazy" />`;
+        b.addEventListener("click", () => setScreen(i));
+        thumbsWrap.appendChild(b);
+        return b;
+      });
+      function setScreen(i) {
+        cur = ((i % screens.length) + screens.length) % screens.length;
         const sc = screens[cur];
-        lbImg.src = sc.src; lbImg.alt = sc.title; lbCap.textContent = sc.title;
+        carImg.src = sc.src; carImg.alt = sc.title;
+        carImg.animate?.([{ opacity: 0.3, transform: "scale(0.985)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: EASE });
+        carCount.textContent = `${cur + 1} / ${screens.length} · ${sc.tag}`;
+        carTitle.textContent = sc.title;
+        carDesc.textContent = sc.desc;
+        carChips.innerHTML = sc.chips.map(c => `<span class="ev-tag"><i></i>${c}</span>`).join("");
+        [carTitle, carDesc].forEach((el, k) => el.animate?.([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: k * 40, easing: EASE, fill: "backwards" }));
+        thumbBtns.forEach((b, j) => b.setAttribute("aria-selected", String(j === cur)));
+        tickSound(500 + cur * 18, 0.022, 0.02);
+      }
+      document.getElementById("car-prev").addEventListener("click", () => setScreen(cur - 1));
+      document.getElementById("car-next").addEventListener("click", () => setScreen(cur + 1));
+      carStage.addEventListener("pointerdown", e => { if (!e.target.closest("button")) cDragX = e.clientX; });
+      carStage.addEventListener("pointerup", e => {
+        if (cDragX === null) return;
+        const dx = e.clientX - cDragX; cDragX = null;
+        if (Math.abs(dx) > 40) setScreen(cur + (dx < 0 ? 1 : -1));
+      });
+      carStage.addEventListener("wheel", e => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 6) return;
+        e.preventDefault();
+        const now = performance.now();
+        if (now < cWheelLock) return;
+        cWheelLock = now + 220;
+        setScreen(cur + (e.deltaX > 0 ? 1 : -1));
+      }, { passive: false });
+      (window.requestIdleCallback || (fn => setTimeout(fn, 1500)))(() => screens.forEach(s => { const im = new Image(); im.decoding = "async"; im.src = s.src; }));
+
+      // Lightbox
+      const lb = document.getElementById("lightbox");
+      document.getElementById("zoom-btn").addEventListener("click", () => {
+        const sc = screens[cur];
+        document.getElementById("lb-img").src = sc.src;
+        document.getElementById("lb-img").alt = sc.title;
+        document.getElementById("lb-cap").textContent = sc.title;
         lb.showModal();
       });
       document.getElementById("lb-close").addEventListener("click", () => lb.close());
       lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
 
-      // --- Exact Rust E-Model MOS Calculator Mirror ---
-      const sLoss = document.getElementById("s-loss");
-      const sJit = document.getElementById("s-jitter");
-      const sRtt = document.getElementById("s-rtt");
-      const oLoss = document.getElementById("o-loss");
-      const oJit = document.getElementById("o-jitter");
-      const oRtt = document.getElementById("o-rtt");
-      const mosNum = document.getElementById("mos-num");
-      const mosArc = document.getElementById("mos-arc");
-      const mosLabel = document.getElementById("mos-label");
-      const mosSummary = document.getElementById("mos-summary");
+      // ---------- Exact Rust E-Model MOS Calculator ----------
+      const sLoss = document.getElementById("s-loss"), sJit = document.getElementById("s-jit"), sRtt = document.getElementById("s-rtt");
       const CIRC = 2 * Math.PI * 42;
-
       function updateMos() {
-        const lossPct = parseFloat(sLoss.value);
-        const jitter = parseFloat(sJit.value);
-        const rtt = parseFloat(sRtt.value);
-        oLoss.textContent = `${lossPct.toFixed(1)}%`;
-        oJit.textContent = `${jitter} ms`;
-        oRtt.textContent = `${rtt} ms`;
-
-        const loss = Math.max(0, Math.min(1, lossPct / 100));
-        const delay = Math.max(0, rtt) / 2 + 270 + Math.max(0, jitter);
+        const lp = +sLoss.value, j = +sJit.value, rt = +sRtt.value;
+        document.getElementById("o-loss").textContent = `${lp.toFixed(1)}%`;
+        document.getElementById("o-jit").textContent = `${j} ms`;
+        document.getElementById("o-rtt").textContent = `${rt} ms`;
+        const loss = Math.max(0, Math.min(1, lp / 100));
+        const delay = rt / 2 + 270 + j;
         const id = 0.024 * delay + (delay >= 177.3 ? 0.11 * (delay - 177.3) : 0);
         const ie = 19.8 * Math.log(1 + 29.7 * loss);
         const r = 94.2 - id - ie;
-        let mos = r < 0 ? 1.0 : r > 100 ? 4.5 : 1 + 0.035 * r + 7.1e-6 * r * (r - 60) * (100 - r);
-        mos = Math.max(1.0, Math.min(4.5, mos));
-
-        mosNum.textContent = mos.toFixed(2);
-        const pct = (mos - 1.0) / 3.5;
-        mosArc.style.strokeDashoffset = String(CIRC * (1 - pct));
-        let label = "Poor call quality", color = "#f87171";
-        if (mos >= 4.0) { label = "Excellent / Good quality"; color = "var(--accent)"; }
-        else if (mos >= 3.4) { label = "Good call quality"; color = "var(--accent)"; }
-        else if (mos >= 2.6) { label = "Fair — noticeable delay"; color = "#fbbf24"; }
-        mosArc.style.stroke = color;
-        mosLabel.textContent = label;
-        mosSummary.textContent = `R-factor ${Math.max(0, r).toFixed(1)} · One-way delay ${Math.round(delay)} ms · Packet loss ${lossPct.toFixed(1)}%.`;
+        let mos = r < 0 ? 1 : r > 100 ? 4.5 : 1 + 0.035 * r + 7.1e-6 * r * (r - 60) * (100 - r);
+        mos = Math.max(1, Math.min(4.5, mos));
+        document.getElementById("mos-num").textContent = mos.toFixed(2);
+        const arc = document.getElementById("mos-arc");
+        arc.style.strokeDashoffset = String(CIRC * (1 - (mos - 1) / 3.5));
+        let lbl = "Poor call quality", col = "#f87171";
+        if (mos >= 3.4) { lbl = mos >= 4 ? "Excellent call quality" : "Good call quality"; col = "var(--accent)"; }
+        else if (mos >= 2.6) { lbl = "Fair — noticeable delay"; col = "#fbbf24"; }
+        arc.style.stroke = col;
+        document.getElementById("mos-lbl").textContent = lbl;
+        document.getElementById("mos-sum").textContent = `R-factor ${Math.max(0, r).toFixed(1)} · One-way delay ${Math.round(delay)} ms · Loss ${lp.toFixed(1)}%.`;
       }
       [sLoss, sJit, sRtt].forEach(el => el.addEventListener("input", updateMos));
       updateMos();
 
-      // --- Scroll Reveals ---
+      // ---------- SHA-256 Copy ----------
+      document.querySelectorAll(".sha-btn").forEach(btn => {
+        const orig = btn.textContent;
+        btn.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(btn.dataset.hash); btn.textContent = "Copied full SHA-256"; }
+          catch { btn.textContent = "See SHA256SUMS.txt"; }
+          tickSound(720, 0.03, 0.02);
+          setTimeout(() => btn.textContent = orig, 1600);
+        });
+      });
+
+      // ---------- Scroll Reveals ----------
       const reveals = [...document.querySelectorAll(".reveal")];
-      if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const io = new IntersectionObserver(entries => {
-          entries.forEach(en => {
-            if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-          });
-        }, { threshold: 0.08 });
+      if ("IntersectionObserver" in window && !reduce) {
+        const io = new IntersectionObserver(es => es.forEach(e => {
+          if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+        }), { threshold: 0.08 });
         reveals.forEach(el => io.observe(el));
-      } else {
-        reveals.forEach(el => el.classList.add("in"));
-      }
+      } else reveals.forEach(el => el.classList.add("in"));
     })();
   </script>
 </body>
