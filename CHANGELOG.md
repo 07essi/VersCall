@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.2 — 2026-12-30
+In-call performance patch (`versionCode 3`, `184` passing JVM unit tests).
+
+### Fixed
+- **In-Call Screen Recompositions (`CallScreen.kt`, PR #6):** Deferred `driftPrimaryState`, `driftSecondaryState`, and `heroPulseState` reads from composable root delegation into `drawBehind` and `Canvas`, stopping 60–120fps full-tree recompositions during active and ringing audio calls with no visual change.
+
 ## v1.0.1 — 2026-12-30
 Performance & responsiveness release fixing dialer typing lag and app-wide rendering overhead (`versionCode 2`, `184` passing JVM unit tests).
 
