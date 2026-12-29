@@ -143,12 +143,12 @@
   .card h3{font-size:1.1rem;margin-bottom:7px}
   .card p{color:var(--muted);font-size:.95rem}
 
-  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
-  .shot{overflow:hidden;padding:10px;transition:transform .16s ease,border-color .16s ease}
+  .shots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .shot{overflow:hidden;padding:8px;transition:transform .16s ease,border-color .16s ease}
   .shot:hover{transform:translateY(-4px);border-color:var(--card-brd-hi)}
   .shot button{display:block;width:100%;background:none;border:none;cursor:zoom-in;padding:0;color:inherit;text-align:left}
-  .shot img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;background:#020a08}
-  .shot figcaption{padding:10px 6px 4px;font-weight:700;font-size:.92rem;color:var(--muted);text-align:center}
+  .shot img{width:100%;aspect-ratio:720/1520;object-fit:cover;border-radius:14px;display:block;background:#020a08}
+  .shot figcaption{padding:9px 4px 3px;font-weight:700;font-size:.86rem;color:var(--muted);text-align:center}
 
   .table-box{overflow-x:auto;padding:8px}
   table{width:100%;border-collapse:collapse;min-width:540px}
@@ -239,12 +239,14 @@
 
   @media (max-width:980px){
     .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .shots{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
   @media (max-width:720px){
     .nav-links a:not(.gh-btn){display:none}
     .hero{padding-top:46px}
     section{padding-top:48px}
     .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   @media (max-width:520px){
     .grid{grid-template-columns:1fr}
@@ -372,15 +374,19 @@
   <section id="screenshots">
     <div class="sec-head">
       <h2>Screenshots</h2>
-      <p>Click any capture to enlarge. Personal phone numbers, router serials, and MAC addresses are blurred for privacy.</p>
+      <p>Real portrait phone UI captures — click any screen to enlarge. Personal numbers, contacts, router IPs, serials, and MAC addresses are blurred for privacy.</p>
     </div>
     <div class="shots">
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/01-welcome-glass-applock.png" data-caption="Welcome, glass themes &amp; App Lock"><img src="assets/screenshots/01-welcome-glass-applock.png" alt="Welcome, glass themes and App Lock" loading="lazy"></button><figcaption>Welcome, Glass Themes &amp; App Lock</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/02-doctor-overview.png" data-caption="Rust Health Doctor overview"><img src="assets/screenshots/02-doctor-overview.png" alt="Rust Health Doctor overview" loading="lazy"></button><figcaption>Rust Health Doctor</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/03-system-native-voip.png" data-caption="System settings, native VoIP &amp; Remote Gateway"><img src="assets/screenshots/03-system-native-voip.png" alt="System native VoIP calling" loading="lazy"></button><figcaption>System &amp; Native VoIP</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/04-accounts.png" data-caption="Provider &amp; SIP account manager"><img src="assets/screenshots/04-accounts.png" alt="Accounts screen" loading="lazy"></button><figcaption>Accounts</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/05-connect-jiofiber.png" data-caption="Connect JioFiber / AirFiber"><img src="assets/screenshots/05-connect-jiofiber.png" alt="Connect JioFiber screen" loading="lazy"></button><figcaption>Connect JioFiber / AirFiber</figcaption></figure>
-      <figure class="shot glass"><button type="button" data-src="assets/screenshots/06-launcher-icon.png" data-caption="Adaptive liquid-glass launcher icon"><img src="assets/screenshots/06-launcher-icon.png" alt="VersCall launcher icon" loading="lazy"></button><figcaption>Adaptive Launcher Icon</figcaption></figure>
+      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/01-welcome-glass.png" data-caption="Welcome, Glass Themes &amp; App Lock"><img src="assets/screenshots/phone/01-welcome-glass.png" alt="Welcome, glass themes and App Lock" loading="lazy"></button><figcaption>Welcome &amp; Glass</figcaption></figure>
+      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/02-providers-popup.png" data-caption="Inline Provider Setup Popup"><img src="assets/screenshots/phone/02-providers-popup.png" alt="Provider setup popup" loading="lazy"></button><figcaption>Provider Popup</figcaption></figure>
+      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/03-dial-dark.png" data-caption="Dialer (Dark Glass)"><img src="assets/screenshots/phone/03-dial-dark.png" alt="Dialer dark glass theme" loading="lazy"></button><figcaption>Dialer (Dark)</figcaption></figure>
+      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/04-dial-light.png" data-caption="Dialer (Light Glass)"><img src="assets/screenshots/phone/04-dial-light.png" alt="Dialer light glass theme" loading="lazy"></button><figcaption>Dialer (Light)</figcaption></figure>
+      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/05-recents.png" data-caption="Recents &amp; Call Filters"><img src="assets/screenshots/phone/05-recents.png" alt="Recents screen" loading="lazy"></button><figcaption>Recents</figcaption></figure>
+      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/06-accounts.png" data-caption="Accounts &amp; Providers"><img src="assets/screenshots/phone/06-accounts.png" alt="Accounts screen" loading="lazy"></button><figcaption>Accounts</figcaption></figure>
+      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/07-connect-jiofiber.png" data-caption="Connect JioFiber / AirFiber"><img src="assets/screenshots/phone/07-connect-jiofiber.png" alt="Connect JioFiber screen" loading="lazy"></button><figcaption>Connect JioFiber</figcaption></figure>
+      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/08-doctor.png" data-caption="Rust Health Doctor"><img src="assets/screenshots/phone/08-doctor.png" alt="Rust Health Doctor overview" loading="lazy"></button><figcaption>Health Doctor</figcaption></figure>
+      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/09-system-voip.png" data-caption="System Settings, Native VoIP &amp; Remote Gateway"><img src="assets/screenshots/phone/09-system-voip.png" alt="System native VoIP calling" loading="lazy"></button><figcaption>System &amp; VoIP</figcaption></figure>
+      <figure class="shot glass"><button type="button" data-src="assets/screenshots/phone/10-about-07essi.png" data-caption="System Shortcuts &amp; About VersCall"><img src="assets/screenshots/phone/10-about-07essi.png" alt="About VersCall and shortcuts" loading="lazy"></button><figcaption>About &amp; Shortcuts</figcaption></figure>
     </div>
   </section>
 

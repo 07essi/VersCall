@@ -74,13 +74,13 @@ Full demo video with sound: [verscall-demo-user-final.mp4](verscall-demo-user-fi
 
 ## Screenshots
 
-| Welcome, Glass Themes & App Lock | Rust Health Doctor | System & Native VoIP |
-| :---: | :---: | :---: |
-| <img src="assets/screenshots/01-welcome-glass-applock.png" alt="Welcome, glass themes and App Lock" width="260"> | <img src="assets/screenshots/02-doctor-overview.png" alt="Rust Health Doctor overview" width="260"> | <img src="assets/screenshots/03-system-native-voip.png" alt="System native VoIP calling" width="260"> |
-| **Accounts** | **Connect JioFiber / AirFiber** | **Custom Launcher Icon** |
-| <img src="assets/screenshots/04-accounts.png" alt="Accounts screen" width="260"> | <img src="assets/screenshots/05-connect-jiofiber.png" alt="Connect JioFiber screen" width="260"> | <img src="assets/screenshots/06-launcher-icon.png" alt="VersCall launcher icon" width="260"> |
+| Welcome & Glass Themes | Provider Popup | Dialer (Dark) | Dialer (Light) | Recents |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/phone/01-welcome-glass.png" alt="Welcome, glass themes and App Lock" width="160"> | <img src="assets/screenshots/phone/02-providers-popup.png" alt="Inline provider setup popup" width="160"> | <img src="assets/screenshots/phone/03-dial-dark.png" alt="Dialer dark glass theme" width="160"> | <img src="assets/screenshots/phone/04-dial-light.png" alt="Dialer light glass theme" width="160"> | <img src="assets/screenshots/phone/05-recents.png" alt="Recents call history" width="160"> |
+| **Accounts** | **Connect JioFiber** | **Health Doctor** | **System & VoIP** | **About & Shortcuts** |
+| <img src="assets/screenshots/phone/06-accounts.png" alt="Accounts screen" width="160"> | <img src="assets/screenshots/phone/07-connect-jiofiber.png" alt="Connect JioFiber screen" width="160"> | <img src="assets/screenshots/phone/08-doctor.png" alt="Rust Health Doctor overview" width="160"> | <img src="assets/screenshots/phone/09-system-voip.png" alt="System native VoIP and gateway" width="160"> | <img src="assets/screenshots/phone/10-about-07essi.png" alt="About VersCall and shortcuts" width="160"> |
 
-<sub>Personal numbers, router serials, and MAC addresses in the screenshots above are blurred for privacy.</sub>
+<sub>Personal numbers, contacts, router IPs, serials, and MAC addresses in the screenshots above are blurred for privacy.</sub>
 
 ## Features
 
