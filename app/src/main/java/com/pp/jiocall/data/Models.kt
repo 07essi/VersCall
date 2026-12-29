@@ -1,0 +1,550 @@
+package com.pp.jiocall.data
+
+import androidx.compose.runtime.Immutable
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
+
+/** How SIP signalling is carried. */
+enum class Transport(val label: String) {
+    UDP("UDP"),
+    TCP("TCP"),
+    TLS("TLS");
+
+    companion object {
+        fun from(value: String?): Transport = entries.firstOrNull { it.name.equals(value, true) } ?: UDP
+    }
+}
+
+/** SRTP media encryption mode. */
+enum class SrtpMode(val label: String, val wire: String) {
+    DISABLED("Off", "disabled"),
+    OPTIONAL("Optional", "optional"),
+    MANDATORY("Required", "mandatory"),
+    DTLS("DTLS-SRTP", "dtls"),
+    DTLS_SDES("DTLS or SDES", "dtls-sdes");
+
+    companion object {
+        fun from(value: String?): SrtpMode =
+            entries.firstOrNull { it.wire.equals(value, true) || it.name.equals(value, true) } ?: DISABLED
+    }
+}
+
+/** Which IP versions an account reaches its server over. */
+enum class IpVersion(val label: String, val wire: String) {
+    /** Leave the engine default as it is (what Jio accounts use). */
+    DEFAULT("Default", "default"),
+    IPV4("IPv4 only", "ipv4"),
+    PREFER_IPV4("Prefer IPv4", "prefer-ipv4"),
+    PREFER_IPV6("Prefer IPv6", "prefer-ipv6"),
+    IPV6("IPv6 only", "ipv6");
+
+    /** True when the account may use IPv6 addresses. */
+    val usesIpv6: Boolean get() = this == PREFER_IPV6 || this == IPV6
+
+    companion object {
+        fun from(value: String?): IpVersion =
+            entries.firstOrNull { it.wire.equals(value, true) || it.name.equals(value, true) } ?: DEFAULT
+    }
+}
+
+/** Which credentials the router hands out. */
+enum class JioMode(val label: String, val wire: String) {
+    /** Issued without an OTP; they expire and can be requested again. */
+    TEMPORARY("temporary", "eth"),
+
+    /** Needs this device registered with an OTP once; they last. */
+    PERMANENT("permanent", "wifi");
+
+    companion object {
+        fun from(value: String?): JioMode = entries.firstOrNull { it.name.equals(value, true) } ?: TEMPORARY
+    }
+}
+
+/**
+ * How an account was set up from a JioFiber/AirFiber router: the editor keeps
+ * the router's fields locked and the credentials can be requested again.
+ */
+@Immutable
+data class Provisioning(
+    val router: String = "",
+    val mode: JioMode = JioMode.TEMPORARY,
+    val autoRefresh: Boolean = true,
+    /** Unix seconds, if the router said. */
+    val expiresAt: Long? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("router", router)
+        put("mode", mode.name.lowercase())
+        put("auto_refresh", autoRefresh)
+        if (expiresAt != null) put("expires_at", expiresAt) else put("expires_at", JSONObject.NULL)
+    }
+
+    companion object {
+        fun fromJson(o: JSONObject?): Provisioning? {
+            if (o == null || o == JSONObject.NULL) return null
+            return Provisioning(
+                router = o.optString("router", ""),
+                mode = JioMode.from(o.optString("mode", "temporary")),
+                autoRefresh = o.optBoolean("auto_refresh", true),
+                expiresAt = if (o.isNull("expires_at")) null else o.optLong("expires_at").takeIf { it > 0 },
+            )
+        }
+    }
+}
+
+/** A SIP account: every field of RusTone's `Account`, minus the parts this
+ *  engine does not implement (SRTP, ICE). */
+@Immutable
+data class Account(
+    val id: Long = 0,
+    /** Name shown in menus; falls back to display name / username. */
+    val label: String = "",
+    /** Registrar host[:port]; empty means no registration. */
+    val server: String = "",
+    /** Outbound proxies, space-separated host[:port]. */
+    val proxy: String = "",
+    /** Domain appended to numbers that have no `@`. */
+    val domain: String = "",
+    val username: String = "",
+    val password: String = "",
+    /** Authentication user if different from `username`. */
+    val authId: String = "",
+    val displayName: String = "",
+    /** Prefix added to dialled numbers. */
+    val dialingPrefix: String = "",
+    /** Dial plan rules, `|`-separated: `pattern=>replacement`. */
+    val dialPlan: String = "",
+    /** Hide our caller ID on calls: `Privacy: id` and an anonymous From. */
+    val hideCid: Boolean = false,
+    /** Number dialled by the voicemail button. */
+    val voicemailNumber: String = "",
+    val transport: Transport = Transport.UDP,
+    /** Public address to advertise in SDP. */
+    val publicAddr: String = "",
+    /** Registration expiry, seconds. */
+    val registerRefresh: Int = 300,
+    /** Keep-alive interval, seconds (0 disables it). */
+    val keepAlive: Int = 15,
+    /** SRTP media encryption mode. */
+    val srtp: SrtpMode = SrtpMode.DISABLED,
+    /** Use ICE for media when STUN servers are set in Settings. */
+    val ice: Boolean = false,
+    /** Which IP versions the account uses for signalling and media. */
+    val ipVersion: IpVersion = IpVersion.DEFAULT,
+    /** Send an empty Authorization header before the first challenge (IMS). */
+    val initialAuth: Boolean = false,
+    /** Dial URI template, `{number}` and `{domain}`; empty for sip:{number}@{domain}. */
+    val numberUri: String = "",
+    /** Extra headers, one per line: Name: Value (added to REGISTER and outgoing INVITE). */
+    val headers: String = "",
+    /** Rewrite Via/Contact/SDP with the address the server sees. */
+    val allowRewrite: Boolean = false,
+    val enabled: Boolean = true,
+    val provisioning: Provisioning? = null,
+) {
+    /** A JioFiber/AirFiber account: router-provisioned, or a manual Jio IMS account.
+     *  Jio accounts register every 300 s and follow the router's other limits. */
+    fun isJio(): Boolean =
+        provisioning != null ||
+            domain.contains("jio", ignoreCase = true) ||
+            server.contains("jio", ignoreCase = true)
+
+    /** The account's own number: the username without `sip:` or `@host`. */
+    fun number(): String {
+        val user = stripSipScheme(username)
+        return user.substringBefore('@')
+    }
+
+    /** The account's SIP address: `sip:user@host`, the host being the
+     *  username's own or else the domain. */
+    fun sipUri(): String {
+        val user = stripSipScheme(username)
+        val host = domain.trim()
+        return if (user.contains('@') || host.isEmpty()) "sip:$user" else "sip:$user@$host"
+    }
+
+    /** The host part of [sipUri], or the domain/server. */
+    fun host(): String {
+        val user = stripSipScheme(username)
+        if (user.contains('@')) return user.substringAfter('@').trim()
+        return domain.trim().ifEmpty { server.trim() }
+    }
+
+    /** The host dialled requests go to: the account domain, as RusTone's
+     *  `sip_uri()` does, falling back to the identity's host. */
+    fun dialHost(): String = domain.trim().ifEmpty { host() }
+
+    /** The Request-URI for a dialled number, before the account's transport suffix. */
+    fun dialUri(number: String): String {
+        val template = numberUri.trim()
+        if (template.isNotEmpty() && !number.contains('@')) {
+            val filled = template.replace("{number}", number).replace("{domain}", dialHost())
+            val lower = filled.lowercase(Locale.ROOT)
+            return if (lower.startsWith("sip:") || lower.startsWith("sips:")) filled else "sip:$filled"
+        }
+        return if (number.contains('@')) "sip:$number" else "sip:$number@${dialHost()}"
+    }
+
+    /** The name to show: label, else display name, else username, else server. */
+    fun title(): String = listOf(label, displayName, username, server)
+        .firstOrNull { it.trim().isNotEmpty() } ?: "Unnamed account"
+
+    fun isUsable(): Boolean = username.trim().isNotEmpty() &&
+        (server.trim().isNotEmpty() || domain.trim().isNotEmpty())
+
+    fun proxies(): List<String> = proxy.split(Regex("\\s+")).filter { it.isNotBlank() }
+
+    /** Where signalling goes: the proxy if set, else the registrar. */
+    fun signallingTarget(): Pair<String, Int> {
+        val target = proxies().firstOrNull() ?: server.trim().ifEmpty { domain.trim() }
+        val (host, port) = splitHostPort(target, defaultPort())
+        return host to port
+    }
+
+    fun defaultPort(): Int = when (transport) {
+        Transport.UDP, Transport.TCP -> 5060
+        Transport.TLS -> 5061
+    }
+
+    /** The user to log in as: `authId`, else the username without `+`. */
+    fun authUser(): String {
+        val id = authId.trim()
+        if (id.isNotEmpty()) return id
+        return username.trim().removePrefix("sip:").substringBefore('@').removePrefix("+")
+    }
+
+    /** Whether `other` has exactly the same settings: every field but the id,
+     *  and for router-made accounts but the credentials' expiry. */
+    fun sameAs(other: Account): Boolean {
+        fun comparable(a: Account) = a.copy(id = 0, provisioning = a.provisioning?.copy(expiresAt = null))
+        return comparable(this) == comparable(other)
+    }
+
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("label", label)
+        put("server", server)
+        put("proxy", proxy)
+        put("domain", domain)
+        put("username", username)
+        put("password", password)
+        put("auth_id", authId)
+        put("display_name", displayName)
+        put("dialing_prefix", dialingPrefix)
+        put("dial_plan", dialPlan)
+        put("hide_cid", hideCid)
+        put("voicemail_number", voicemailNumber)
+        put("transport", transport.name.lowercase())
+        put("public_addr", publicAddr)
+        put("register_refresh", registerRefresh)
+        put("keep_alive", keepAlive)
+        put("srtp", srtp.wire)
+        put("ice", ice)
+        put("ip_version", ipVersion.wire)
+        put("initial_auth", initialAuth)
+        put("number_uri", numberUri)
+        put("headers", headers)
+        put("allow_rewrite", allowRewrite)
+        put("enabled", enabled)
+        put("provisioning", provisioning?.toJson() ?: JSONObject.NULL)
+    }
+
+    companion object {
+        fun fromJson(o: JSONObject): Account = Account(
+            id = o.optLong("id", 0),
+            label = o.optString("label", ""),
+            server = o.optString("server", ""),
+            proxy = o.optString("proxy", ""),
+            domain = o.optString("domain", ""),
+            username = o.optString("username", ""),
+            password = o.optString("password", ""),
+            authId = o.optString("auth_id", ""),
+            displayName = o.optString("display_name", ""),
+            dialingPrefix = o.optString("dialing_prefix", ""),
+            dialPlan = o.optString("dial_plan", ""),
+            hideCid = o.optBoolean("hide_cid", false),
+            voicemailNumber = o.optString("voicemail_number", ""),
+            transport = Transport.from(o.optString("transport", "udp")),
+            publicAddr = o.optString("public_addr", ""),
+            registerRefresh = o.optInt("register_refresh", 300),
+            keepAlive = o.optInt("keep_alive", 15),
+            srtp = SrtpMode.from(o.optString("srtp", "disabled")),
+            ice = o.optBoolean("ice", false),
+            ipVersion = IpVersion.from(o.optString("ip_version", "default")),
+            initialAuth = o.optBoolean("initial_auth", false),
+            numberUri = o.optString("number_uri", ""),
+            headers = o.optString("headers", ""),
+            allowRewrite = o.optBoolean("allow_rewrite", false),
+            enabled = o.optBoolean("enabled", true),
+            provisioning = Provisioning.fromJson(o.opt("provisioning") as? JSONObject),
+        )
+
+        fun fromArray(array: JSONArray): List<Account> = (0 until array.length()).mapNotNull { index ->
+            (array.opt(index) as? JSONObject)?.let { runCatching { fromJson(it) }.getOrNull() }
+        }
+    }
+}
+
+/** App-wide settings (RusTone's `settings.toml`). */
+@Immutable
+data class AppSettings(
+    /** Codecs to offer, in order, as `NAME/clock/rate` (e.g. `AMR-WB/16000/1`). */
+    val audioCodecs: String = "AMR-WB/16000/1 AMR/8000/1 PCMA/8000/1 PCMU/8000/1",
+    /** Default to earpiece on voice calls unless user enables loudspeaker by default. */
+    val speakerphone: Boolean = false,
+    /** Cancel the echo of our own voice; off if the device's AEC is bad. */
+    val echoCancellation: Boolean = true,
+    val ringtone: Boolean = true,
+    /** Request new temporary router credentials automatically. */
+    val autoRefreshRouter: Boolean = true,
+    /** Keep registered in the background with a foreground service. */
+    val backgroundService: Boolean = true,
+    /** Automatically start background service on device reboot. */
+    val bootStart: Boolean = true,
+    /** Automatically record answered calls locally as WAV files. */
+    val autoRecord: Boolean = false,
+    /** Dark mode theme (defaults to vibrant Material 3 Expressive light tonal). */
+    val darkMode: Boolean = false,
+    /** Do Not Disturb: silently rejects incoming calls with 486. */
+    val dnd: Boolean = false,
+    /** Call waiting: alert user with in-call beeps when a second call arrives. */
+    val callWaiting: Boolean = true,
+    /** Call forwarding: forward incoming calls via SIP 302. */
+    val forwarding: Boolean = false,
+    val forwardingNumber: String = "",
+    /** Custom dial plan rules (Linksys/Cisco format, e.g. <0:91>x. or x.). */
+    val customDialPlan: String = "",
+    /** STUN servers, space-separated. Empty turns STUN off. */
+    val stunServers: String = "",
+    /** User-Agent header the SIP engine sends. */
+    val userAgent: String = "JUICEJFV-1.3.32",
+    /** Smart exponential-backoff auto-reconnect & auto-recovery. */
+    val autoReconnect: Boolean = true,
+    /** Optional remote LAN/VPN calling gateway REST API + mDNS (:8088). */
+    val gatewayEnabled: Boolean = false,
+    val gatewayPort: Int = 8088,
+    /** Mirror VersCall history into Android's native system CallLog.Calls. */
+    val syncSystemCallLog: Boolean = false,
+    /** Register VersCall as a self-managed Android Telecom PhoneAccount. */
+    val telecomEnabled: Boolean = false,
+    /** MaterialGlass AGSL liquid-glass appearance preferences. */
+    val glassEnabled: Boolean = true,
+    val glassPalette: String = "emerald",
+    val glassBlurDp: Float = 2f,
+    val glassRefraction: Float = 100f,
+    val glassAberration: Float = 32f,
+    /** Comma-separated quick speed-dial numbers for the dialer bar. */
+    val speedDialNumbers: String = "",
+    /** User profile display name shown in greeting & onboarding. */
+    val profileName: String = "",
+    /** True once the first-launch liquid-glass account wizard has been completed or skipped. */
+    val onboardingDone: Boolean = false,
+    /** Optional PIN / device-credential App Lock configured during intro or Doctor & Settings. */
+    val appLockEnabled: Boolean = false,
+    val appLockPinHash: String = "",
+    val appLockUseBiometric: Boolean = true,
+) {
+    fun speedDialList(): List<String> = speedDialNumbers.split(",")
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()
+        .take(8)
+    /** STUN servers as a list, up to 8 entries. */
+    fun stunList(): List<String> = stunServers.split(Regex("[,\\s]+"))
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .take(8)
+
+    fun codecs(): List<String> = audioCodecs.split(Regex("[,\\s]+"))
+        .map { it.trim().uppercase() }
+        .filter { it.isNotEmpty() }
+
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("audio_codecs", audioCodecs)
+        put("speakerphone", speakerphone)
+        put("echo_cancellation", echoCancellation)
+        put("ringtone", ringtone)
+        put("auto_refresh_router", autoRefreshRouter)
+        put("background_service", backgroundService)
+        put("boot_start", bootStart)
+        put("auto_record", autoRecord)
+        put("dark_mode", darkMode)
+        put("dnd", dnd)
+        put("call_waiting", callWaiting)
+        put("forwarding", forwarding)
+        put("forwarding_number", forwardingNumber)
+        put("custom_dial_plan", customDialPlan)
+        put("stun_servers", stunServers)
+        put("user_agent", userAgent)
+        put("auto_reconnect", autoReconnect)
+        put("gateway_enabled", gatewayEnabled)
+        put("gateway_port", gatewayPort)
+        put("sync_system_call_log", syncSystemCallLog)
+        put("telecom_enabled", telecomEnabled)
+        put("glass_enabled", glassEnabled)
+        put("glass_palette", glassPalette)
+        put("glass_blur_dp", glassBlurDp.toDouble())
+        put("glass_refraction", glassRefraction.toDouble())
+        put("glass_aberration", glassAberration.toDouble())
+        put("speed_dial_numbers", speedDialNumbers)
+        put("profile_name", profileName)
+        put("onboarding_done", onboardingDone)
+        put("app_lock_enabled", appLockEnabled)
+        put("app_lock_pin_hash", appLockPinHash)
+        put("app_lock_use_biometric", appLockUseBiometric)
+    }
+
+    companion object {
+        fun fromJson(o: JSONObject): AppSettings = AppSettings(
+            audioCodecs = o.optString("audio_codecs", AppSettings().audioCodecs),
+            speakerphone = o.optBoolean("speakerphone", false),
+            echoCancellation = o.optBoolean("echo_cancellation", true),
+            ringtone = o.optBoolean("ringtone", true),
+            autoRefreshRouter = o.optBoolean("auto_refresh_router", true),
+            backgroundService = o.optBoolean("background_service", true),
+            bootStart = o.optBoolean("boot_start", true),
+            autoRecord = o.optBoolean("auto_record", false),
+            darkMode = o.optBoolean("dark_mode", false),
+            dnd = o.optBoolean("dnd", false),
+            callWaiting = o.optBoolean("call_waiting", true),
+            forwarding = o.optBoolean("forwarding", false),
+            forwardingNumber = o.optString("forwarding_number", ""),
+            customDialPlan = o.optString("custom_dial_plan", ""),
+            stunServers = o.optString("stun_servers", ""),
+            userAgent = o.optString("user_agent", AppSettings().userAgent),
+            autoReconnect = o.optBoolean("auto_reconnect", true),
+            gatewayEnabled = o.optBoolean("gateway_enabled", false),
+            gatewayPort = o.optInt("gateway_port", 8088).coerceIn(1024, 65535),
+            syncSystemCallLog = o.optBoolean("sync_system_call_log", false),
+            telecomEnabled = o.optBoolean("telecom_enabled", false),
+            glassEnabled = o.optBoolean("glass_enabled", true),
+            glassPalette = o.optString("glass_palette", "emerald"),
+            glassBlurDp = o.optDouble("glass_blur_dp", 2.0).toFloat().coerceIn(0f, 12f),
+            glassRefraction = o.optDouble("glass_refraction", 100.0).toFloat().coerceIn(0f, 180f),
+            glassAberration = o.optDouble("glass_aberration", 32.0).toFloat().coerceIn(0f, 80f),
+            speedDialNumbers = o.optString("speed_dial_numbers", ""),
+            profileName = o.optString("profile_name", ""),
+            onboardingDone = o.optBoolean("onboarding_done", false),
+            appLockEnabled = o.optBoolean("app_lock_enabled", false),
+            appLockPinHash = o.optString("app_lock_pin_hash", ""),
+            appLockUseBiometric = o.optBoolean("app_lock_use_biometric", true),
+        )
+    }
+}
+
+/** One line of the call log. */
+@Immutable
+data class CallLogEntry(
+    val id: String = UUID.randomUUID().toString(),
+    val number: String = "",
+    val name: String = "",
+    val accountTitle: String = "",
+    val outgoing: Boolean = true,
+    val missed: Boolean = false,
+    /** True when this missed call has not been seen in Recents yet. */
+    val unread: Boolean = false,
+    val startedAt: Long = System.currentTimeMillis(),
+    val durationSeconds: Long = 0,
+    val recordingPath: String? = null,
+) {
+    val durationSec: Long get() = durationSeconds
+
+    fun formattedTimestamp(now: Long = System.currentTimeMillis()): String {
+        val diff = now - startedAt
+        return when {
+            diff < 60_000L -> "Just now"
+            diff < 3600_000L -> "${(diff / 60_000L).coerceAtLeast(1)}m ago"
+            diff < 86400_000L -> TIME_FMT.get()!!.format(Date(startedAt))
+            diff < 7 * 86400_000L -> WEEK_FMT.get()!!.format(Date(startedAt))
+            else -> DATE_FMT.get()!!.format(Date(startedAt))
+        }
+    }
+
+    fun dayBucket(nowMs: Long = System.currentTimeMillis()): String {
+        val diff = nowMs - startedAt
+        if (diff < 0) return "Today"
+        val calNow = CALENDAR_TL.get()!!.apply {
+            timeInMillis = nowMs
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val todayStart = calNow.timeInMillis
+        val yesterdayStart = todayStart - 86_400_000L
+        return when {
+            startedAt >= todayStart -> "Today"
+            startedAt >= yesterdayStart -> "Yesterday"
+            else -> "Earlier"
+        }
+    }
+
+    fun formattedDuration(): String {
+        val mins = durationSeconds / 60
+        val secs = durationSeconds % 60
+        return if (mins > 0) "${mins}m ${secs}s" else "${secs}s"
+    }
+
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("number", number)
+        put("name", name)
+        put("account", accountTitle)
+        put("outgoing", outgoing)
+        put("missed", missed)
+        put("unread", unread)
+        put("started_at", startedAt)
+        put("duration", durationSeconds)
+        if (recordingPath != null) put("recording_path", recordingPath)
+    }
+
+    companion object {
+        private val TIME_FMT = ThreadLocal.withInitial { SimpleDateFormat("h:mm a", Locale.getDefault()) }
+        private val WEEK_FMT = ThreadLocal.withInitial { SimpleDateFormat("EEE, h:mm a", Locale.getDefault()) }
+        private val DATE_FMT = ThreadLocal.withInitial { SimpleDateFormat("MMM d", Locale.getDefault()) }
+        private val CALENDAR_TL = ThreadLocal.withInitial { Calendar.getInstance() }
+
+        fun fromJson(o: JSONObject): CallLogEntry = CallLogEntry(
+            id = o.optString("id", "").takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString(),
+            number = o.optString("number", ""),
+            name = o.optString("name", ""),
+            accountTitle = o.optString("account", ""),
+            outgoing = o.optBoolean("outgoing", true),
+            missed = o.optBoolean("missed", false),
+            unread = o.optBoolean("unread", false),
+            startedAt = o.optLong("started_at", System.currentTimeMillis()),
+            durationSeconds = o.optLong("duration", 0),
+            recordingPath = if (o.has("recording_path") && !o.isNull("recording_path")) o.optString("recording_path").takeIf { it.isNotBlank() } else null,
+        )
+    }
+}
+
+private val SIP_SCHEME_REGEX = Regex("^(sips?):", RegexOption.IGNORE_CASE)
+
+private fun stripSipScheme(value: String): String = value.trim().replace(SIP_SCHEME_REGEX, "")
+
+/** Splits `host[:port]`, bracketing IPv6, and returns the default port if absent. */
+fun splitHostPort(value: String, defaultPort: Int): Pair<String, Int> {
+    val text = stripSipScheme(value)
+    if (text.isEmpty()) return "" to defaultPort
+    if (text.startsWith("[")) {
+        val end = text.indexOf(']')
+        if (end > 0) {
+            val host = text.substring(1, end)
+            val rest = text.substring(end + 1)
+            val port = rest.removePrefix(":").toIntOrNull() ?: defaultPort
+            return host to port
+        }
+    }
+    val colon = text.lastIndexOf(':')
+    if (colon > 0 && text.indexOf(':') == colon) {
+        val port = text.substring(colon + 1).toIntOrNull()
+        if (port != null) return text.substring(0, colon) to port
+    }
+    return text to defaultPort
+}

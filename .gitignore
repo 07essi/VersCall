@@ -1,0 +1,13 @@
+*.jks
+*.keystore
+local.properties
+.gradle/
+build/
+app/build/
+native/verscall-rust/target/
+.kotlin/
+.idea/
+*.iml
+.DS_Store
+video/vo*/
+video/out/*.wav
