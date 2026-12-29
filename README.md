@@ -187,6 +187,5 @@ VersCall is released under the **MIT License** — see [LICENSE](LICENSE). Provi
 ## Credits & Contributions
 
 - **Creator & Maintainer:** [Sanchit Sharma (@07essi)](https://github.com/07essi)
-- **AI Engineering Assistance:** **Gemini (Google)**
 
 Contributions, bug reports, and pull requests are welcome via [GitHub Issues](https://github.com/07essi/VersCall/issues).

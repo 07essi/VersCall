@@ -1,7 +1,7 @@
 # Changelog
 
 ## v1.0.0 — 2026-12-29
-- Initial public release of **VersCall** (`com.vers.call`, `versionCode 1`, Android 9–16 / API 28–36) by **Sanchit Sharma (@07essi)** (`https://github.com/07essi`), with engineering assistance from **Gemini (Google)**.
+- Initial public release of **VersCall** (`com.vers.call`, `versionCode 1`, Android 9–16 / API 28–36) by **Sanchit Sharma (@07essi)** (`https://github.com/07essi`).
 - Full Android (Kotlin `2.3.20`, Jetpack Compose, Material 3 `1.3.1`, PJSIP) and native Rust core (`verscall-core 0.1.0`) source code published alongside `.github/workflows/release.yml` for automated Debug & Signed Release CI builds.
 - `183` passing JVM unit tests (`./gradlew testDebugUnitTest`, excluding live-router `RouterHttpTest.kt`).
 - Per-ABI + universal debug APKs published on GitHub Releases with `SHA256SUMS.txt`:
