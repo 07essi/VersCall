@@ -1104,6 +1104,10 @@
     <div class="lb-bar"><span id="lb-cap"></span><button id="lb-close" type="button">Close</button></div>
   </dialog>
 
+  <svg id="vers-twinkle" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="position:fixed;pointer-events:none;z-index:120;visibility:hidden;transform-origin:center;color:var(--accent)">
+    <path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12 6.2-.6 11.4-5.8 12-12z"/>
+  </svg>
+
   <script>
     (() => {
       const root = document.documentElement;
@@ -1111,8 +1115,24 @@
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
-      // ---------- Subtle WebAudio Micro-Foley (off by default!) ----------
+      // ---------- Twinkle Micro-Burst (scale 0->1->0, rot -30->15->80) ----------
+      const twinkleEl = document.getElementById("vers-twinkle");
+      function twinkleAt(el) {
+        if (reduce || !twinkleEl || !el) return;
+        const r = el.getBoundingClientRect();
+        twinkleEl.style.left = `${r.left + r.width / 2 - 11}px`;
+        twinkleEl.style.top = `${r.top + r.height / 2 - 11}px`;
+        twinkleEl.style.visibility = "visible";
+        twinkleEl.animate?.([
+          { transform: "scale(0) rotate(-30deg)", opacity: 0.9 },
+          { transform: "scale(1) rotate(15deg)", opacity: 1, offset: 0.31 },
+          { transform: "scale(0) rotate(80deg)", opacity: 0 }
+        ], { duration: 520, easing: EASE }).onfinish = () => { twinkleEl.style.visibility = "hidden"; };
+      }
+
+      // ---------- Subtle WebAudio Micro-Foley (persisted in localStorage, off by default!) ----------
       let soundOn = false, audioCtx = null;
+      try { soundOn = localStorage.getItem("verscall-sound") === "1"; } catch {}
       const soundBtn = document.getElementById("sound-toggle");
       function tickSound(freq = 640, dur = 0.028, vol = 0.03) {
         if (!soundOn || reduce) return;
@@ -1128,12 +1148,14 @@
           osc.start(); osc.stop(audioCtx.currentTime + dur);
         } catch {}
       }
-      function setSound(on) {
+      function setSound(on, silent = false) {
         soundOn = on;
         soundBtn.setAttribute("aria-pressed", String(on));
         document.querySelectorAll("[data-sound]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.sound === "on") === on)));
-        if (on) tickSound(780, 0.05, 0.035);
+        try { localStorage.setItem("verscall-sound", on ? "1" : "0"); } catch {}
+        if (on && !silent) tickSound(780, 0.05, 0.035);
       }
+      setSound(soundOn, true);
       soundBtn.addEventListener("click", () => setSound(!soundOn));
       document.querySelectorAll("[data-sound]").forEach(b => b.addEventListener("click", () => setSound(b.dataset.sound === "on")));
 
@@ -1160,7 +1182,7 @@
         tickSound(560);
       }
       setPalette(root.dataset.palette || "teal");
-      swatches.forEach(s => s.addEventListener("click", () => setPalette(s.dataset.pal)));
+      swatches.forEach(s => s.addEventListener("click", () => { setPalette(s.dataset.pal); twinkleAt(s); }));
 
       // ---------- Intro Gate ----------
       const introGate = document.getElementById("intro-gate");
@@ -1394,6 +1416,7 @@
         while (targetRot - dialRot > 180) targetRot -= 360;
         while (targetRot - dialRot < -180) targetRot += 360;
         updateDialReadout(norm);
+        twinkleAt(document.querySelector(".dial-needle"));
         animateDial();
       }
       let dialRaf = 0;
