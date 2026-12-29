@@ -1,38 +1,47 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-palette="teal">
+<html lang="en" data-theme="dark" data-palette="green">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VersCall — Liquid-Glass VoIP &amp; HD Video Calling for Android</title>
-  <meta name="description" content="VersCall (com.vers.call v1.0.0) brings JioFiber, AirFiber, Airtel, BSNL, and any SIP landline to Android with PJSIP HD calling, native Rust diagnostics, Android Telecom integration, and six live liquid-glass themes." />
-  <meta name="theme-color" content="#0b0e11" id="meta-theme-color" />
+  <title>VersCall — Expressive Material Glass VoIP &amp; HD Video Calling for Android</title>
+  <meta name="description" content="VersCall (com.vers.call v1.0.0) brings JioFiber, AirFiber, Airtel, BSNL, and any SIP landline to Android with real-time liquid-glass UI, PJSIP HD calling, native Rust diagnostics, and Android Telecom integration." />
+  <meta name="theme-color" content="#0d1f11" id="meta-theme-color" />
   <link rel="canonical" href="https://07essi.github.io/VersCall/" />
   <link rel="icon" href="logo.png" type="image/png" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="VersCall" />
-  <meta property="og:title" content="VersCall — Liquid-Glass VoIP for Android" />
-  <meta property="og:description" content="Your fiber landline, rebuilt in liquid glass. Rust Health Doctor, PJSIP HD calling, native Android Telecom, and 4-digit App Lock." />
+  <meta property="og:title" content="VersCall — Expressive Material Glass VoIP for Android" />
+  <meta property="og:description" content="Your fiber landline, sculpted in Material 3 Expressive liquid glass. Live GLSL refraction lab, Rust Health Doctor, PJSIP HD calling, Android Telecom, and 4-digit App Lock." />
   <meta property="og:url" content="https://07essi.github.io/VersCall/" />
   <meta property="og:image" content="https://07essi.github.io/VersCall/logo.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="VersCall — Liquid-Glass VoIP for Android" />
+  <meta name="twitter:title" content="VersCall — Material Glass VoIP for Android" />
   <meta name="twitter:description" content="com.vers.call v1.0.0 · JioFiber, AirFiber, Airtel, BSNL &amp; any SIP · MIT open source." />
   <meta name="twitter:image" content="https://07essi.github.io/VersCall/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" />
 
   <script>
     (() => {
       const d = document.documentElement;
+      const bgDark = {
+        green: "#0d1f11", blue: "#0e162b", purple: "#171029",
+        coral: "#26120d", pink: "#240f1a", teal: "#0b1f1d"
+      };
+      const bgLight = {
+        green: "#eef7ee", blue: "#edf2fc", purple: "#f3eefa",
+        coral: "#fff1ec", pink: "#fceef3", teal: "#ebf6f4"
+      };
       try {
         const t = localStorage.getItem("verscall-theme");
         if (t === "light" || t === "dark") d.dataset.theme = t;
         const p = localStorage.getItem("verscall-palette");
-        if (["teal","green","blue","purple","coral","pink"].includes(p)) d.dataset.palette = p;
+        if (["green","blue","purple","coral","pink","teal"].includes(p)) d.dataset.palette = p;
       } catch {}
+      const pal = d.dataset.palette || "green";
       const mc = document.getElementById("meta-theme-color");
-      if (mc) mc.content = d.dataset.theme === "light" ? "#fbfbfa" : "#0b0e11";
+      if (mc) mc.content = d.dataset.theme === "light" ? bgLight[pal] : bgDark[pal];
 
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const skip = reduce || !!location.hash || /[?&](?:skip|no-intro)\b/.test(location.search);
@@ -49,83 +58,220 @@
   </script>
 
   <style>
+    /* =====================================================================
+       VERSCALL DESIGN SYSTEM
+       Fusion of Material 3 Expressive Tonal Spot + Liquid Glass Optical Physics
+       + Editorial Kinetic Craft (zero-dependency, 0.0% idle backdrop CPU)
+       ===================================================================== */
     :root {
       color-scheme: dark;
-      /* Reverse-engineered editorial motion curve */
+
+      /* Motion curves: bouncy spatial actors + calm non-bouncy effects */
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+      --ease-spatial: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-spatial-slow: cubic-bezier(0.28, 1.42, 0.56, 1);
+      --ease-effects: cubic-bezier(0.2, 0, 0, 1);
       --t-fast: 160ms;
-      --t-base: 300ms;
-      --t-slow: 520ms;
+      --t-base: 340ms;
+      --t-color: 420ms;
+      --t-slow: 540ms;
 
-      --page: #0b0e11;
-      --wash: #11161c;
-      --raised: #161c23;
-      --chip: #1b222b;
-      --rule: #242d36;
-      --rule-strong: #36424e;
-      --ink: #edf2f6;
-      --muted: #919ea9;
-      --faint: #677480;
-      --prose: #c6d0da;
-      --pill-bg: rgba(16, 21, 27, 0.78);
-      --term-bg: #0c1015;
-      --term-bar: #151b22;
+      /* Typography (mirrors Google Sans Flex / IBM Plex Mono pairing in app) */
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
 
-      --accent: #2ee6a8;
-      --accent-2: #38bdf8;
-      --accent-ink: #041712;
-      --tint: rgba(46, 230, 168, 0.12);
-      --accent-ring: rgba(46, 230, 168, 0.36);
+      /* Radii: chunky expressive surfaces */
+      --r-sm: 12px;
+      --r-md: 18px;
+      --r-lg: 24px;
+      --r-xl: 32px;
+      --r-2xl: 40px;
+      --r-pill: 999px;
+      --wrap: 1160px;
 
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
-
-      --r-sm: 6px;
-      --r-md: 10px;
-      --r-lg: 16px;
-      --r-xl: 24px;
-      --wrap: 1120px;
+      /* Default Palette = EMERALD (Green) — exact GlassMotion.kt tokens */
+      --seed: #2e7d32;
+      --accent: #4caf50;
+      --accent-2: #26a69a;
+      --accent-ink: #041707;
+      --bg: #0d1f11;
+      --card: rgba(22, 44, 27, 0.86);
+      --card-solid: #162c1b;
+      --card-hi: rgba(31, 84, 40, 0.72);
+      --container: #1f5428;
+      --container-glass: rgba(31, 84, 40, 0.68);
+      --on-container: #c8f7cc;
+      --ink: #f4f6fa;
+      --prose: #d4dfd7;
+      --muted: #a6b9ab;
+      --faint: #758c7b;
+      --outline: rgba(255, 255, 255, 0.14);
+      --outline-soft: rgba(255, 255, 255, 0.08);
+      --dot-color: rgba(76, 175, 80, 0.28);
+      --glow-a: rgba(76, 175, 80, 0.26);
+      --glow-b: rgba(38, 166, 154, 0.22);
+      --tint: rgba(76, 175, 80, 0.16);
+      --accent-ring: rgba(76, 175, 80, 0.42);
+      --term-bg: rgba(7, 15, 10, 0.90);
+      --term-bar: rgba(20, 39, 25, 0.92);
+      --glass-spec-top: rgba(255, 255, 255, 0.34);
+      --glass-spec-bot: rgba(255, 255, 255, 0.09);
+      --glass-shadow: 0 22px 54px rgba(0, 0, 0, 0.38);
+      --card-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
     }
 
+    /* ---------------- 6 REAL APP SEED PALETTES (DARK) ---------------- */
+    :root[data-theme="dark"][data-palette="green"] {
+      --seed:#2e7d32; --accent:#4ade80; --accent-2:#26a69a; --accent-ink:#031c0b;
+      --bg:#0d1f11; --card:rgba(22,44,27,0.84); --card-solid:#162c1b; --card-hi:rgba(31,84,40,0.72);
+      --container:#1f5428; --container-glass:rgba(31,84,40,0.68); --on-container:#c8f7cc;
+      --prose:#d1e0d5; --muted:#9fb5a6; --faint:#6f8877;
+      --dot-color:rgba(76,175,80,0.30); --glow-a:rgba(76,175,80,0.28); --glow-b:rgba(38,166,154,0.24);
+      --tint:rgba(74,222,128,0.16); --accent-ring:rgba(74,222,128,0.42);
+      --term-bg:rgba(7,16,10,0.92); --term-bar:rgba(19,38,24,0.92);
+    }
+    :root[data-theme="dark"][data-palette="blue"] {
+      --seed:#3f6fd8; --accent:#68b8ff; --accent-2:#4fc3f7; --accent-ink:#041529;
+      --bg:#0e162b; --card:rgba(23,35,63,0.84); --card-solid:#17233f; --card-hi:rgba(34,66,133,0.72);
+      --container:#224285; --container-glass:rgba(34,66,133,0.68); --on-container:#d8e6ff;
+      --prose:#d2dcf0; --muted:#a1b2cf; --faint:#7285a8;
+      --dot-color:rgba(63,111,216,0.36); --glow-a:rgba(63,111,216,0.30); --glow-b:rgba(79,195,247,0.24);
+      --tint:rgba(104,184,255,0.16); --accent-ring:rgba(104,184,255,0.44);
+      --term-bg:rgba(8,13,26,0.92); --term-bar:rgba(20,31,56,0.92);
+    }
+    :root[data-theme="dark"][data-palette="purple"] {
+      --seed:#7e57c2; --accent:#c29bff; --accent-2:#f06292; --accent-ink:#1c0b38;
+      --bg:#171029; --card:rgba(34,24,58,0.84); --card-solid:#22183a; --card-hi:rgba(74,46,126,0.72);
+      --container:#4a2e7e; --container-glass:rgba(74,46,126,0.68); --on-container:#ebddff;
+      --prose:#ddd4ec; --muted:#b2a5c9; --faint:#8373a1;
+      --dot-color:rgba(126,87,194,0.36); --glow-a:rgba(126,87,194,0.30); --glow-b:rgba(186,104,200,0.24);
+      --tint:rgba(194,155,255,0.16); --accent-ring:rgba(194,155,255,0.44);
+      --term-bg:rgba(13,9,24,0.92); --term-bar:rgba(31,21,54,0.92);
+    }
+    :root[data-theme="dark"][data-palette="coral"] {
+      --seed:#ff7043; --accent:#ff966e; --accent-2:#ffb74d; --accent-ink:#2b0d03;
+      --bg:#26120d; --card:rgba(53,27,20,0.84); --card-solid:#351b14; --card-hi:rgba(122,43,20,0.72);
+      --container:#7a2b14; --container-glass:rgba(122,43,20,0.68); --on-container:#ffdbd0;
+      --prose:#ead6d0; --muted:#c5a9a0; --faint:#99796f;
+      --dot-color:rgba(255,112,67,0.32); --glow-a:rgba(255,112,67,0.28); --glow-b:rgba(255,183,77,0.22);
+      --tint:rgba(255,150,110,0.16); --accent-ring:rgba(255,150,110,0.44);
+      --term-bg:rgba(21,10,7,0.92); --term-bar:rgba(46,23,17,0.92);
+    }
+    :root[data-theme="dark"][data-palette="pink"] {
+      --seed:#e91e63; --accent:#ff6ca3; --accent-2:#ce93d8; --accent-ink:#2e0516;
+      --bg:#240f1a; --card:rgba(50,22,37,0.84); --card-solid:#321625; --card-hi:rgba(123,22,65,0.72);
+      --container:#7b1641; --container-glass:rgba(123,22,65,0.68); --on-container:#ffd9e7;
+      --prose:#ebd3de; --muted:#c4a3b3; --faint:#977285;
+      --dot-color:rgba(233,30,99,0.32); --glow-a:rgba(233,30,99,0.28); --glow-b:rgba(240,98,146,0.22);
+      --tint:rgba(255,108,163,0.16); --accent-ring:rgba(255,108,163,0.44);
+      --term-bg:rgba(20,8,14,0.92); --term-bar:rgba(44,19,32,0.92);
+    }
+    :root[data-theme="dark"][data-palette="teal"] {
+      --seed:#009688; --accent:#33e6d1; --accent-2:#4dd0e1; --accent-ink:#02201d;
+      --bg:#0b1f1d; --card:rgba(18,44,41,0.84); --card-solid:#122c29; --card-hi:rgba(0,87,79,0.72);
+      --container:#00574f; --container-glass:rgba(0,87,79,0.68); --on-container:#bdf5ee;
+      --prose:#d1e3e0; --muted:#9bb9b4; --faint:#6b8a85;
+      --dot-color:rgba(0,150,136,0.34); --glow-a:rgba(0,150,136,0.28); --glow-b:rgba(77,208,225,0.22);
+      --tint:rgba(51,230,209,0.16); --accent-ring:rgba(51,230,209,0.42);
+      --term-bg:rgba(6,17,15,0.92); --term-bar:rgba(15,38,35,0.92);
+    }
+
+    /* ---------------- 6 REAL APP SEED PALETTES (LIGHT) ---------------- */
     :root[data-theme="light"] {
       color-scheme: light;
-      /* Warm gallery canvas tokens inspired by editorial minimalism */
-      --page: #ffffff;
-      --wash: #f5f5f2;
-      --raised: #fbfbfa;
-      --chip: #efefeb;
-      --rule: #e6e6e0;
-      --rule-strong: #c9c9c0;
-      --ink: #161615;
-      --muted: #6e6e68;
-      --faint: #989890;
-      --prose: #32322d;
-      --pill-bg: rgba(255, 255, 255, 0.84);
-      --term-bg: #121519;
-      --term-bar: #1b2026;
+      --ink: #14181f;
+      --prose: #2d3742;
+      --muted: #4a5568;
+      --faint: #6c7785;
+      --outline: rgba(20, 24, 31, 0.10);
+      --outline-soft: rgba(20, 24, 31, 0.06);
+      --glass-spec-top: rgba(255, 255, 255, 0.90);
+      --glass-spec-bot: rgba(255, 255, 255, 0.36);
+      --glass-shadow: 0 20px 48px rgba(15, 23, 42, 0.12);
+      --card-shadow: 0 14px 36px rgba(15, 23, 42, 0.07);
+      --term-bg: rgba(14, 21, 27, 0.95);
+      --term-bar: rgba(24, 33, 41, 0.95);
     }
-
-    :root[data-palette="teal"]   { --accent: #2ee6a8; --accent-2: #38bdf8; --accent-ink: #041712; --tint: rgba(46, 230, 168, .12); --accent-ring: rgba(46, 230, 168, .36); }
-    :root[data-palette="green"]  { --accent: #4ade80; --accent-2: #2dd4bf; --accent-ink: #05200e; --tint: rgba(74, 222, 128, .12); --accent-ring: rgba(74, 222, 128, .36); }
-    :root[data-palette="blue"]   { --accent: #4cc3ff; --accent-2: #818cf8; --accent-ink: #041726; --tint: rgba(76, 195, 255, .12); --accent-ring: rgba(76, 195, 255, .36); }
-    :root[data-palette="purple"] { --accent: #b794f4; --accent-2: #ec4899; --accent-ink: #1b0b32; --tint: rgba(183, 148, 244, .13); --accent-ring: rgba(183, 148, 244, .38); }
-    :root[data-palette="coral"]  { --accent: #fb8a62; --accent-2: #fbbf24; --accent-ink: #290d03; --tint: rgba(251, 138, 98, .13); --accent-ring: rgba(251, 138, 98, .38); }
-    :root[data-palette="pink"]   { --accent: #f472b6; --accent-2: #a78bfa; --accent-ink: #2a0719; --tint: rgba(244, 114, 182, .13); --accent-ring: rgba(244, 114, 182, .38); }
-
-    :root[data-theme="light"][data-palette="teal"]   { --accent: #0f8a68; --accent-2: #0284c7; --accent-ink: #ffffff; }
-    :root[data-theme="light"][data-palette="green"]  { --accent: #15803d; --accent-2: #0f766e; --accent-ink: #ffffff; }
-    :root[data-theme="light"][data-palette="blue"]   { --accent: #0369a1; --accent-2: #4f46e5; --accent-ink: #ffffff; }
-    :root[data-theme="light"][data-palette="purple"] { --accent: #6d28d9; --accent-2: #be185d; --accent-ink: #ffffff; }
-    :root[data-theme="light"][data-palette="coral"]  { --accent: #c2410c; --accent-2: #b45309; --accent-ink: #ffffff; }
-    :root[data-theme="light"][data-palette="pink"]   { --accent: #be185d; --accent-2: #6d28d9; --accent-ink: #ffffff; }
+    :root[data-theme="light"][data-palette="green"] {
+      --seed:#2e7d32; --accent:#2e7d32; --accent-2:#00897b; --accent-ink:#ffffff;
+      --bg:#eef7ee; --card:rgba(255,255,255,0.84); --card-solid:#ffffff; --card-hi:rgba(183,240,185,0.68);
+      --container:#b7f0b9; --container-glass:rgba(183,240,185,0.72); --on-container:#0a3812;
+      --dot-color:rgba(46,125,50,0.22); --glow-a:rgba(76,175,80,0.20); --glow-b:rgba(38,166,154,0.16);
+      --tint:rgba(46,125,50,0.11); --accent-ring:rgba(46,125,50,0.32);
+    }
+    :root[data-theme="light"][data-palette="blue"] {
+      --seed:#3f6fd8; --accent:#2a58c4; --accent-2:#0097a7; --accent-ink:#ffffff;
+      --bg:#edf2fc; --card:rgba(255,255,255,0.84); --card-solid:#ffffff; --card-hi:rgba(210,226,255,0.70);
+      --container:#d2e2ff; --container-glass:rgba(210,226,255,0.72); --on-container:#0c2a62;
+      --dot-color:rgba(63,111,216,0.24); --glow-a:rgba(63,111,216,0.20); --glow-b:rgba(79,195,247,0.18);
+      --tint:rgba(63,111,216,0.11); --accent-ring:rgba(63,111,216,0.32);
+    }
+    :root[data-theme="light"][data-palette="purple"] {
+      --seed:#7e57c2; --accent:#6b3eb8; --accent-2:#ec407a; --accent-ink:#ffffff;
+      --bg:#f3eefa; --card:rgba(255,255,255,0.84); --card-solid:#ffffff; --card-hi:rgba(228,214,255,0.70);
+      --container:#e4d6ff; --container-glass:rgba(228,214,255,0.74); --on-container:#2d1260;
+      --dot-color:rgba(126,87,194,0.24); --glow-a:rgba(126,87,194,0.18); --glow-b:rgba(186,104,200,0.16);
+      --tint:rgba(126,87,194,0.11); --accent-ring:rgba(126,87,194,0.32);
+    }
+    :root[data-theme="light"][data-palette="coral"] {
+      --seed:#ff7043; --accent:#c8431b; --accent-2:#d97706; --accent-ink:#ffffff;
+      --bg:#fff1ec; --card:rgba(255,255,255,0.84); --card-solid:#ffffff; --card-hi:rgba(255,216,203,0.72);
+      --container:#ffd8cb; --container-glass:rgba(255,216,203,0.74); --on-container:#5a1905;
+      --dot-color:rgba(255,112,67,0.24); --glow-a:rgba(255,112,67,0.20); --glow-b:rgba(255,183,77,0.16);
+      --tint:rgba(200,67,27,0.11); --accent-ring:rgba(200,67,27,0.32);
+    }
+    :root[data-theme="light"][data-palette="pink"] {
+      --seed:#e91e63; --accent:#c2185b; --accent-2:#7b1fa2; --accent-ink:#ffffff;
+      --bg:#fceef3; --card:rgba(255,255,255,0.84); --card-solid:#ffffff; --card-hi:rgba(255,214,229,0.72);
+      --container:#ffd6e5; --container-glass:rgba(255,214,229,0.74); --on-container:#5b082a;
+      --dot-color:rgba(233,30,99,0.22); --glow-a:rgba(233,30,99,0.18); --glow-b:rgba(240,98,146,0.16);
+      --tint:rgba(194,24,91,0.11); --accent-ring:rgba(194,24,91,0.32);
+    }
+    :root[data-theme="light"][data-palette="teal"] {
+      --seed:#009688; --accent:#00796b; --accent-2:#3f6fd8; --accent-ink:#ffffff;
+      --bg:#ebf6f4; --card:rgba(255,255,255,0.84); --card-solid:#ffffff; --card-hi:rgba(188,238,232,0.70);
+      --container:#bceee8; --container-glass:rgba(188,238,232,0.72); --on-container:#003731;
+      --dot-color:rgba(0,150,136,0.24); --glow-a:rgba(0,150,136,0.18); --glow-b:rgba(77,208,225,0.16);
+      --tint:rgba(0,121,107,0.11); --accent-ring:rgba(0,121,107,0.32);
+    }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
     body {
-      background: var(--page); color: var(--ink); line-height: 1.6; overflow-x: hidden;
-      transition: background var(--t-base) var(--ease-out), color var(--t-base) var(--ease-out);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.58;
+      overflow-x: hidden;
+      min-height: 100svh;
+      position: relative;
+      transition: background-color var(--t-color) var(--ease-effects), color var(--t-color) var(--ease-effects);
     }
+
+    /* Signature MaterialGlass 24px DotGrid + Corner Tonal Glows (0.0% idle CPU) */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--glow-a) 0%, transparent 52%),
+        radial-gradient(circle at 88% 88%, var(--glow-b) 0%, transparent 56%),
+        radial-gradient(circle at 50% 50%, var(--dot-color) 2px, transparent 2.4px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      background-position: 0 0, 0 0, center center;
+      transition: background-color var(--t-color) var(--ease-effects);
+    }
+    .ambient-backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 82% 16%, var(--tint) 0%, transparent 38%),
+        radial-gradient(circle at 18% 72%, var(--tint) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
     a { color: var(--accent); text-decoration: none; text-underline-offset: 0.22em; }
     a:hover { text-decoration: underline; }
     button, input { font: inherit; color: inherit; }
@@ -133,566 +279,887 @@
     img, video { max-width: 100%; }
     code, pre { font-family: var(--font-mono); }
     code {
-      font-size: 0.83em; color: var(--accent); background: var(--tint);
-      padding: 0.1em 0.4em; border-radius: 5px; overflow-wrap: anywhere;
+      font-size: 0.83em; color: var(--on-container); background: var(--container-glass);
+      padding: 0.14em 0.48em; border-radius: 8px; overflow-wrap: anywhere; font-weight: 500;
+      transition: background-color var(--t-color) var(--ease-effects), color var(--t-color) var(--ease-effects);
     }
-    pre code { background: none; padding: 0; color: inherit; font-size: inherit; border-radius: 0; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    pre code { background: none; padding: 0; color: inherit; font-size: inherit; border-radius: 0; font-weight: 400; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
     ::selection { background: var(--accent-ring); color: var(--ink); }
 
-    .wrap { width: min(var(--wrap), calc(100% - 2.5rem)); margin-inline: auto; }
+    .wrap { width: min(var(--wrap), calc(100% - 2.4rem)); margin-inline: auto; }
     .dots { display: inline-flex; gap: 6px; align-items: center; }
-    .dots i { width: 9px; height: 9px; border-radius: 50%; background: #36414b; display: block; }
+    .dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.22); display: block; }
 
-    /* ---------- Scroll-linked custom intro gate ---------- */
+    /* Shared Optical Glass Surface (Mirrored Specular Rim + Frosted Tonal Tint) */
+    .glass-surface {
+      background: var(--container-glass);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      box-shadow:
+        inset 0 1.5px 0 var(--glass-spec-top),
+        inset 0 -1px 0 var(--glass-spec-bot),
+        inset 0 0 22px rgba(255, 255, 255, 0.04),
+        0 0 0 1px var(--outline),
+        var(--glass-shadow);
+      transition:
+        background-color var(--t-color) var(--ease-effects),
+        box-shadow var(--t-base) var(--ease-out),
+        transform var(--t-base) var(--ease-spatial),
+        border-radius 220ms var(--ease-spatial);
+    }
+
+    /* PressShape Squish Formula (every pressable piece squishes to even rounded rect & scales up!) */
+    .squish {
+      transition:
+        transform 240ms var(--ease-spatial),
+        border-radius 180ms var(--ease-spatial),
+        background-color var(--t-color) var(--ease-effects),
+        color var(--t-color) var(--ease-effects),
+        filter var(--t-fast) var(--ease-out),
+        box-shadow 240ms var(--ease-out);
+      will-change: transform;
+    }
+    .squish:active {
+      transform: scale(1.06) !important;
+      border-radius: 16px !important;
+    }
+
+    /* Expressive Borderless Tonal Surface Card (no wireframe boxes!) */
+    .tonal-card {
+      background: var(--card);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-radius: var(--r-xl);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 0 0 1px var(--outline-soft),
+        var(--card-shadow);
+      transition:
+        background-color var(--t-color) var(--ease-effects),
+        box-shadow var(--t-base) var(--ease-out),
+        transform var(--t-base) var(--ease-spatial);
+    }
+
+    /* ---------- Intro Gate (Liquid-Glass Boot Orb) ---------- */
     .intro-gate {
       position: fixed; inset: 0; z-index: 200;
       display: none; flex-direction: column; align-items: center; justify-content: center;
       padding: 1.5rem; gap: 1.5rem;
-      background: var(--page);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 20%, var(--glow-a) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, var(--glow-b) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, var(--dot-color) 2px, transparent 2.4px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
       transition: opacity 520ms var(--ease-out), visibility 520ms var(--ease-out);
     }
     html.intro-on .intro-gate { display: flex; }
     html.intro-on body { overflow: hidden; }
     html.intro-skip .intro-gate.closing { display: flex; opacity: 0; visibility: hidden; pointer-events: none; }
-    .intro-orb-wrap { position: relative; width: 144px; height: 144px; }
+    .intro-orb-wrap { position: relative; width: 152px; height: 152px; }
     .intro-orb-wrap .orb-fallback {
       position: absolute; inset: 0; border-radius: 50%;
       background:
-        radial-gradient(circle at 32% 24%, rgba(255,255,255,0.88), rgba(255,255,255,0.08) 42%, transparent 66%),
-        radial-gradient(circle at 72% 76%, var(--accent), rgba(56,189,248,0.35) 36%, #141c24 78%);
-      box-shadow: 0 24px 70px var(--accent-ring), inset 0 -10px 26px rgba(0,0,0,0.45), inset 0 4px 16px rgba(255,255,255,0.35);
+        radial-gradient(circle at 30% 22%, rgba(255,255,255,0.92), rgba(255,255,255,0.12) 40%, transparent 66%),
+        radial-gradient(circle at 72% 76%, var(--accent), var(--accent-2) 38%, var(--bg) 82%);
+      box-shadow:
+        0 26px 76px var(--accent-ring),
+        inset 0 -10px 26px rgba(0,0,0,0.42),
+        inset 0 4px 18px rgba(255,255,255,0.48);
     }
     .intro-orb-wrap canvas { width: 100%; height: 100%; border-radius: 50%; display: block; position: relative; z-index: 1; opacity: 0; transition: opacity 280ms var(--ease-out); }
     .intro-card {
-      width: min(500px, 100%);
-      border: 1px solid #26303a; border-radius: var(--r-lg);
-      background: #0d1217; color: #e6edf3; overflow: hidden;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+      width: min(510px, 100%);
+      border-radius: var(--r-xl);
+      background: var(--term-bg); color: #eef4f0; overflow: hidden;
+      backdrop-filter: blur(24px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 32px 84px rgba(0,0,0,0.44);
     }
     .intro-card-head {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0.65rem 0.95rem; border-bottom: 1px solid #232c35;
-      font-family: var(--font-mono); font-size: 0.74rem; color: #8c99a6;
+      padding: 0.72rem 1.05rem; background: var(--term-bar);
+      font-family: var(--font-mono); font-size: 0.74rem; color: #9ab2a1;
     }
-    .intro-lines { padding: 1.05rem 1.2rem; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.85; min-height: 142px; }
+    .intro-lines { padding: 1.1rem 1.25rem; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.88; min-height: 146px; }
     .intro-line { opacity: 0; transform: translateY(6px); transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out); }
     .intro-line.on { opacity: 1; transform: translateY(0); }
-    .i-ok { color: #2ee6a8; font-weight: 600; }
-    .i-dim { color: #7c8996; }
+    .i-ok { color: #4ade80; font-weight: 600; }
+    .i-dim { color: #839a8a; }
     .intro-controls { display: flex; align-items: center; gap: 0.75rem; }
     .sound-pill {
       display: inline-flex; align-items: center; gap: 0.25rem;
-      padding: 0.28rem; border-radius: 999px;
-      border: 1px solid var(--rule); background: var(--pill-bg);
-      backdrop-filter: blur(16px); font-size: 0.78rem; color: var(--muted);
+      padding: 0.3rem; border-radius: var(--r-pill);
+      color: var(--on-container); font-size: 0.78rem;
     }
-    .sound-pill span { padding: 0 0.5rem 0 0.55rem; font-weight: 500; }
+    .sound-pill span { padding: 0 0.45rem 0 0.6rem; font-weight: 600; }
     .sound-pill button {
-      border: 0; background: transparent; color: var(--muted);
-      padding: 0.28rem 0.72rem; border-radius: 999px; font-weight: 600;
-      transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+      border: 0; background: transparent; color: var(--on-container); opacity: 0.76;
+      padding: 0.3rem 0.78rem; border-radius: var(--r-pill); font-weight: 700;
     }
-    .sound-pill button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+    .sound-pill button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); opacity: 1; }
     .skip-link-btn {
-      background: transparent; border: 1px solid var(--rule-strong); color: var(--ink);
-      padding: 0.42rem 0.95rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
-      transition: background var(--t-fast) var(--ease-out);
+      border: 0; padding: 0.5rem 1.05rem; border-radius: var(--r-pill);
+      color: var(--on-container); font-size: 0.82rem; font-weight: 700;
     }
-    .skip-link-btn:hover { background: var(--wash); }
 
-    /* ---------- Floating Pill Header (centered, translucent, hardware-clean) ---------- */
+    /* ---------- Floating Expressive Glass Navigation Toolbar ---------- */
     .header-wrap {
-      position: fixed; inset-inline: 0; top: 0; z-index: 80;
-      display: flex; justify-content: center; gap: 0.5rem;
-      padding: 0.8rem 1rem 0; pointer-events: none;
+      position: fixed; inset-inline: 0; top: 0; z-index: 90;
+      display: flex; justify-content: center; gap: 0.55rem;
+      padding: 0.9rem 1rem 0; pointer-events: none;
     }
     .header-pill {
       pointer-events: auto;
-      display: flex; align-items: center; gap: 0.25rem;
-      padding: 0.34rem 0.4rem 0.34rem 0.58rem;
-      border-radius: 999px; border: 1px solid var(--rule);
-      background: var(--pill-bg);
-      backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
+      display: flex; align-items: center; gap: 0.28rem;
+      height: 62px;
+      padding: 0.42rem 0.46rem 0.42rem 0.55rem;
+      border-radius: var(--r-pill);
       max-width: 100%;
     }
     .brand {
-      display: inline-flex; align-items: center; gap: 0.48rem;
-      color: var(--ink); font-weight: 700; font-size: 0.9rem; letter-spacing: -0.02em;
-      padding: 0.3rem 0.58rem 0.3rem 0.2rem; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 0.52rem;
+      color: var(--on-container); font-weight: 800; font-size: 0.95rem; letter-spacing: -0.025em;
+      padding: 0.35rem 0.68rem 0.35rem 0.25rem; white-space: nowrap; border-radius: var(--r-pill);
     }
     .brand:hover { text-decoration: none; }
-    .brand img { width: 24px; height: 24px; border-radius: 7px; display: block; }
-    .nav-sep { width: 1px; height: 18px; background: var(--rule); margin-inline: 0.18rem; flex-shrink: 0; }
-    .nav-links { display: flex; align-items: center; gap: 0.1rem; }
+    .brand img {
+      width: 30px; height: 30px; border-radius: 10px; display: block;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 0.14rem;
+      padding: 0 0.2rem;
+      position: relative;
+    }
     .nav-links a {
-      color: var(--muted); font-size: 0.83rem; font-weight: 500;
-      padding: 0.4rem 0.7rem; border-radius: 999px; white-space: nowrap;
-      transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+      color: var(--on-container); opacity: 0.88;
+      font-size: 0.82rem; font-weight: 600;
+      height: 44px; padding: 0 0.86rem;
+      display: inline-flex; align-items: center;
+      border-radius: var(--r-pill); white-space: nowrap;
+      transition:
+        background-color 180ms var(--ease-effects),
+        color 180ms var(--ease-effects),
+        border-radius 220ms var(--ease-spatial),
+        transform 220ms var(--ease-spatial);
     }
-    .nav-links a:hover { color: var(--ink); background: var(--wash); text-decoration: none; }
-    .nav-btns { display: flex; align-items: center; gap: 0.22rem; margin-left: 0.15rem; }
+    .nav-links a:hover {
+      opacity: 1; background: rgba(255,255,255,0.14); text-decoration: none; transform: scale(1.03);
+    }
+    .nav-links a.active {
+      opacity: 1;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 800;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px var(--accent-ring), inset 0 1px 0 rgba(255,255,255,0.34);
+    }
+    .nav-sep { width: 1px; height: 22px; background: var(--outline); margin-inline: 0.16rem; flex-shrink: 0; }
+    .nav-btns { display: flex; align-items: center; gap: 0.28rem; }
     .ico-btn {
-      width: 34px; height: 34px; border-radius: 999px;
-      border: 1px solid transparent; background: transparent; color: var(--muted);
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 0; background: rgba(255,255,255,0.08); color: var(--on-container);
       display: inline-flex; align-items: center; justify-content: center;
-      transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
     }
-    .ico-btn:hover { color: var(--ink); background: var(--wash); border-color: var(--rule); text-decoration: none; }
-    .ico-btn[aria-pressed="true"] { color: var(--accent); background: var(--tint); }
-    .ico-btn svg { width: 16px; height: 16px; display: block; }
+    .ico-btn:hover { background: rgba(255,255,255,0.18); transform: scale(1.07); text-decoration: none; }
+    .ico-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-radius: 15px; }
+    .ico-btn svg { width: 17px; height: 17px; display: block; }
     :root[data-theme="dark"] .t-moon { display: none; }
     :root[data-theme="light"] .t-sun { display: none; }
     .pill-cta {
-      display: inline-flex; align-items: center; gap: 0.35rem;
-      padding: 0.4rem 0.88rem; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 0.38rem;
+      height: 44px; padding: 0 1.05rem; border-radius: var(--r-pill);
       background: var(--accent); color: var(--accent-ink);
-      font-size: 0.8rem; font-weight: 700; white-space: nowrap;
-      transition: transform var(--t-fast) var(--ease-spring), filter var(--t-fast) var(--ease-out);
+      font-size: 0.82rem; font-weight: 800; white-space: nowrap;
+      box-shadow: 0 8px 22px var(--accent-ring), inset 0 1px 0 rgba(255,255,255,0.34);
     }
-    .pill-cta:hover { text-decoration: none; transform: translateY(-1px) scale(1.02); filter: brightness(1.06); }
+    .pill-cta:hover { text-decoration: none; transform: translateY(-1px) scale(1.04); filter: brightness(1.06); }
 
-    /* ---------- 100svh Asymmetric Hero with Real WebGL Liquid-Metal Stage ---------- */
+    /* ---------- Hero Section (100svh Asymmetric + Real Refracting Glass Lens) ---------- */
     .hero {
-      position: relative; min-height: clamp(640px, 94svh, 960px);
-      padding: clamp(5.8rem, 10vh, 7.5rem) 0 2.5rem;
+      position: relative;
+      min-height: clamp(680px, 95svh, 980px);
+      padding: clamp(6.6rem, 11vh, 8.2rem) 0 2.2rem;
       display: flex; flex-direction: column; justify-content: space-between;
-      overflow: hidden;
+      overflow-x: clip;
     }
     .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
-      gap: clamp(2rem, 5vw, 4rem);
+      grid-template-columns: minmax(0, 1.14fr) minmax(320px, 0.86fr);
+      gap: clamp(2rem, 4.5vw, 3.8rem);
       align-items: center;
       margin-block: auto;
     }
     .hero-grid > * { min-width: 0; }
+    .eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-bottom: 1.4rem; }
     .eyebrow-pill {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      padding: 0.35rem 0.82rem; border-radius: 999px;
-      border: 1px solid var(--rule); background: var(--wash);
-      font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted);
-      margin-bottom: 1.4rem; max-width: 100%;
+      display: inline-flex; align-items: center; gap: 0.52rem;
+      height: 36px; padding: 0 0.95rem; border-radius: var(--r-pill);
+      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600;
+      color: var(--on-container);
     }
-    .eyebrow-pill:hover { color: var(--ink); border-color: var(--rule-strong); text-decoration: none; }
-    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--tint); flex-shrink: 0; }
+    .eyebrow-pill:hover { text-decoration: none; transform: translateY(-1px) scale(1.02); }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 0 4px var(--tint), 0 0 12px var(--accent); flex-shrink: 0;
+    }
+    .pal-mini {
+      display: inline-flex; align-items: center; gap: 0.34rem;
+      height: 36px; padding: 0 0.55rem; border-radius: var(--r-pill);
+    }
+    .pal-mini .swatch { width: 18px; height: 18px; }
     .hero h1 {
-      font-size: clamp(2.8rem, 6.2vw, 5.15rem);
-      font-weight: 700; letter-spacing: -0.042em; line-height: 1.03;
+      font-size: clamp(2.55rem, 4.8vw, 4.15rem);
+      font-weight: 800; letter-spacing: -0.044em; line-height: 1.04;
       text-wrap: balance; margin-bottom: 1.25rem;
     }
-    .hero h1 .muted { display: block; color: var(--muted); font-weight: 600; }
+    .hero h1 .muted {
+      display: block;
+      background: linear-gradient(125deg, var(--accent) 0%, var(--accent-2) 60%, var(--ink) 120%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
     .hero-sub {
-      font-size: clamp(1rem, 1.8vw, 1.16rem); color: var(--prose);
-      max-width: 48ch; line-height: 1.6; margin-bottom: 1.7rem;
+      font-size: clamp(1rem, 1.75vw, 1.15rem); color: var(--prose);
+      max-width: 49ch; line-height: 1.62; margin-bottom: 1.65rem;
     }
 
-    /* Interactive Terminal Launcher inside Hero ($ verscall start [Run ⏎]) */
+    /* Interactive CLI Console in Expressive Frosted Glass */
     .hero-cli {
-      border: 1px solid #26303a; border-radius: var(--r-lg);
-      background: var(--term-bg); color: #e6edf3; overflow: hidden;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.24);
-      max-width: 540px;
+      border-radius: var(--r-lg);
+      background: var(--term-bg); color: #edf4f0; overflow: hidden;
+      backdrop-filter: blur(22px);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255,255,255,0.16),
+        0 0 0 1px rgba(255,255,255,0.09),
+        0 24px 60px rgba(0, 0, 0, 0.28);
+      max-width: 560px;
     }
     .cli-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-      padding: 0.55rem 0.85rem; background: var(--term-bar); border-bottom: 1px solid #232d37;
-      font-family: var(--font-mono); font-size: 0.72rem; color: #8c9aa8;
+      padding: 0.62rem 0.98rem; background: var(--term-bar);
+      font-family: var(--font-mono); font-size: 0.72rem; color: #9cb2a2;
     }
     .cli-form {
-      display: flex; align-items: center; gap: 0.5rem;
-      padding: 0.72rem 0.85rem; border-bottom: 1px solid #1e2730;
+      display: flex; align-items: center; gap: 0.55rem;
+      padding: 0.72rem 0.98rem; border-bottom: 1px solid rgba(255,255,255,0.07);
     }
-    .cli-prompt { font-family: var(--font-mono); color: #2ee6a8; font-weight: 600; flex-shrink: 0; }
+    .cli-prompt { font-family: var(--font-mono); color: var(--accent); font-weight: 700; flex-shrink: 0; }
     .cli-input {
       flex: 1; min-width: 0; background: transparent; border: 0; outline: 0;
-      font-family: var(--font-mono); font-size: 0.86rem; color: #f0f6fc;
+      font-family: var(--font-mono); font-size: 0.86rem; color: #f4faf6;
     }
     .cli-run {
-      border: 1px solid #364350; background: #1e2730; color: #f0f6fc;
-      padding: 0.3rem 0.7rem; border-radius: 6px; font-family: var(--font-mono); font-size: 0.74rem;
-      transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+      border: 0; background: var(--accent); color: var(--accent-ink);
+      padding: 0.34rem 0.82rem; border-radius: var(--r-pill);
+      font-family: var(--font-mono); font-size: 0.73rem; font-weight: 700;
     }
-    .cli-run:hover { background: #293542; border-color: #4f6172; }
     .cli-out {
-      padding: 0.72rem 0.9rem; font-family: var(--font-mono); font-size: 0.77rem;
-      line-height: 1.65; color: #b7c4d0; min-height: 82px; max-height: 165px; overflow-y: auto;
-      scrollbar-width: thin; scrollbar-color: #36414b transparent;
+      padding: 0.78rem 0.98rem; font-family: var(--font-mono); font-size: 0.77rem;
+      line-height: 1.65; color: #c4d3c9; min-height: 76px; max-height: 160px; overflow-y: auto;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.2) transparent;
     }
-    .cli-out .ok { color: #2ee6a8; }
-    .cli-out .dim { color: #707e8c; }
-    .cli-chips { display: flex; flex-wrap: wrap; gap: 0.38rem; margin-top: 0.8rem; }
+    .cli-out .ok { color: #5ef09b; font-weight: 600; }
+    .cli-out .dim { color: #829688; }
+    .cli-chips { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-top: 0.85rem; }
     .cli-chip {
-      border: 1px solid var(--rule); background: var(--wash); color: var(--muted);
-      font-family: var(--font-mono); font-size: 0.72rem;
-      padding: 0.28rem 0.62rem; border-radius: 999px;
-      transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring);
+      border: 0; background: var(--container-glass); color: var(--on-container);
+      backdrop-filter: blur(14px);
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+      padding: 0.34rem 0.76rem; border-radius: var(--r-pill);
+      box-shadow: inset 0 1px 0 var(--glass-spec-bot), 0 0 0 1px var(--outline-soft);
     }
-    .cli-chip:hover { border-color: var(--rule-strong); color: var(--ink); transform: translateY(-1px); }
+    .cli-chip:hover { background: var(--accent); color: var(--accent-ink); transform: translateY(-1px) scale(1.04); }
 
-    .hero-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.4rem; }
+    .hero-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.82rem; margin-top: 1.5rem; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
-      min-height: 44px; padding: 0 1.25rem; border-radius: var(--r-md);
-      font-weight: 600; font-size: 0.92rem; border: 1px solid transparent;
-      transition: transform var(--t-fast) var(--ease-spring), background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), filter var(--t-fast) var(--ease-out);
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      height: 52px; padding: 0 1.48rem; border-radius: var(--r-pill);
+      font-weight: 800; font-size: 0.93rem; border: 0;
+      white-space: nowrap;
     }
-    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); }
-    .btn-primary:hover { text-decoration: none; transform: translateY(-2px); filter: brightness(1.06); }
-    .btn-ghost { background: var(--raised); border-color: var(--rule); color: var(--ink); }
-    .btn-ghost:hover { text-decoration: none; border-color: var(--rule-strong); background: var(--wash); transform: translateY(-1px); }
+    .btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .btn-primary {
+      background: var(--accent); color: var(--accent-ink);
+      box-shadow: 0 14px 32px var(--accent-ring), inset 0 1.5px 0 rgba(255,255,255,0.38);
+    }
+    .btn-primary:hover { text-decoration: none; transform: translateY(-2px) scale(1.03); filter: brightness(1.06); }
+    .btn-glass {
+      background: var(--container-glass); color: var(--on-container);
+      backdrop-filter: blur(18px) saturate(150%);
+      box-shadow:
+        inset 0 1.5px 0 var(--glass-spec-top),
+        inset 0 -1px 0 var(--glass-spec-bot),
+        0 0 0 1px var(--outline),
+        0 12px 30px rgba(0,0,0,0.16);
+    }
+    .btn-glass:hover { text-decoration: none; transform: translateY(-2px) scale(1.03); filter: brightness(1.06); }
 
-    /* WebGL Liquid-Metal Stage (right hero column!) */
+    /* Hero Right Stage: Hybrid WebGL Refracting Liquid-Glass Lens + Liquid Chrome */
     .metal-stage {
-      position: relative; aspect-ratio: 1 / 1; max-width: 440px; width: 100%; margin-inline: auto;
-      border-radius: 38px; overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.12);
+      position: relative; aspect-ratio: 1 / 1; max-width: 468px; width: 100%; margin-inline: auto;
+      border-radius: 46px; overflow: hidden;
       background:
-        radial-gradient(340px 260px at 26% 22%, rgba(255,255,255,0.22), transparent 62%),
-        radial-gradient(380px 300px at 78% 82%, var(--accent-ring), transparent 64%),
-        radial-gradient(300px 240px at 76% 18%, rgba(56,189,248,0.22), transparent 66%),
-        linear-gradient(145deg, #1b222b 0%, #0b1016 42%, #1d2930 74%, #0d1218 100%);
-      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255,255,255,0.16);
+        radial-gradient(360px 280px at 24% 20%, rgba(255,255,255,0.24), transparent 62%),
+        radial-gradient(380px 300px at 78% 82%, var(--glow-a), transparent 64%),
+        radial-gradient(circle at 50% 50%, var(--dot-color) 2.5px, transparent 3px),
+        var(--card-solid);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 100% 100%;
+      box-shadow:
+        inset 0 2px 0 var(--glass-spec-top),
+        inset 0 -2px 0 var(--glass-spec-bot),
+        0 0 0 1px var(--outline),
+        0 38px 94px rgba(0, 0, 0, 0.36);
     }
-    .metal-stage::before {
-      content: ""; position: absolute; inset: -35%;
-      background:
-        radial-gradient(circle at 38% 36%, rgba(255,255,255,0.16), transparent 34%),
-        radial-gradient(circle at 64% 62%, var(--tint), transparent 40%),
-        repeating-radial-gradient(circle at 46% 48%, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 22px);
-      filter: blur(18px);
-      animation: mercury-drift 14s ease-in-out infinite alternate;
-      pointer-events: none;
-    }
-    @keyframes mercury-drift {
-      from { transform: translate(-4%, -3%) rotate(0deg) scale(1); }
-      to   { transform: translate(4%, 3%) rotate(14deg) scale(1.06); }
-    }
-    .metal-stage canvas { width: 100%; height: 100%; display: block; position: relative; z-index: 1; opacity: 0; transition: opacity 320ms var(--ease-out); }
-    .metal-center { z-index: 2; }
-    .metal-meta { z-index: 2; }
+    .metal-stage canvas { width: 100%; height: 100%; display: block; position: relative; z-index: 1; opacity: 0; transition: opacity 340ms var(--ease-out); }
     .metal-center {
-      position: absolute; inset: 0; pointer-events: none;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.05rem;
+    }
+    .hero-lens-card {
+      width: 176px; height: 176px; border-radius: 44px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow:
+        inset 0 2px 1px rgba(255,255,255,0.48),
+        inset 0 -1.5px 1px rgba(255,255,255,0.14),
+        0 22px 58px rgba(0,0,0,0.34);
+      transition: transform 240ms var(--ease-out);
     }
     .metal-logo {
-      width: 112px; height: 112px; border-radius: 28px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.22);
-      transition: transform 280ms var(--ease-out);
+      width: 122px; height: 122px; border-radius: 30px; display: block;
+      box-shadow: 0 20px 54px rgba(0,0,0,0.48), 0 0 0 1px rgba(255,255,255,0.28);
     }
     .metal-badge {
-      padding: 0.35rem 0.82rem; border-radius: 999px;
-      background: rgba(8, 12, 16, 0.68); backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.16); color: #edf2f6;
-      font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em;
+      padding: 0.42rem 0.96rem; border-radius: var(--r-pill);
+      background: var(--container-glass); backdrop-filter: blur(18px) saturate(160%);
+      color: var(--on-container);
+      box-shadow: inset 0 1px 0 var(--glass-spec-top), 0 10px 26px rgba(0,0,0,0.26);
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em;
     }
-    .metal-meta {
-      position: absolute; inset: auto 1rem 1rem 1rem; pointer-events: none;
-      display: flex; justify-content: space-between; gap: 0.5rem;
-      font-family: var(--font-mono); font-size: 0.68rem; color: rgba(237,242,246,0.72);
+    .metal-float-top, .metal-float-bot {
+      position: absolute; inset-inline: 1.05rem; z-index: 3; pointer-events: none;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+    }
+    .metal-float-top { top: 1.05rem; }
+    .metal-float-bot { bottom: 1.05rem; }
+    .float-chip {
+      padding: 0.3rem 0.72rem; border-radius: var(--r-pill);
+      background: rgba(10, 18, 14, 0.52); backdrop-filter: blur(14px);
+      color: #f4f8f5;
+      font-family: var(--font-mono); font-size: 0.67rem; font-weight: 600; letter-spacing: 0.04em;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+    :root[data-theme="light"] .float-chip {
+      background: rgba(255,255,255,0.68); color: #14181f;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
     }
 
-    /* ---------- Seamless LogoTrain Marquee ---------- */
+    /* ---------- Seamless LogoTrain Marquee (Frosted Band) ---------- */
     .train-wrap {
-      border-block: 1px solid var(--rule); background: var(--wash);
-      overflow: hidden; padding: 0.9rem 0; margin-top: 2rem;
+      margin-top: 2.2rem;
+      border-radius: var(--r-pill);
+      overflow: hidden;
+      padding: 0.88rem 0;
+      width: min(var(--wrap), calc(100% - 2.4rem));
+      margin-inline: auto;
+      position: relative;
+    }
+    .train-mask {
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
     }
     .train-track {
-      display: flex; gap: 2.8rem; width: max-content;
+      display: flex; gap: 2.6rem; width: max-content;
       animation: marquee 32s linear infinite;
     }
     .train-wrap:hover .train-track { animation-play-state: paused; }
     @keyframes marquee { to { transform: translateX(-50%); } }
     .train-item {
-      display: inline-flex; align-items: center; gap: 0.55rem;
-      font-family: var(--font-mono); font-size: 0.82rem; font-weight: 500;
-      color: var(--muted); white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 0.58rem;
+      font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600;
+      color: var(--on-container); white-space: nowrap;
     }
-    .train-item i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.85; }
+    .train-item i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 
-    /* ---------- Section Cadence ---------- */
-    section.moment { padding: clamp(4rem, 9vh, 6.2rem) 0; border-bottom: 1px solid var(--rule); }
-    .moment-head { max-width: 640px; margin-bottom: 2.25rem; }
+    /* ---------- Section Rhythm ---------- */
+    section.moment { padding: clamp(4.2rem, 9vh, 6.2rem) 0; position: relative; }
+    .moment-head { max-width: 680px; margin-bottom: 2.3rem; }
     .eyebrow {
-      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);
-      display: block; margin-bottom: 0.6rem;
+      display: inline-flex; align-items: center; gap: 0.48rem;
+      padding: 0.34rem 0.82rem; border-radius: var(--r-pill);
+      background: var(--container-glass); color: var(--on-container);
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 0.9rem;
+      box-shadow: inset 0 1px 0 var(--glass-spec-bot);
     }
+    .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
     .moment-head h2 {
-      font-size: clamp(1.85rem, 3.8vw, 2.7rem);
-      font-weight: 700; letter-spacing: -0.034em; line-height: 1.1;
-      text-wrap: balance; margin-bottom: 0.65rem;
+      font-size: clamp(1.95rem, 4vw, 2.95rem);
+      font-weight: 800; letter-spacing: -0.036em; line-height: 1.08;
+      text-wrap: balance; margin-bottom: 0.72rem;
     }
-    .moment-head p { color: var(--muted); font-size: 1rem; }
+    .moment-head p { color: var(--muted); font-size: 1.02rem; }
 
-    /* ---------- Interactive Rotary Hardware Dial (reverse-engineered LogoDial!) ---------- */
-    .dial-section {
-      position: relative; overflow: hidden;
-      background:
-        radial-gradient(620px 320px at 50% 100%, var(--tint), transparent 72%),
-        var(--page);
+    /* ---------- 01 · LIVE GLASS STUDIO (Real GLSL port of GlassShader.kt!) ---------- */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(300px, 0.82fr);
+      gap: 1.35rem;
+      align-items: stretch;
     }
-    .dial-stage {
-      position: relative; height: 420px; border-radius: var(--r-xl);
-      border: 1px solid var(--rule); background: var(--wash);
-      overflow: hidden; user-select: none; touch-action: pan-y;
+    .studio-grid > * { min-width: 0; }
+    .studio-viewport {
+      position: relative;
+      min-height: 410px;
+      border-radius: var(--r-2xl);
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 22% 24%, var(--glow-a), transparent 54%),
+        radial-gradient(circle at 80% 76%, var(--glow-b), transparent 54%),
+        radial-gradient(circle at 50% 50%, var(--dot-color) 3px, transparent 3.4px);
+      background-size: 100% 100%, 100% 100%, 28px 28px;
+      box-shadow:
+        inset 0 2px 0 var(--glass-spec-top),
+        inset 0 -1px 0 var(--glass-spec-bot),
+        0 0 0 1px var(--outline),
+        var(--card-shadow);
+      touch-action: none;
       cursor: grab;
+      user-select: none;
+    }
+    .studio-viewport:active { cursor: grabbing; }
+    .studio-viewport canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
+    }
+    .studio-hud-top {
+      position: absolute; inset: 1.1rem 1.1rem auto 1.1rem; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .studio-pill-note {
+      padding: 0.36rem 0.82rem; border-radius: var(--r-pill);
+      background: rgba(10, 18, 14, 0.56); backdrop-filter: blur(14px);
+      color: #f4f8f5; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.24);
+    }
+    :root[data-theme="light"] .studio-pill-note {
+      background: rgba(255,255,255,0.78); color: #14181f;
+    }
+    .studio-hud-bot {
+      position: absolute; inset: auto 1.1rem 1.1rem 1.1rem; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .studio-action-btn {
+      border: 0; height: 42px; padding: 0 1.1rem; border-radius: var(--r-pill);
+      background: var(--accent); color: var(--accent-ink);
+      font-weight: 800; font-size: 0.82rem;
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      box-shadow: 0 10px 26px var(--accent-ring), inset 0 1px 0 rgba(255,255,255,0.36);
+    }
+    /* Crisp fallback label icons centered over the 3 GLSL smooth-union glass shapes */
+    .studio-labels {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    }
+    .s-lbl {
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+      font-weight: 800; font-size: 0.94rem; letter-spacing: -0.015em;
+      color: var(--on-container);
+      text-shadow: 0 1px 12px rgba(0,0,0,0.28);
+      white-space: nowrap;
+      will-change: transform;
+    }
+    .s-lbl.primary-fg { color: #ffffff; text-shadow: 0 2px 10px rgba(0,0,0,0.32); }
+    .s-lbl svg { width: 26px; height: 26px; display: block; }
+    :root[data-theme="light"] .s-lbl { text-shadow: 0 1px 10px rgba(255,255,255,0.6); }
+
+    .studio-panel {
+      padding: 1.55rem 1.65rem;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 1.15rem;
+    }
+    .studio-panel h3 { font-size: 1.24rem; font-weight: 800; letter-spacing: -0.025em; }
+    .studio-panel .sub { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+    .pal-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.55rem; }
+    .pal-chip {
+      display: flex; flex-direction: column; align-items: center; gap: 0.34rem;
+      border: 0; background: transparent; padding: 0.25rem 0; color: var(--muted); font-size: 0.7rem; font-weight: 700;
+    }
+    .pal-chip .dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.34), 0 6px 16px rgba(0,0,0,0.2);
+      transition: transform 220ms var(--ease-spatial), border-radius 200ms var(--ease-spatial), box-shadow 200ms var(--ease-out);
+    }
+    .pal-chip:hover .dot { transform: scale(1.12); }
+    .pal-chip[aria-pressed="true"] { color: var(--ink); }
+    .pal-chip[aria-pressed="true"] .dot {
+      border-radius: 12px;
+      box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink), 0 8px 20px rgba(0,0,0,0.26);
+    }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.55rem 0.85rem; border-radius: var(--r-md);
+      background: var(--container-glass);
+      color: var(--on-container);
+      font-size: 0.88rem; font-weight: 700;
+    }
+    .switch {
+      position: relative; width: 48px; height: 28px; border-radius: var(--r-pill);
+      border: 0; background: rgba(0,0,0,0.28); padding: 3px;
+      transition: background-color 220ms var(--ease-out);
+    }
+    :root[data-theme="light"] .switch { background: rgba(20,24,31,0.18); }
+    .switch::after {
+      content: ""; display: block; width: 22px; height: 22px; border-radius: 50%;
+      background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.26);
+      transition: transform 240ms var(--ease-spatial);
+    }
+    .switch[aria-checked="true"] { background: var(--accent); }
+    .switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--accent-ink); }
+
+    .sliders { display: flex; flex-direction: column; gap: 0.9rem; }
+    .sl-row label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.36rem; }
+    .sl-row output { font-family: var(--font-mono); color: var(--accent); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+    .sl-row input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 10px;
+      border-radius: var(--r-pill); background: var(--container-glass); outline: none; cursor: pointer;
+    }
+    .sl-row input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 24px; height: 24px; border-radius: 50%;
+      background: var(--accent); border: 3px solid var(--bg);
+      box-shadow: 0 4px 14px var(--accent-ring);
+      transition: transform 180ms var(--ease-spatial), border-radius 180ms var(--ease-spatial);
+    }
+    .sl-row input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.16); border-radius: 9px; }
+    .sl-row input[type="range"]::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent); border: 3px solid var(--bg);
+      box-shadow: 0 4px 14px var(--accent-ring);
+    }
+
+    /* ---------- 02 · Rotary Hardware Dial (Hybrid Glass Arc) ---------- */
+    .dial-stage {
+      position: relative; height: 430px; border-radius: var(--r-2xl);
+      overflow: hidden; user-select: none; touch-action: pan-y; cursor: grab;
+      background:
+        radial-gradient(640px 300px at 50% 100%, var(--glow-a), transparent 72%),
+        var(--card);
+      backdrop-filter: blur(20px) saturate(150%);
+      box-shadow:
+        inset 0 2px 0 var(--glass-spec-top),
+        0 0 0 1px var(--outline),
+        var(--card-shadow);
     }
     .dial-stage:active { cursor: grabbing; }
     .dial-readout {
       position: relative; z-index: 5; text-align: center;
-      padding: 2.1rem 1.5rem 0; max-width: 560px; margin-inline: auto;
+      padding: 2.2rem 1.5rem 0; max-width: 580px; margin-inline: auto;
     }
-    .dial-readout .d-idx { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent); margin-bottom: 0.45rem; }
-    .dial-readout h3 { font-size: clamp(1.5rem, 3vw, 2.15rem); letter-spacing: -0.03em; margin-bottom: 0.4rem; }
-    .dial-readout p { color: var(--muted); font-size: 0.96rem; min-height: 3.1em; }
+    .dial-readout .d-idx {
+      display: inline-block; padding: 0.24rem 0.72rem; border-radius: var(--r-pill);
+      background: var(--container-glass); color: var(--on-container);
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; margin-bottom: 0.55rem;
+    }
+    .dial-readout h3 { font-size: clamp(1.6rem, 3.2vw, 2.3rem); font-weight: 800; letter-spacing: -0.034em; margin-bottom: 0.45rem; }
+    .dial-readout p { color: var(--prose); font-size: 0.98rem; min-height: 3.1em; }
     .dial-needle {
-      position: absolute; left: 50%; top: 186px; width: 2px; height: 34px;
-      background: var(--accent); transform: translateX(-50%); z-index: 6; border-radius: 2px;
-      box-shadow: 0 0 12px var(--accent-ring);
+      position: absolute; left: 50%; top: 194px; width: 3px; height: 34px;
+      background: var(--accent); transform: translateX(-50%); z-index: 6; border-radius: 3px;
+      box-shadow: 0 0 16px var(--accent-ring);
     }
     .dial-needle::before {
-      content: ""; position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
-      width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+      content: ""; position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 0 4px var(--tint);
     }
     .dial-wheel {
-      position: absolute; left: 50%; top: 612px; width: 0; height: 0; z-index: 3;
+      position: absolute; left: 50%; top: 620px; width: 0; height: 0; z-index: 3;
       will-change: transform;
     }
     .dial-face {
       position: absolute; border-radius: 50%;
       width: 860px; height: 860px; left: -430px; top: -430px;
       background:
-        radial-gradient(circle at 50% 48%, var(--raised) 0%, var(--chip) 58%, var(--rule) 100%);
-      border: 1px solid var(--rule-strong);
-      box-shadow: inset 0 2px 30px rgba(0, 0, 0, 0.25);
+        radial-gradient(circle at 50% 42%, var(--container-glass) 0%, var(--card) 58%, var(--bg) 100%);
+      box-shadow:
+        inset 0 2px 32px rgba(255,255,255,0.14),
+        0 0 0 1px var(--outline),
+        0 -18px 60px rgba(0, 0, 0, 0.24);
     }
     .dial-ticks {
       position: absolute; width: 788px; height: 788px; left: -394px; top: -394px;
-      pointer-events: none;
+      pointer-events: none; color: var(--on-container);
     }
     .dial-label {
       position: absolute; left: 0; top: 0;
-      font-family: var(--font-mono); font-size: 0.88rem; font-weight: 600;
+      font-family: var(--font-mono); font-size: 0.88rem; font-weight: 700;
       color: var(--muted); white-space: nowrap; transform-origin: 0 0;
-      transition: color 220ms var(--ease-out);
-      pointer-events: auto; cursor: pointer;
+      transition: color 220ms var(--ease-out); pointer-events: auto; cursor: pointer;
     }
     .dial-label.active { color: var(--accent); }
-    .dial-controls {
-      display: flex; align-items: center; justify-content: center; gap: 0.65rem; margin-top: 1.15rem;
-    }
+    .dial-controls { display: flex; align-items: center; justify-content: center; gap: 0.72rem; margin-top: 1.2rem; }
     .dial-btn {
-      width: 42px; height: 42px; border-radius: 50%;
-      border: 1px solid var(--rule); background: var(--raised); color: var(--ink);
-      display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;
-      transition: border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring);
+      width: 48px; height: 48px; border-radius: 50%; border: 0;
+      background: var(--container-glass); color: var(--on-container);
+      backdrop-filter: blur(18px);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.08rem; font-weight: 700;
+      box-shadow: inset 0 1.5px 0 var(--glass-spec-top), 0 8px 24px rgba(0,0,0,0.16);
     }
-    .dial-btn:hover { border-color: var(--rule-strong); transform: scale(1.06); }
-    .dial-hint { font-family: var(--font-mono); font-size: 0.74rem; color: var(--faint); margin-inline: 0.4rem; }
+    .dial-btn:hover { background: var(--accent); color: var(--accent-ink); transform: scale(1.09); }
+    .dial-hint { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); margin-inline: 0.4rem; }
 
-    /* ---------- Glass Carousel (pointer swipe + wheel debounce + live 1/10) ---------- */
+    /* ---------- 03 · Glass Carousel + Launch Film ---------- */
     .carousel-head {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 1rem; margin-bottom: 1.25rem;
+      gap: 1rem; margin-bottom: 1.2rem;
     }
     .pal-bar {
-      display: inline-flex; align-items: center; gap: 0.42rem;
-      padding: 0.35rem 0.65rem; border-radius: 999px;
-      border: 1px solid var(--rule); background: var(--wash);
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.4rem 0.72rem; border-radius: var(--r-pill);
     }
-    .pal-bar span { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin-right: 0.12rem; }
+    .pal-bar span { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; color: var(--on-container); margin-right: 0.14rem; }
     .swatch {
-      width: 21px; height: 21px; border-radius: 50%; border: 2px solid transparent; padding: 0;
-      transition: transform var(--t-fast) var(--ease-spring);
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; padding: 0;
+      transition: transform 220ms var(--ease-spatial), border-radius 200ms var(--ease-spatial);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
     }
-    .swatch:hover { transform: scale(1.16); }
-    .swatch[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--page) inset; }
+    .swatch:hover { transform: scale(1.18); }
+    .swatch[aria-pressed="true"] { border-color: var(--ink); border-radius: 8px; box-shadow: 0 0 0 2px var(--bg) inset; }
 
     .carousel-stage {
       display: grid;
-      grid-template-columns: minmax(250px, 330px) minmax(0, 1fr);
-      gap: clamp(1.5rem, 4vw, 3.5rem);
+      grid-template-columns: minmax(250px, 336px) minmax(0, 1fr);
+      gap: clamp(1.6rem, 4vw, 3.6rem);
       align-items: center;
-      padding: clamp(1.4rem, 3.5vw, 2.6rem);
-      border-radius: var(--r-xl); border: 1px solid var(--rule);
+      padding: clamp(1.6rem, 3.8vw, 2.8rem);
+      border-radius: var(--r-2xl);
       background:
-        radial-gradient(500px 360px at 18% 50%, var(--tint), transparent 72%),
-        var(--wash);
+        radial-gradient(520px 380px at 18% 50%, var(--glow-a), transparent 72%),
+        radial-gradient(460px 340px at 88% 20%, var(--glow-b), transparent 72%),
+        var(--card);
+      backdrop-filter: blur(20px);
+      box-shadow: inset 0 2px 0 var(--glass-spec-top), 0 0 0 1px var(--outline-soft), var(--card-shadow);
       touch-action: pan-y;
     }
     .phone-shell {
       position: relative; max-width: 300px; width: 100%; margin-inline: auto;
-      padding: 10px; border-radius: 40px;
-      background: linear-gradient(155deg, #2b323b 0%, #0f1318 55%, #232a32 100%);
-      box-shadow: 0 28px 66px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255,255,255,0.08) inset;
-      transition: transform 280ms var(--ease-out);
+      padding: 11px; border-radius: 44px;
+      background: linear-gradient(155deg, rgba(255,255,255,0.26) 0%, #101613 38%, #0c1210 68%, rgba(255,255,255,0.16) 100%);
+      box-shadow: 0 30px 72px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255,255,255,0.34);
+      transition: transform 320ms var(--ease-spatial);
     }
-    .phone-shell:hover { transform: translateY(-4px); }
+    .phone-shell:hover { transform: translateY(-6px) scale(1.015); }
     .phone-shell button {
       display: block; width: 100%; border: 0; padding: 0; background: #000;
-      border-radius: 30px; overflow: hidden; cursor: zoom-in;
+      border-radius: 34px; overflow: hidden; cursor: zoom-in;
     }
     .phone-shell img { display: block; width: 100%; aspect-ratio: 720 / 1520; object-fit: cover; }
-    .car-copy .car-count { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); margin-bottom: 0.55rem; font-variant-numeric: tabular-nums; }
-    .car-copy h3 { font-size: clamp(1.45rem, 2.8vw, 2.05rem); letter-spacing: -0.03em; margin-bottom: 0.7rem; line-height: 1.14; }
-    .car-copy p { color: var(--prose); font-size: 1rem; max-width: 52ch; margin-bottom: 1.25rem; }
-    .ev-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.5rem; }
+    .car-copy .car-count {
+      display: inline-block; padding: 0.26rem 0.76rem; border-radius: var(--r-pill);
+      background: var(--container-glass); color: var(--on-container);
+      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; margin-bottom: 0.72rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .car-copy h3 { font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.032em; margin-bottom: 0.75rem; line-height: 1.12; }
+    .car-copy p { color: var(--prose); font-size: 1.01rem; max-width: 52ch; margin-bottom: 1.35rem; }
+    .ev-row { display: flex; flex-wrap: wrap; gap: 0.48rem; margin-bottom: 1.65rem; }
     .ev-tag {
-      font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink);
-      padding: 0.32rem 0.68rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--raised);
-      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; color: var(--on-container);
+      padding: 0.36rem 0.78rem; border-radius: var(--r-pill); background: var(--container-glass);
+      display: inline-flex; align-items: center; gap: 0.42rem;
+      box-shadow: inset 0 1px 0 var(--glass-spec-bot);
     }
-    .ev-tag i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
-    .car-arrows { display: flex; align-items: center; gap: 0.55rem; }
+    .ev-tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .car-arrows { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
     .car-arrows button {
-      min-height: 42px; padding: 0 1.05rem; border-radius: var(--r-sm);
-      border: 1px solid var(--rule); background: var(--raised); color: var(--ink); font-weight: 600; font-size: 0.88rem;
-      transition: border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring);
+      height: 46px; padding: 0 1.25rem; border-radius: var(--r-pill); border: 0;
+      background: var(--container-glass); color: var(--on-container); font-weight: 700; font-size: 0.88rem;
+      box-shadow: inset 0 1.5px 0 var(--glass-spec-top), 0 8px 22px rgba(0,0,0,0.14);
     }
-    .car-arrows button:hover { border-color: var(--rule-strong); transform: translateY(-1px); }
-    .car-arrows span { font-family: var(--font-mono); font-size: 0.73rem; color: var(--faint); margin-left: 0.4rem; }
+    .car-arrows button:hover { background: var(--accent); color: var(--accent-ink); transform: translateY(-1px) scale(1.04); }
+    .car-arrows span { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); margin-left: 0.3rem; }
 
-    .thumbs { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.5rem; margin-top: 1.1rem; }
+    .thumbs { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.55rem; margin-top: 1.15rem; }
     .thumb {
-      border: 1px solid var(--rule); background: var(--raised); padding: 3px; border-radius: 10px; overflow: hidden;
-      transition: border-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring);
+      border: 0; background: var(--card); padding: 4px; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 0 0 1px var(--outline-soft), 0 8px 18px rgba(0,0,0,0.12);
+      transition: transform 220ms var(--ease-spatial), box-shadow 200ms var(--ease-out);
     }
-    .thumb:hover { border-color: var(--rule-strong); transform: translateY(-2px); }
-    .thumb[aria-selected="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .thumb img { display: block; width: 100%; aspect-ratio: 720 / 1520; object-fit: cover; border-radius: 7px; }
+    .thumb:hover { transform: translateY(-3px) scale(1.04); }
+    .thumb[aria-selected="true"] {
+      background: var(--accent);
+      box-shadow: 0 8px 24px var(--accent-ring);
+      transform: translateY(-2px);
+    }
+    .thumb img { display: block; width: 100%; aspect-ratio: 720 / 1520; object-fit: cover; border-radius: 10px; }
 
     .film-frame {
-      margin-top: 2.2rem; border-radius: var(--r-xl); border: 1px solid var(--rule);
-      background: var(--term-bg); overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+      margin-top: 2.3rem; border-radius: var(--r-2xl);
+      background: var(--term-bg); overflow: hidden;
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.18), 0 28px 72px rgba(0, 0, 0, 0.32);
     }
     .film-frame video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 
-    /* ---------- Rust MOS Lab ---------- */
-    .lab-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 1.4rem; }
+    /* ---------- 04 · Rust Core MOS Lab ---------- */
+    .lab-grid { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); gap: 1.35rem; }
     .lab-grid > * { min-width: 0; }
     .code-box {
-      border: 1px solid #26303a; border-radius: var(--r-lg); background: var(--term-bg); color: #dbe4ed;
+      border-radius: var(--r-xl); background: var(--term-bg); color: #e2ebe4;
       overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.14), 0 22px 54px rgba(0,0,0,0.28);
     }
     .code-box pre {
-      padding: 1.1rem 1.2rem; font-size: 0.74rem; line-height: 1.72; overflow-x: auto; flex: 1;
-      scrollbar-width: thin; scrollbar-color: #36414b transparent;
+      padding: 1.25rem 1.35rem; font-size: 0.74rem; line-height: 1.76; overflow-x: auto; flex: 1;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.2) transparent;
     }
-    .kw { color: #79c0ff; } .fn { color: #d2a8ff; } .num { color: #2ee6a8; } .cm { color: #6e7d8b; }
+    .kw { color: #79c0ff; } .fn { color: #d2a8ff; } .num { color: #5ef09b; } .cm { color: #7d9284; }
     .mos-card {
-      border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--raised);
-      padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem;
+      padding: 1.85rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1.3rem;
     }
-    .mos-top { display: flex; align-items: center; gap: 1.15rem; }
-    .mos-ring { width: 92px; height: 92px; flex-shrink: 0; position: relative; }
+    .mos-top { display: flex; align-items: center; gap: 1.25rem; }
+    .mos-ring { width: 106px; height: 106px; flex-shrink: 0; position: relative; }
     .mos-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .mos-ring .bg { fill: none; stroke: var(--rule); stroke-width: 7; }
-    .mos-ring .fg { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 220ms var(--ease-out), stroke 220ms var(--ease-out); }
+    .mos-ring .bg { fill: none; stroke: var(--container-glass); stroke-width: 8.5; }
+    .mos-ring .fg { fill: none; stroke: var(--accent); stroke-width: 8.5; stroke-linecap: round; transition: stroke-dashoffset 260ms var(--ease-out), stroke 260ms var(--ease-out); filter: drop-shadow(0 0 8px var(--accent-ring)); }
     .mos-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--font-mono); }
-    .mos-center b { font-size: 1.32rem; line-height: 1; font-variant-numeric: tabular-nums; }
-    .mos-center span { font-size: 0.6rem; letter-spacing: 0.08em; color: var(--muted); margin-top: 2px; }
-    .sl-row label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 500; margin-bottom: 0.35rem; }
-    .sl-row output { font-family: var(--font-mono); color: var(--accent); font-variant-numeric: tabular-nums; }
-    .sl-row input { width: 100%; accent-color: var(--accent); cursor: pointer; }
-    .sliders { display: flex; flex-direction: column; gap: 0.95rem; }
-    .mos-note { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 0.8rem; }
-
-    /* ---------- Bounce Downloads & Specs ---------- */
-    .dl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-    .dl-card {
-      border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--raised);
-      padding: 1.35rem; display: flex; flex-direction: column;
-      transition: transform 240ms var(--ease-spring), border-color var(--t-fast) var(--ease-out);
+    .mos-center b { font-size: 1.48rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+    .mos-center span { font-size: 0.62rem; letter-spacing: 0.1em; color: var(--muted); margin-top: 3px; font-weight: 600; }
+    .mos-note {
+      font-family: var(--font-mono); font-size: 0.74rem; color: var(--on-container);
+      background: var(--container-glass); padding: 0.72rem 0.95rem; border-radius: var(--r-md);
     }
-    .dl-card:hover { transform: translateY(-4px); border-color: var(--rule-strong); }
-    .dl-card.rec { border-color: var(--accent-ring); background: linear-gradient(180deg, var(--tint), var(--raised) 58%); }
-    .dl-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem; }
-    .dl-card h3 { font-family: var(--font-mono); font-size: 1.08rem; }
+
+    /* ---------- 05 · Downloads & Specs Bento ---------- */
+    .dl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.05rem; }
+    .dl-card {
+      padding: 1.5rem; display: flex; flex-direction: column;
+    }
+    .dl-card:hover { transform: translateY(-5px) scale(1.015); }
+    .dl-card.rec {
+      background: linear-gradient(160deg, var(--container-glass), var(--card) 68%);
+      box-shadow: inset 0 2px 0 var(--glass-spec-top), 0 0 0 1.5px var(--accent-ring), 0 22px 54px var(--tint);
+    }
+    .dl-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
+    .dl-card h3 { font-family: var(--font-mono); font-size: 1.1rem; font-weight: 700; }
     .tag-best {
       font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700; text-transform: uppercase;
-      padding: 0.14rem 0.45rem; border-radius: 4px; background: var(--accent); color: var(--accent-ink);
+      padding: 0.2rem 0.58rem; border-radius: var(--r-pill); background: var(--accent); color: var(--accent-ink);
     }
-    .dl-meta { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); margin-bottom: 0.4rem; }
-    .dl-card p { font-size: 0.87rem; color: var(--muted); margin-bottom: 1rem; flex: 1; }
-    .dl-card .btn { width: 100%; min-height: 42px; font-size: 0.86rem; }
+    .dl-meta { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); font-weight: 600; margin-bottom: 0.42rem; }
+    .dl-card p { font-size: 0.89rem; color: var(--muted); margin-bottom: 1.15rem; flex: 1; }
+    .dl-card .btn { width: 100%; height: 46px; font-size: 0.88rem; }
     .sha-btn {
-      margin-top: 0.6rem; width: 100%; border: 1px solid var(--rule); background: var(--wash);
-      color: var(--muted); font-family: var(--font-mono); font-size: 0.71rem;
-      padding: 0.36rem 0.5rem; border-radius: 6px;
-      transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+      margin-top: 0.62rem; width: 100%; border: 0;
+      background: var(--container-glass); color: var(--on-container);
+      font-family: var(--font-mono); font-size: 0.71rem; font-weight: 600;
+      padding: 0.46rem 0.65rem; border-radius: var(--r-pill);
     }
-    .sha-btn:hover { border-color: var(--rule-strong); color: var(--ink); }
+    .sha-btn:hover { background: var(--accent); color: var(--accent-ink); }
 
     .specs-bar {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1px; background: var(--rule);
-      border: 1px solid var(--rule); border-radius: var(--r-lg); overflow: hidden;
-      margin-top: 2rem;
+      gap: 0.85rem; margin-top: 1.6rem;
     }
-    .spec-cell { background: var(--raised); padding: 1.15rem 1.35rem; }
-    .spec-cell .k { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.3rem; }
-    .spec-cell .v { font-family: var(--font-mono); font-size: 0.98rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .spec-cell {
+      padding: 1.25rem 1.45rem; border-radius: var(--r-lg);
+      background: var(--card); backdrop-filter: blur(18px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 0 0 1px var(--outline-soft);
+    }
+    .spec-cell .k { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.32rem; font-weight: 600; }
+    .spec-cell .v { font-family: var(--font-mono); font-size: 1.02rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
     .spec-cell .v.hi { color: var(--accent); }
 
-    /* ---------- FAQ ---------- */
-    .faq { border-top: 1px solid var(--rule); max-width: 820px; }
-    .faq details { border-bottom: 1px solid var(--rule); }
+    /* ---------- 06 · FAQ (Expressive Tonal Pills) ---------- */
+    .faq { display: flex; flex-direction: column; gap: 0.72rem; max-width: 860px; }
+    .faq details {
+      border-radius: var(--r-lg);
+      background: var(--card); backdrop-filter: blur(16px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px var(--outline-soft);
+      padding: 0 1.45rem;
+      transition: background-color var(--t-color) var(--ease-effects), transform 240ms var(--ease-spatial);
+    }
+    .faq details[open] {
+      background: var(--card-hi);
+      box-shadow: inset 0 1.5px 0 var(--glass-spec-top), 0 0 0 1px var(--outline);
+    }
     .faq summary {
-      list-style: none; cursor: pointer; padding: 1.15rem 0; font-weight: 600; font-size: 0.98rem;
+      list-style: none; cursor: pointer; padding: 1.2rem 0; font-weight: 700; font-size: 1rem;
       display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     }
     .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: "+"; font-family: var(--font-mono); color: var(--accent); font-size: 1.25rem; line-height: 1; }
-    .faq details[open] summary::after { content: "−"; }
-    .faq .ans { padding: 0 0 1.15rem; color: var(--muted); font-size: 0.94rem; max-width: 68ch; }
+    .faq summary::after {
+      content: "+"; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--container-glass); color: var(--on-container);
+      font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700;
+      transition: transform 240ms var(--ease-spatial), background-color 220ms var(--ease-out);
+    }
+    .faq details[open] summary::after { content: "−"; transform: rotate(180deg); background: var(--accent); color: var(--accent-ink); }
+    .faq .ans { padding: 0 0 1.25rem; color: var(--prose); font-size: 0.95rem; max-width: 68ch; }
 
     /* ---------- Footer ---------- */
-    footer { padding: 2.5rem 0 3rem; color: var(--muted); font-size: 0.87rem; }
+    footer { padding: 2.5rem 0 3.6rem; color: var(--muted); font-size: 0.88rem; }
+    .foot-card {
+      padding: 2rem; border-radius: var(--r-2xl);
+    }
     .foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
-    .foot-brand { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink); font-weight: 600; }
-    .foot-brand img { width: 22px; height: 22px; border-radius: 6px; }
-    .foot-links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
-    .foot-links a { color: var(--muted); }
-    .foot-links a:hover { color: var(--ink); }
-    .legal { margin-top: 1.25rem; font-size: 0.8rem; color: var(--faint); max-width: 78ch; line-height: 1.55; }
+    .foot-brand { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--ink); font-weight: 800; }
+    .foot-brand img { width: 28px; height: 28px; border-radius: 9px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .foot-links a {
+      padding: 0.42rem 0.9rem; border-radius: var(--r-pill);
+      background: var(--container-glass); color: var(--on-container);
+      font-size: 0.82rem; font-weight: 700;
+    }
+    .foot-links a:hover { background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+    .legal { margin-top: 1.35rem; font-size: 0.8rem; color: var(--faint); max-width: 82ch; line-height: 1.6; }
 
     /* ---------- Lightbox ---------- */
     dialog#lightbox {
-      margin: auto; padding: 0; border: 1px solid var(--rule); border-radius: var(--r-lg);
-      background: #0c1015; color: #edf2f6; max-width: min(92vw, 520px);
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+      margin: auto; padding: 0; border: 0; border-radius: var(--r-xl);
+      background: var(--term-bg); color: #f4f8f5; max-width: min(92vw, 520px);
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.22), 0 36px 96px rgba(0, 0, 0, 0.72);
     }
-    dialog#lightbox::backdrop { background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px); }
+    dialog#lightbox::backdrop { background: rgba(0, 0, 0, 0.76); backdrop-filter: blur(10px); }
     dialog#lightbox img { display: block; width: 100%; max-height: 78vh; object-fit: contain; background: #000; }
-    .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem; font-size: 0.88rem; }
-    .lb-bar button { border: 1px solid #36414b; background: #1a2129; color: #edf2f6; padding: 0.35rem 0.85rem; border-radius: 6px; font-size: 0.82rem; }
+    .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.15rem; font-size: 0.88rem; font-weight: 600; }
+    .lb-bar button { border: 0; background: var(--accent); color: var(--accent-ink); padding: 0.42rem 1rem; border-radius: var(--r-pill); font-size: 0.82rem; font-weight: 800; }
 
-    .reveal { opacity: 0; transform: translateY(12px); transition: opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out); }
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out); }
     .reveal.in { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 980px) {
-      .hero { min-height: auto; padding-top: 5.5rem; }
-      .hero-grid, .lab-grid { grid-template-columns: 1fr; }
-      .metal-stage { max-width: 340px; }
+    @media (max-width: 1040px) {
+      .hero { min-height: auto; padding-top: 6rem; }
+      .hero-grid, .studio-grid, .lab-grid { grid-template-columns: 1fr; }
+      .metal-stage { max-width: 360px; }
+      .studio-viewport { min-height: 330px; }
       .carousel-stage { grid-template-columns: 1fr; text-align: center; }
       .car-copy p { margin-inline: auto; }
       .ev-row, .car-arrows { justify-content: center; }
       .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .thumbs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
-    @media (max-width: 720px) {
+    @media (max-width: 820px) {
       .nav-links, .nav-sep { display: none; }
+      .header-pill { height: 56px; padding: 0.35rem 0.4rem 0.35rem 0.5rem; }
       .specs-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .dial-stage { height: 390px; }
-      .dial-wheel { top: 580px; }
+      .dial-stage { height: 400px; }
+      .dial-wheel { top: 590px; }
     }
     @media (max-width: 520px) {
-      .wrap { width: calc(100% - 1.5rem); }
+      .wrap { width: calc(100% - 1.4rem); }
+      .train-wrap { width: calc(100% - 1.4rem); }
       .dl-grid, .specs-bar { grid-template-columns: 1fr; }
       .header-pill { width: 100%; justify-content: space-between; }
+      .pal-grid { gap: 0.32rem; }
+      .pal-chip .dot { width: 30px; height: 30px; }
+      .studio-labels .s-lbl { font-size: 0.78rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
@@ -701,11 +1168,14 @@
   </style>
 </head>
 <body>
-  <!-- Liquid-Metal Intro Terminal Gate -->
+  <!-- Static 24px MaterialGlass DotGrid + Corner Tonal Glows (0.0% idle CPU) -->
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <!-- Liquid-Glass Boot Intro Gate -->
   <div class="intro-gate" id="intro-gate" role="dialog" aria-modal="true" aria-label="VersCall launch intro">
     <div class="intro-orb-wrap">
       <div class="orb-fallback" aria-hidden="true"></div>
-      <canvas id="intro-canvas" width="288" height="288" aria-hidden="true"></canvas>
+      <canvas id="intro-canvas" width="304" height="304" aria-hidden="true"></canvas>
     </div>
     <div class="intro-card">
       <div class="intro-card-head">
@@ -721,61 +1191,73 @@
       </div>
     </div>
     <div class="intro-controls">
-      <div class="sound-pill" role="group" aria-label="UI sound feedback">
+      <div class="sound-pill glass-surface" role="group" aria-label="UI sound feedback">
         <span>Sound</span>
-        <button type="button" data-sound="on" aria-pressed="false">On</button>
-        <button type="button" data-sound="off" aria-pressed="true">Off</button>
+        <button class="squish" type="button" data-sound="on" aria-pressed="false">On</button>
+        <button class="squish" type="button" data-sound="off" aria-pressed="true">Off</button>
       </div>
-      <button class="skip-link-btn" id="skip-intro" type="button">Skip intro</button>
+      <button class="skip-link-btn glass-surface squish" id="skip-intro" type="button">Skip intro</button>
     </div>
   </div>
 
-  <!-- Floating Centered Glass Pill Header -->
+  <!-- Floating Expressive Glass Navigation Toolbar -->
   <div class="header-wrap">
-    <header class="header-pill">
-      <a class="brand" href="#top"><img src="logo.png" alt="" />VersCall</a>
+    <header class="header-pill glass-surface">
+      <a class="brand squish" href="#top"><img src="logo.png" alt="" />VersCall</a>
       <span class="nav-sep" aria-hidden="true"></span>
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#dial">Stack Dial</a>
-        <a href="#screens">Screens</a>
-        <a href="#doctor">MOS Lab</a>
-        <a href="#downloads">APK</a>
-        <a href="#faq">FAQ</a>
+        <a href="#glass" data-sec="glass">Glass Lab</a>
+        <a href="#dial" data-sec="dial">Stack Dial</a>
+        <a href="#screens" data-sec="screens">Screens</a>
+        <a href="#doctor" data-sec="doctor">MOS Lab</a>
+        <a href="#downloads" data-sec="downloads">APK</a>
+        <a href="#faq" data-sec="faq">FAQ</a>
       </nav>
       <div class="nav-btns">
-        <button class="ico-btn" id="sound-toggle" type="button" aria-pressed="false" aria-label="Toggle subtle click sound" title="UI Sound On / Off">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <button class="ico-btn squish" id="sound-toggle" type="button" aria-pressed="false" aria-label="Toggle subtle click sound" title="UI Sound On / Off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
         </button>
-        <button class="ico-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Light / Dark">
-          <svg class="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          <svg class="t-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <button class="ico-btn squish" id="theme-toggle" type="button" aria-label="Switch color theme" title="Light / Dark">
+          <svg class="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="t-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
-        <a class="ico-btn" href="https://github.com/07essi/VersCall" aria-label="VersCall on GitHub" title="GitHub">
+        <a class="ico-btn squish" href="https://github.com/07essi/VersCall" aria-label="VersCall on GitHub" title="GitHub">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
         </a>
-        <a class="pill-cta" href="#downloads">Get APK</a>
+        <a class="pill-cta squish" href="#downloads">Get APK</a>
       </div>
     </header>
   </div>
 
   <main id="top">
-    <!-- Asymmetric Hero: Interactive Terminal (Left) + WebGL Liquid-Metal Stage (Right) -->
+    <!-- Asymmetric Hero: Expressive Glass Console (Left) + Refracting Liquid-Glass Lens Stage (Right) -->
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <a class="eyebrow-pill" href="https://github.com/07essi/VersCall/releases/tag/v1.0.0">
-            <span class="live-dot" aria-hidden="true"></span>
-            <span>v1.0.0 · com.vers.call · CI green →</span>
-          </a>
+          <div class="eyebrow-row">
+            <a class="eyebrow-pill glass-surface squish" href="https://github.com/07essi/VersCall/releases/tag/v1.0.0">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>v1.0.0 · com.vers.call · CI green →</span>
+            </a>
+            <div class="pal-mini glass-surface" role="group" aria-label="Quick glass palette switcher">
+              <button class="swatch" type="button" data-pal="green"  style="background:#4caf50" aria-label="Green palette"  aria-pressed="true"></button>
+              <button class="swatch" type="button" data-pal="blue"   style="background:#3f6fd8" aria-label="Blue palette"   aria-pressed="false"></button>
+              <button class="swatch" type="button" data-pal="purple" style="background:#7e57c2" aria-label="Purple palette" aria-pressed="false"></button>
+              <button class="swatch" type="button" data-pal="coral"  style="background:#ff7043" aria-label="Coral palette"  aria-pressed="false"></button>
+              <button class="swatch" type="button" data-pal="pink"   style="background:#e91e63" aria-label="Pink palette"   aria-pressed="false"></button>
+              <button class="swatch" type="button" data-pal="teal"   style="background:#009688" aria-label="Teal palette"   aria-pressed="false"></button>
+            </div>
+          </div>
+
           <h1>
             Your fiber landline.
             <span class="muted">In liquid glass.</span>
           </h1>
           <p class="hero-sub">
-            JioFiber, AirFiber, Airtel, BSNL, or any SIP line on Android — powered by PJSIP HD calling, native Rust diagnostics, and Android Telecom integration.
+            JioFiber, AirFiber, Airtel, BSNL, or any SIP line on Android — sculpted with Material 3 Expressive liquid glass, PJSIP HD calling, native Rust diagnostics, and Android Telecom integration.
           </p>
 
-          <!-- Real Interactive CLI -->
+          <!-- Interactive CLI Console -->
           <div class="hero-cli" aria-label="Interactive VersCall command console">
             <div class="cli-bar">
               <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -784,53 +1266,62 @@
             <form class="cli-form" id="cli-form">
               <span class="cli-prompt" aria-hidden="true">$</span>
               <input class="cli-input" id="cli-input" type="text" value="help" aria-label="Type a VersCall command" autocomplete="off" spellcheck="false" />
-              <button class="cli-run" type="submit">Run ⏎</button>
+              <button class="cli-run squish" type="submit">Run ⏎</button>
             </form>
             <div class="cli-out" id="cli-out" aria-live="polite">
-              <div><span class="ok">verscall v1.0.0</span> · <span class="dim">type</span> help<span class="dim">,</span> apk<span class="dim">,</span> providers<span class="dim">,</span> mos<span class="dim">,</span> theme blue<span class="dim">,</span> light<span class="dim">, or</span> dark</div>
+              <div><span class="ok">verscall v1.0.0</span> · <span class="dim">type</span> help<span class="dim">,</span> glass<span class="dim">,</span> apk<span class="dim">,</span> providers<span class="dim">,</span> mos<span class="dim">,</span> theme purple<span class="dim">, or</span> light</div>
             </div>
           </div>
           <div class="cli-chips">
-            <button class="cli-chip" type="button" data-cmd="apk">apk</button>
-            <button class="cli-chip" type="button" data-cmd="providers">providers</button>
-            <button class="cli-chip" type="button" data-cmd="verify">verify</button>
-            <button class="cli-chip" type="button" data-cmd="theme purple">theme purple</button>
-            <button class="cli-chip" type="button" data-cmd="light">light</button>
-            <button class="cli-chip" type="button" data-cmd="replay">replay intro</button>
+            <button class="cli-chip squish" type="button" data-cmd="glass">glass</button>
+            <button class="cli-chip squish" type="button" data-cmd="apk">apk</button>
+            <button class="cli-chip squish" type="button" data-cmd="providers">providers</button>
+            <button class="cli-chip squish" type="button" data-cmd="verify">verify</button>
+            <button class="cli-chip squish" type="button" data-cmd="theme purple">purple</button>
+            <button class="cli-chip squish" type="button" data-cmd="light">light</button>
+            <button class="cli-chip squish" type="button" data-cmd="replay">replay</button>
           </div>
 
           <div class="hero-cta-row">
-            <a class="btn btn-primary" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <a class="btn btn-primary squish" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               arm64-v8a (65.9 MiB)
             </a>
-            <a class="btn btn-ghost" href="#dial">Spin the dial ↓</a>
+            <a class="btn btn-glass squish" href="#glass">Try Glass Lab ↓</a>
           </div>
         </div>
 
-        <!-- Original 60fps WebGL Liquid-Metal Chrome Surface -->
-        <div class="metal-stage" id="metal-stage" aria-label="Interactive liquid metal chrome surface">
+        <!-- Hybrid WebGL Liquid-Metal × Beveled Refraction Lens Hero Stage -->
+        <div class="metal-stage" id="metal-stage" aria-label="Interactive liquid-glass chrome lens stage">
           <canvas id="metal-canvas" width="760" height="760"></canvas>
+          <div class="metal-float-top">
+            <span class="float-chip">MATERIAL 3 · GLASS</span>
+            <span class="float-chip">REAL GLSL</span>
+          </div>
           <div class="metal-center">
-            <img class="metal-logo" id="metal-logo" src="logo.png" alt="VersCall emerald liquid-glass icon" />
+            <div class="hero-lens-card" id="hero-lens-card">
+              <img class="metal-logo" id="metal-logo" src="logo.png" alt="VersCall emerald liquid-glass icon" />
+            </div>
             <div class="metal-badge">VERSCALL-CORE 0.1.0 · RUST</div>
           </div>
-          <div class="metal-meta">
-            <span>API 28–36</span>
-            <span>183/183 TESTS</span>
-            <span>MIT · 07ESSI</span>
+          <div class="metal-float-bot">
+            <span class="float-chip">API 28–36</span>
+            <span class="float-chip">183/183 TESTS</span>
+            <span class="float-chip">MIT · 07ESSI</span>
           </div>
         </div>
       </div>
 
-      <!-- Seamless LogoTrain Marquee -->
-      <div class="train-wrap" aria-label="Supported providers and architecture">
-        <div class="train-track" id="train-track">
+      <!-- Seamless Marquee inside Frosted Glass Capsule -->
+      <div class="train-wrap glass-surface" aria-label="Supported providers and architecture">
+        <div class="train-mask"><div class="train-track" id="train-track">
           <span class="train-item"><i></i>JioFiber</span>
           <span class="train-item"><i></i>AirFiber</span>
           <span class="train-item"><i></i>Airtel Xstream</span>
           <span class="train-item"><i></i>BSNL Bharat Fibre</span>
           <span class="train-item"><i></i>Generic SIP / PBX</span>
+          <span class="train-item"><i></i>Material 3 Expressive</span>
+          <span class="train-item"><i></i>Real AGSL Glass</span>
           <span class="train-item"><i></i>verscall-core 0.1.0</span>
           <span class="train-item"><i></i>PJSIP libpjsua2.so</span>
           <span class="train-item"><i></i>Android Telecom</span>
@@ -842,23 +1333,108 @@
           <span class="train-item"><i></i>Airtel Xstream</span>
           <span class="train-item"><i></i>BSNL Bharat Fibre</span>
           <span class="train-item"><i></i>Generic SIP / PBX</span>
+          <span class="train-item"><i></i>Material 3 Expressive</span>
+          <span class="train-item"><i></i>Real AGSL Glass</span>
           <span class="train-item"><i></i>verscall-core 0.1.0</span>
           <span class="train-item"><i></i>PJSIP libpjsua2.so</span>
           <span class="train-item"><i></i>Android Telecom</span>
           <span class="train-item"><i></i>REST API :8088</span>
           <span class="train-item"><i></i>mDNS _verscall._tcp</span>
           <span class="train-item"><i></i>SHA-256 App Lock</span>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- 01 · Peak Interactive MaterialGlass Studio (Real WebGL Port of GlassShader.kt!) -->
+    <section class="moment" id="glass">
+      <div class="wrap">
+        <div class="moment-head reveal">
+          <span class="eyebrow">01 · Glass Studio</span>
+          <h2>Bend the dots in real liquid glass.</h2>
+          <p>Live WebGL port of the app's beveled SDF shader: smooth-union metaball merging, Snell refraction (<code>η = 1/1.5</code>), chromatic aberration, and mirrored Fresnel rim lighting. Drag inside the sandbox or pulse the merge.</p>
+        </div>
+
+        <div class="studio-grid reveal">
+          <div class="studio-viewport" id="studio-vp" aria-label="Interactive liquid glass refraction sandbox">
+            <canvas id="glass-canvas" width="900" height="540"></canvas>
+            <div class="studio-labels" aria-hidden="true">
+              <div class="s-lbl primary-fg" id="slbl-0">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+              </div>
+              <div class="s-lbl" id="slbl-1">VersCall Glass</div>
+              <div class="s-lbl" id="slbl-2">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+              </div>
+            </div>
+            <div class="studio-hud-top">
+              <span class="studio-pill-note">SDF · smin(a,b,k) · refract(1/1.5)</span>
+              <span class="studio-pill-note" id="studio-readout">move cursor · drag to pull</span>
+            </div>
+            <div class="studio-hud-bot">
+              <span class="studio-pill-note">0.0% idle dot-grid backdrop</span>
+              <button class="studio-action-btn squish" id="merge-pulse-btn" type="button">Pulse Gooey Merge ✦</button>
+            </div>
+          </div>
+
+          <div class="studio-panel tonal-card">
+            <div>
+              <h3>VersCall Glass Studio</h3>
+              <span class="sub">Mirrors GlassStudioSheet.kt · Themes whole page live</span>
+            </div>
+
+            <div>
+              <div style="font-size:0.8rem;font-weight:700;margin-bottom:0.55rem;color:var(--prose)">Accent Family</div>
+              <div class="pal-grid" role="group" aria-label="Accent color family">
+                <button class="pal-chip" type="button" data-pal="green"  aria-pressed="true"><span class="dot" style="background:#4caf50"></span>Green</button>
+                <button class="pal-chip" type="button" data-pal="blue"   aria-pressed="false"><span class="dot" style="background:#3f6fd8"></span>Blue</button>
+                <button class="pal-chip" type="button" data-pal="purple" aria-pressed="false"><span class="dot" style="background:#7e57c2"></span>Purple</button>
+                <button class="pal-chip" type="button" data-pal="coral"  aria-pressed="false"><span class="dot" style="background:#ff7043"></span>Coral</button>
+                <button class="pal-chip" type="button" data-pal="pink"   aria-pressed="false"><span class="dot" style="background:#e91e63"></span>Pink</button>
+                <button class="pal-chip" type="button" data-pal="teal"   aria-pressed="false"><span class="dot" style="background:#009688"></span>Teal</button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:0.55rem">
+              <div class="toggle-row">
+                <span>Refraction Shader</span>
+                <button class="switch" id="sw-refract" type="button" role="switch" aria-checked="true" aria-label="Toggle refraction shader"></button>
+              </div>
+              <div class="toggle-row">
+                <span>Dark Mode</span>
+                <button class="switch" id="sw-dark" type="button" role="switch" aria-checked="true" aria-label="Toggle dark mode"></button>
+              </div>
+            </div>
+
+            <div class="sliders">
+              <div class="sl-row">
+                <label for="g-strength"><span>Refraction Strength</span><output id="og-strength">110</output></label>
+                <input id="g-strength" type="range" min="0" max="160" step="1" value="110" />
+              </div>
+              <div class="sl-row">
+                <label for="g-aberr"><span>Chromatic Aberration</span><output id="og-aberr">36</output></label>
+                <input id="g-aberr" type="range" min="0" max="64" step="1" value="36" />
+              </div>
+              <div class="sl-row">
+                <label for="g-merge"><span>Gooey Merge Radius</span><output id="og-merge">24 px</output></label>
+                <input id="g-merge" type="range" min="0" max="58" step="1" value="24" />
+              </div>
+              <div class="sl-row">
+                <label for="g-blur"><span>Backdrop Softness</span><output id="og-blur">2.0 dp</output></label>
+                <input id="g-blur" type="range" min="0" max="8" step="0.5" value="2" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Reverse-Engineered Rotary Hardware Dial (Providers & Core Stack) -->
+    <!-- 02 · Hardware Rotary Dial -->
     <section class="moment dial-section" id="dial">
       <div class="wrap">
         <div class="moment-head reveal">
-          <span class="eyebrow">01 · Hardware Dial</span>
+          <span class="eyebrow">02 · Hardware Dial</span>
           <h2>Turn the dial to explore the stack.</h2>
-          <p>Drag left or right, click any label, scroll horizontally, or use the arrows to inspect every provider and native engine inside VersCall.</p>
+          <p>Drag left or right, click any label, scroll sideways, or use arrow keys to inspect every provider and native engine inside VersCall.</p>
         </div>
 
         <div class="dial-stage reveal" id="dial-stage" tabindex="0" aria-label="Rotary VersCall stack dial">
@@ -871,39 +1447,39 @@
           <div class="dial-wheel" id="dial-wheel">
             <div class="dial-face" aria-hidden="true"></div>
             <svg class="dial-ticks" id="dial-ticks" viewBox="0 0 788 788" aria-hidden="true">
-              <circle cx="394" cy="394" r="390" fill="none" stroke="currentColor" stroke-opacity="0.32" stroke-width="8" stroke-dasharray="1 12.61" />
+              <circle cx="394" cy="394" r="390" fill="none" stroke="currentColor" stroke-opacity="0.34" stroke-width="8" stroke-dasharray="1 12.61" />
             </svg>
           </div>
         </div>
 
         <div class="dial-controls">
-          <button class="dial-btn" id="dial-prev" type="button" aria-label="Previous dial item">←</button>
+          <button class="dial-btn squish" id="dial-prev" type="button" aria-label="Previous dial item">←</button>
           <span class="dial-hint">Drag · Click · Wheel · Arrows</span>
-          <button class="dial-btn" id="dial-next" type="button" aria-label="Next dial item">→</button>
+          <button class="dial-btn squish" id="dial-next" type="button" aria-label="Next dial item">→</button>
         </div>
       </div>
     </section>
 
-    <!-- Pointer-Draggable Glass Carousel + Live 6-Palette Theme Switcher -->
+    <!-- 03 · Pointer-Draggable Glass Carousel + Live 6-Palette Theme Switcher -->
     <section class="moment" id="screens">
       <div class="wrap">
         <div class="moment-head reveal">
-          <span class="eyebrow">02 · Glass Carousel</span>
+          <span class="eyebrow">03 · Glass Carousel</span>
           <h2>Ten real portrait screens. Six live palettes.</h2>
-          <p>Swipe the card, scroll sideways, or click any thumbnail. Personal phone numbers, contacts, router IPs, serials, and MAC addresses are blurred for privacy.</p>
+          <p>Swipe the card, scroll sideways, or tap any thumbnail. Personal phone numbers, contacts, router IPs, serials, and MAC addresses are blurred for privacy.</p>
         </div>
 
         <div class="carousel-head">
-          <div class="pal-bar" role="group" aria-label="Glass accent palette">
+          <div class="pal-bar glass-surface" role="group" aria-label="Glass accent palette">
             <span>Glass</span>
-            <button class="swatch" type="button" data-pal="green"  style="background:#4ade80" aria-label="Green palette"  aria-pressed="false"></button>
-            <button class="swatch" type="button" data-pal="blue"   style="background:#4cc3ff" aria-label="Blue palette"   aria-pressed="false"></button>
-            <button class="swatch" type="button" data-pal="purple" style="background:#b794f4" aria-label="Purple palette" aria-pressed="false"></button>
-            <button class="swatch" type="button" data-pal="coral"  style="background:#fb8a62" aria-label="Coral palette"  aria-pressed="false"></button>
-            <button class="swatch" type="button" data-pal="pink"   style="background:#f472b6" aria-label="Pink palette"   aria-pressed="false"></button>
-            <button class="swatch" type="button" data-pal="teal"   style="background:#2ee6a8" aria-label="Teal palette"   aria-pressed="true"></button>
+            <button class="swatch" type="button" data-pal="green"  style="background:#4caf50" aria-label="Green palette"  aria-pressed="true"></button>
+            <button class="swatch" type="button" data-pal="blue"   style="background:#3f6fd8" aria-label="Blue palette"   aria-pressed="false"></button>
+            <button class="swatch" type="button" data-pal="purple" style="background:#7e57c2" aria-label="Purple palette" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-pal="coral"  style="background:#ff7043" aria-label="Coral palette"  aria-pressed="false"></button>
+            <button class="swatch" type="button" data-pal="pink"   style="background:#e91e63" aria-label="Pink palette"   aria-pressed="false"></button>
+            <button class="swatch" type="button" data-pal="teal"   style="background:#009688" aria-label="Teal palette"   aria-pressed="false"></button>
           </div>
-          <span id="car-status" style="font-family:var(--font-mono);font-size:0.76rem;color:var(--muted)">Drag phone card or use ← / →</span>
+          <span style="font-family:var(--font-mono);font-size:0.76rem;color:var(--muted)">Drag phone card or use ← / →</span>
         </div>
 
         <div class="carousel-stage reveal" id="carousel-stage">
@@ -918,12 +1494,12 @@
             <p id="car-desc">On first launch, one compact popup lets you pick from six liquid-glass palettes, toggle dark or light mode, enable the optional refraction shader, and lock the app with a 4-digit salted SHA-256 PIN.</p>
             <div class="ev-row" id="car-chips">
               <span class="ev-tag"><i></i>6 live palettes</span>
-              <span class="ev-tag"><i></i>SHA-256 PIN</span>
+              <span class="ev-tag"><i></i>SHA-256 App Lock</span>
               <span class="ev-tag"><i></i>0.0% idle CPU</span>
             </div>
             <div class="car-arrows">
-              <button type="button" id="car-prev">← Prev</button>
-              <button type="button" id="car-next">Next →</button>
+              <button class="squish" type="button" id="car-prev">← Prev</button>
+              <button class="squish" type="button" id="car-next">Next →</button>
               <span>Swipe or wheel</span>
             </div>
           </div>
@@ -935,7 +1511,7 @@
           <div class="cli-bar">
             <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span>verscall-demo-user-final.mp4 · 1920×1080 · 1:12</span>
-            <a href="verscall-demo-user-final.mp4" download style="color:#91a0ae">MP4 ↓</a>
+            <a href="verscall-demo-user-final.mp4" download style="color:#b7d1be">MP4 ↓</a>
           </div>
           <video controls playsinline preload="metadata" poster="verscall-launch-user.gif?v=2">
             <source src="verscall-demo-user-final.mp4?v=2" type="video/mp4" />
@@ -944,13 +1520,13 @@
       </div>
     </section>
 
-    <!-- Live Rust Health Doctor MOS Lab -->
+    <!-- 04 · Live Rust Health Doctor MOS Lab -->
     <section class="moment" id="doctor">
       <div class="wrap">
         <div class="moment-head reveal">
-          <span class="eyebrow">03 · Rust Core</span>
+          <span class="eyebrow">04 · Rust Core</span>
           <h2>Run the ITU-T E-model formula live.</h2>
-          <p>Exact browser mirror of <code>calculate_mos()</code> inside <code>native/verscall-rust/src/lib.rs</code>. Adjust packet loss, jitter, and RTT to inspect the health ring.</p>
+          <p>Exact browser mirror of <code>calculate_mos()</code> inside <code>native/verscall-rust/src/lib.rs</code>. Adjust packet loss, jitter, and RTT to inspect the expressive health ring.</p>
         </div>
 
         <div class="lab-grid reveal">
@@ -958,7 +1534,7 @@
             <div class="cli-bar">
               <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
               <span>native/verscall-rust/src/lib.rs</span>
-              <a href="https://github.com/07essi/VersCall/blob/main/native/verscall-rust/src/lib.rs" style="color:#91a0ae">Source ↗</a>
+              <a href="https://github.com/07essi/VersCall/blob/main/native/verscall-rust/src/lib.rs" style="color:#b7d1be">Source ↗</a>
             </div>
             <pre><code><span class="cm">/// Native ITU-T E-model MOS estimator (1.0 - 4.5).</span>
 <span class="kw">fn</span> <span class="fn">calculate_mos</span>(
@@ -980,7 +1556,7 @@
     mos.clamp(<span class="num">1.0</span>, <span class="num">4.5</span>)
 }</code></pre>
           </div>
-          <div class="mos-card">
+          <div class="mos-card tonal-card">
             <div class="mos-top">
               <div class="mos-ring">
                 <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -990,8 +1566,8 @@
                 <div class="mos-center"><b id="mos-num">3.83</b><span>MOS</span></div>
               </div>
               <div>
-                <h3 id="mos-lbl" style="font-size:1.18rem;margin-bottom:0.2rem">Good call quality</h3>
-                <p id="mos-sum" style="font-size:0.89rem;color:var(--muted)">R-factor 75.1 · One-way delay 288 ms · Loss 0.0%.</p>
+                <h3 id="mos-lbl" style="font-size:1.22rem;font-weight:800;margin-bottom:0.25rem">Good call quality</h3>
+                <p id="mos-sum" style="font-size:0.9rem;color:var(--muted)">R-factor 75.1 · One-way delay 288 ms · Loss 0.0%.</p>
               </div>
             </div>
             <div class="sliders">
@@ -1014,43 +1590,43 @@
       </div>
     </section>
 
-    <!-- Downloads & Package Specs -->
+    <!-- 05 · Downloads & Package Specs -->
     <section class="moment" id="downloads">
       <div class="wrap">
         <div class="moment-head reveal">
-          <span class="eyebrow">04 · Release v1.0.0</span>
+          <span class="eyebrow">05 · Release v1.0.0</span>
           <h2>Download &amp; verify.</h2>
-          <p>CI-built debug APKs from clean source (<a href="https://github.com/07essi/VersCall/actions/runs/52565496974">Run #52565496974</a>). Click any hash pill to copy its full SHA-256 digest.</p>
+          <p>CI-built debug APKs from clean source (<a href="https://github.com/07essi/VersCall/actions/runs/52565496974">Run #52565496974</a>). Tap any hash pill to copy its full SHA-256 digest.</p>
         </div>
 
         <div class="dl-grid reveal">
-          <div class="dl-card rec">
+          <div class="dl-card tonal-card rec">
             <div class="dl-top"><h3>arm64-v8a</h3><span class="tag-best">Best</span></div>
             <div class="dl-meta">65.9 MiB · CI Debug</div>
             <p>Most modern Android phones.</p>
-            <a class="btn btn-primary" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">Download APK</a>
-            <button class="sha-btn" type="button" data-hash="c68a5fd165fd843f9d374094b9b94b72accd6ecb0d71f47a7efd4407d68773c3">SHA-256: c68a5fd1…73c3</button>
+            <a class="btn btn-primary squish" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">Download APK</a>
+            <button class="sha-btn squish" type="button" data-hash="c68a5fd165fd843f9d374094b9b94b72accd6ecb0d71f47a7efd4407d68773c3">SHA-256: c68a5fd1…73c3</button>
           </div>
-          <div class="dl-card">
+          <div class="dl-card tonal-card">
             <div class="dl-top"><h3>universal</h3></div>
             <div class="dl-meta">74.9 MiB · CI Debug</div>
             <p>arm64-v8a, armeabi-v7a &amp; x86.</p>
-            <a class="btn btn-ghost" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-universal-debug.apk">Download APK</a>
-            <button class="sha-btn" type="button" data-hash="e99c472916043ecd54ab254433bd8255277bd1805e966fb62ac9c7e7c3c9fdc4">SHA-256: e99c4729…fdc4</button>
+            <a class="btn btn-glass squish" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-universal-debug.apk">Download APK</a>
+            <button class="sha-btn squish" type="button" data-hash="e99c472916043ecd54ab254433bd8255277bd1805e966fb62ac9c7e7c3c9fdc4">SHA-256: e99c4729…fdc4</button>
           </div>
-          <div class="dl-card">
+          <div class="dl-card tonal-card">
             <div class="dl-top"><h3>armeabi-v7a</h3></div>
             <div class="dl-meta">65.3 MiB · CI Debug</div>
             <p>Older 32-bit Android phones.</p>
-            <a class="btn btn-ghost" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-armeabi-v7a-debug.apk">Download APK</a>
-            <button class="sha-btn" type="button" data-hash="9dbcbc8e82e8d01831fb0362e9658161f2794d73683f2c87b8cfbc556bd09bb2">SHA-256: 9dbcbc8e…9bb2</button>
+            <a class="btn btn-glass squish" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-armeabi-v7a-debug.apk">Download APK</a>
+            <button class="sha-btn squish" type="button" data-hash="9dbcbc8e82e8d01831fb0362e9658161f2794d73683f2c87b8cfbc556bd09bb2">SHA-256: 9dbcbc8e…9bb2</button>
           </div>
-          <div class="dl-card">
+          <div class="dl-card tonal-card">
             <div class="dl-top"><h3>x86</h3></div>
             <div class="dl-meta">66.3 MiB · CI Debug</div>
             <p>Emulators &amp; x86 devices.</p>
-            <a class="btn btn-ghost" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-x86-debug.apk">Download APK</a>
-            <button class="sha-btn" type="button" data-hash="a417fe73f27a9013a48d2bf110fa7bcaa6b0d9e66c92c592914caf8fcab932a7">SHA-256: a417fe73…32a7</button>
+            <a class="btn btn-glass squish" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-x86-debug.apk">Download APK</a>
+            <button class="sha-btn squish" type="button" data-hash="a417fe73f27a9013a48d2bf110fa7bcaa6b0d9e66c92c592914caf8fcab932a7">SHA-256: a417fe73…32a7</button>
           </div>
         </div>
 
@@ -1062,15 +1638,15 @@
           <div class="spec-cell"><div class="k">Unit Tests</div><div class="v">183 passing</div></div>
           <div class="spec-cell"><div class="k">License</div><div class="v">MIT</div></div>
         </div>
-        <p style="margin-top:1rem;font-size:0.86rem;color:var(--muted)">Verify with <a href="https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="https://github.com/07essi/VersCall/releases">GitHub Releases</a> · <a href="https://github.com/07essi/VersCall/blob/main/CHANGELOG.md">CHANGELOG.md</a></p>
+        <p style="margin-top:1.1rem;font-size:0.88rem;color:var(--muted)">Verify with <a href="https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="https://github.com/07essi/VersCall/releases">GitHub Releases</a> · <a href="https://github.com/07essi/VersCall/blob/main/CHANGELOG.md">CHANGELOG.md</a></p>
       </div>
     </section>
 
-    <!-- FAQ -->
+    <!-- 06 · FAQ -->
     <section class="moment" id="faq">
       <div class="wrap">
         <div class="moment-head reveal">
-          <span class="eyebrow">05 · Questions</span>
+          <span class="eyebrow">06 · Questions</span>
           <h2>FAQ</h2>
         </div>
         <div class="faq reveal">
@@ -1086,25 +1662,27 @@
 
   <footer>
     <div class="wrap">
-      <div class="foot-in">
-        <span class="foot-brand"><img src="logo.png" alt="" />VersCall v1.0.0 · <code style="background:none;padding:0;color:var(--muted)">com.vers.call</code></span>
-        <div class="foot-links">
-          <a href="https://github.com/07essi/VersCall">GitHub</a>
-          <a href="https://github.com/07essi/VersCall/releases/tag/v1.0.0">Releases</a>
-          <a href="https://github.com/07essi/VersCall/blob/main/LICENSE">MIT License</a>
-          <a href="https://github.com/07essi">@07essi</a>
+      <div class="foot-card tonal-card">
+        <div class="foot-in">
+          <span class="foot-brand"><img src="logo.png" alt="" />VersCall v1.0.0 · <code style="padding:0.12em 0.5em">com.vers.call</code></span>
+          <div class="foot-links">
+            <a class="squish" href="https://github.com/07essi/VersCall">GitHub</a>
+            <a class="squish" href="https://github.com/07essi/VersCall/releases/tag/v1.0.0">Releases</a>
+            <a class="squish" href="https://github.com/07essi/VersCall/blob/main/LICENSE">MIT License</a>
+            <a class="squish" href="https://github.com/07essi">@07essi</a>
+          </div>
         </div>
+        <p class="legal">Created &amp; maintained by Sanchit Sharma (@07essi). VersCall is an independent community project not affiliated with Jio, Reliance, Airtel, BSNL, or any provider named here. All trademarks belong to their respective owners. Use only with lines and accounts you own or are authorised to use.</p>
       </div>
-      <p class="legal">Created &amp; maintained by Sanchit Sharma (@07essi). VersCall is an independent community project not affiliated with Jio, Reliance, Airtel, BSNL, or any provider named here. All trademarks belong to their respective owners. Use only with lines and accounts you own or are authorised to use.</p>
     </div>
   </footer>
 
   <dialog id="lightbox" aria-label="Screenshot preview">
     <img id="lb-img" src="" alt="" />
-    <div class="lb-bar"><span id="lb-cap"></span><button id="lb-close" type="button">Close</button></div>
+    <div class="lb-bar"><span id="lb-cap"></span><button class="squish" id="lb-close" type="button">Close</button></div>
   </dialog>
 
-  <svg id="vers-twinkle" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="position:fixed;pointer-events:none;z-index:120;visibility:hidden;transform-origin:center;color:var(--accent)">
+  <svg id="vers-twinkle" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" style="position:fixed;pointer-events:none;z-index:160;visibility:hidden;transform-origin:center;color:var(--accent)">
     <path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12 6.2-.6 11.4-5.8 12-12z"/>
   </svg>
 
@@ -1115,22 +1693,34 @@
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
-      // ---------- Twinkle Micro-Burst (scale 0->1->0, rot -30->15->80) ----------
+      // Exact Material 3 Expressive Seed Palette RGB Table (GlassMotion.kt)
+      const PALETTES = {
+        green:  { darkBg:[0.051,0.122,0.067], lightBg:[0.933,0.969,0.933], glowA:[0.298,0.686,0.314], glowB:[0.149,0.651,0.604], seed:[0.180,0.490,0.196], dCont:[0.122,0.329,0.157], lCont:[0.718,0.941,0.725], metaD:"#0d1f11", metaL:"#eef7ee" },
+        blue:   { darkBg:[0.055,0.086,0.169], lightBg:[0.929,0.949,0.988], glowA:[0.247,0.435,0.847], glowB:[0.310,0.765,0.969], seed:[0.247,0.435,0.847], dCont:[0.133,0.259,0.522], lCont:[0.824,0.886,1.000], metaD:"#0e162b", metaL:"#edf2fc" },
+        purple: { darkBg:[0.090,0.063,0.161], lightBg:[0.953,0.933,0.980], glowA:[0.494,0.341,0.761], glowB:[0.729,0.408,0.784], seed:[0.494,0.341,0.761], dCont:[0.290,0.180,0.494], lCont:[0.894,0.839,1.000], metaD:"#171029", metaL:"#f3eefa" },
+        coral:  { darkBg:[0.149,0.071,0.051], lightBg:[1.000,0.945,0.925], glowA:[1.000,0.439,0.263], glowB:[1.000,0.718,0.302], seed:[1.000,0.439,0.263], dCont:[0.478,0.169,0.078], lCont:[1.000,0.847,0.796], metaD:"#26120d", metaL:"#fff1ec" },
+        pink:   { darkBg:[0.141,0.059,0.102], lightBg:[0.988,0.933,0.953], glowA:[0.914,0.118,0.388], glowB:[0.941,0.384,0.573], seed:[0.914,0.118,0.388], dCont:[0.482,0.086,0.255], lCont:[1.000,0.839,0.898], metaD:"#240f1a", metaL:"#fceef3" },
+        teal:   { darkBg:[0.043,0.122,0.114], lightBg:[0.922,0.965,0.957], glowA:[0.000,0.588,0.533], glowB:[0.302,0.816,0.882], seed:[0.000,0.588,0.533], dCont:[0.000,0.341,0.310], lCont:[0.737,0.933,0.910], metaD:"#0b1f1d", metaL:"#ebf6f4" }
+      };
+
+      // ---------- 4-Point Twinkle Micro-Burst ----------
       const twinkleEl = document.getElementById("vers-twinkle");
       function twinkleAt(el) {
         if (reduce || !twinkleEl || !el) return;
         const r = el.getBoundingClientRect();
-        twinkleEl.style.left = `${r.left + r.width / 2 - 11}px`;
-        twinkleEl.style.top = `${r.top + r.height / 2 - 11}px`;
+        twinkleEl.style.left = `${r.left + r.width / 2 - 12}px`;
+        twinkleEl.style.top = `${r.top + r.height / 2 - 12}px`;
         twinkleEl.style.visibility = "visible";
-        twinkleEl.animate?.([
-          { transform: "scale(0) rotate(-30deg)", opacity: 0.9 },
-          { transform: "scale(1) rotate(15deg)", opacity: 1, offset: 0.31 },
+        const anim = twinkleEl.animate?.([
+          { transform: "scale(0) rotate(-30deg)", opacity: 0.92 },
+          { transform: "scale(1.15) rotate(15deg)", opacity: 1, offset: 0.32 },
           { transform: "scale(0) rotate(80deg)", opacity: 0 }
-        ], { duration: 520, easing: EASE }).onfinish = () => { twinkleEl.style.visibility = "hidden"; };
+        ], { duration: 520, easing: EASE });
+        if (anim) anim.onfinish = () => { twinkleEl.style.visibility = "hidden"; };
+        else twinkleEl.style.visibility = "hidden";
       }
 
-      // ---------- Subtle WebAudio Micro-Foley (persisted in localStorage, off by default!) ----------
+      // ---------- Subtle WebAudio Micro-Foley (persisted, off by default) ----------
       let soundOn = false, audioCtx = null;
       try { soundOn = localStorage.getItem("verscall-sound") === "1"; } catch {}
       const soundBtn = document.getElementById("sound-toggle");
@@ -1159,30 +1749,60 @@
       soundBtn.addEventListener("click", () => setSound(!soundOn));
       document.querySelectorAll("[data-sound]").forEach(b => b.addEventListener("click", () => setSound(b.dataset.sound === "on")));
 
-      // ---------- Theme & Palette ----------
-      document.getElementById("theme-toggle").addEventListener("click", () => {
-        const next = root.dataset.theme === "dark" ? "light" : "dark";
-        root.dataset.theme = next;
-        if (metaColor) metaColor.content = next === "light" ? "#fbfbfa" : "#0b0e11";
-        try { localStorage.setItem("verscall-theme", next); } catch {}
-        tickSound(next === "dark" ? 420 : 680);
-      });
-      const swatches = [...document.querySelectorAll(".swatch")];
-      const palRGB = {
-        teal: [0.18, 0.90, 0.66], green: [0.29, 0.87, 0.50], blue: [0.30, 0.76, 1.0],
-        purple: [0.72, 0.58, 0.96], coral: [0.98, 0.54, 0.38], pink: [0.96, 0.45, 0.71]
-      };
-      let targetTint = palRGB[root.dataset.palette || "teal"];
-      function setPalette(p) {
-        if (!palRGB[p]) return;
-        root.dataset.palette = p;
-        targetTint = palRGB[p];
-        swatches.forEach(s => s.setAttribute("aria-pressed", String(s.dataset.pal === p)));
-        try { localStorage.setItem("verscall-palette", p); } catch {}
-        tickSound(560);
+      // ---------- Theme & 6-Palette Sync (Hero + Studio + Carousel + Meta) ----------
+      const swDark = document.getElementById("sw-dark");
+      function syncThemeColor() {
+        const pal = PALETTES[root.dataset.palette] || PALETTES.green;
+        const dark = root.dataset.theme !== "light";
+        if (metaColor) metaColor.content = dark ? pal.metaD : pal.metaL;
+        if (swDark) swDark.setAttribute("aria-checked", String(dark));
       }
-      setPalette(root.dataset.palette || "teal");
-      swatches.forEach(s => s.addEventListener("click", () => { setPalette(s.dataset.pal); twinkleAt(s); }));
+      function setTheme(next) {
+        root.dataset.theme = next;
+        try { localStorage.setItem("verscall-theme", next); } catch {}
+        syncThemeColor();
+        tickSound(next === "dark" ? 420 : 680);
+      }
+      document.getElementById("theme-toggle").addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+      if (swDark) swDark.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+
+      const allPalButtons = [...document.querySelectorAll("[data-pal]")];
+      let currentPalKey = PALETTES[root.dataset.palette] ? root.dataset.palette : "green";
+      function setPalette(p, triggerEl = null) {
+        if (!PALETTES[p]) return;
+        currentPalKey = p;
+        root.dataset.palette = p;
+        allPalButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pal === p)));
+        try { localStorage.setItem("verscall-palette", p); } catch {}
+        syncThemeColor();
+        tickSound(560);
+        if (triggerEl) twinkleAt(triggerEl);
+      }
+      setPalette(currentPalKey);
+      allPalButtons.forEach(b => b.addEventListener("click", () => setPalette(b.dataset.pal, b)));
+
+      // ---------- Scroll-Spy Active Pill in Top Floating Glass Toolbar ----------
+      const navAnchors = [...document.querySelectorAll(".nav-links a[data-sec]")];
+      const secEls = navAnchors.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
+      let spyTick = false;
+      function updateScrollSpy() {
+        spyTick = false;
+        const y = window.scrollY;
+        if (y < 240) {
+          navAnchors.forEach(a => a.classList.remove("active"));
+          return;
+        }
+        const probe = y + window.innerHeight * 0.34;
+        let activeId = "";
+        for (const el of secEls) {
+          if (probe >= el.offsetTop) activeId = el.id;
+        }
+        navAnchors.forEach(a => a.classList.toggle("active", a.dataset.sec === activeId));
+      }
+      window.addEventListener("scroll", () => {
+        if (!spyTick) { spyTick = true; requestAnimationFrame(updateScrollSpy); }
+      }, { passive: true });
+      updateScrollSpy();
 
       // ---------- Intro Gate ----------
       const introGate = document.getElementById("intro-gate");
@@ -1202,125 +1822,456 @@
         clearIntro();
         introLines.forEach((l, i) => l.classList.toggle("on", i === 0));
         root.classList.remove("intro-skip"); root.classList.add("intro-on");
+        ensureIntroCanvas();
         introLines.forEach((l, i) => {
           if (i === 0) return;
-          introTimers.push(setTimeout(() => { l.classList.add("on"); tickSound(440 + i * 70, 0.025, 0.02); }, 180 + i * 320));
+          introTimers.push(setTimeout(() => { l.classList.add("on"); tickSound(440 + i * 70, 0.025, 0.02); }, 180 + i * 310));
         });
-        introTimers.push(setTimeout(closeIntro, 2400));
+        introTimers.push(setTimeout(closeIntro, 2350));
       }
       if (root.classList.contains("intro-on")) {
-        introLines.forEach((l, i) => {
-          if (i === 0) return;
-          introTimers.push(setTimeout(() => l.classList.add("on"), 150 + i * 280));
-        });
-        introTimers.push(setTimeout(closeIntro, 2300));
+        introLines.forEach((l, i) => { if (i > 0) introTimers.push(setTimeout(() => l.classList.add("on"), 150 + i * 270)); });
+        introTimers.push(setTimeout(closeIntro, 2250));
       }
       document.getElementById("skip-intro").addEventListener("click", closeIntro);
       document.addEventListener("keydown", e => { if (e.key === "Escape" && root.classList.contains("intro-on")) closeIntro(); });
 
-      // ---------- Real WebGL Liquid-Metal Chrome Shader (Original GLSL) ----------
-      function mountLiquidMetal(canvas, interactive) {
-        const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-        if (!gl) return;
+      // ---------- Shared GLSL Compiler Helper ----------
+      function buildProgram(gl, fsSrc) {
         const vs = `attribute vec2 a_pos; varying vec2 v_uv; void main(){ v_uv = a_pos * 0.5 + 0.5; gl_Position = vec4(a_pos, 0.0, 1.0); }`;
-        const fs = `
+        const comp = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null; };
+        const v = comp(gl.VERTEX_SHADER, vs), f = comp(gl.FRAGMENT_SHADER, fsSrc);
+        if (!v || !f) return null;
+        const p = gl.createProgram(); gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+        gl.useProgram(p);
+        const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(p, "a_pos");
+        gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        return p;
+      }
+      function lerpVec3(cur, target, k) { for (let i = 0; i < 3; i++) cur[i] += (target[i] - cur[i]) * k; }
+
+      // ---------- HERO & INTRO: Hybrid Liquid-Metal Chrome + Refracted DotGrid Lens ----------
+      function mountHeroStage(canvas, interactive) {
+        const gl = canvas.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: "low-power" });
+        if (!gl) return;
+        const prog = buildProgram(gl, `
           precision mediump float;
           varying vec2 v_uv;
           uniform float u_time;
           uniform vec2 u_mouse;
-          uniform vec3 u_tint;
+          uniform float u_dark;
+          uniform vec3 u_bg;
+          uniform vec3 u_glowA;
+          uniform vec3 u_glowB;
 
-          void main() {
-            vec2 uv = v_uv - 0.5;
-            vec2 m = (u_mouse - 0.5) * 0.22;
-            vec2 p = uv * 2.15 - m;
-            float t = u_time * 0.55;
+          float sdRoundBox(vec2 p, vec2 b, float r) {
+            vec2 q = abs(p) - b + r;
+            return -(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r);
+          }
 
-            // Multi-octave domain warp evoking brushed liquid mercury
-            vec2 w = p;
+          vec3 backdrop(vec2 p, float t) {
+            vec2 w = p * 2.15;
             for (int i = 1; i <= 3; i++) {
               float fi = float(i);
-              w += vec2(
-                sin(w.y * (1.8 * fi) + t * (0.9 + fi * 0.17)),
-                cos(w.x * (1.6 * fi) - t * (0.7 + fi * 0.15))
-              ) * (0.34 / fi);
+              w += vec2(sin(w.y * 1.75 * fi + t * (0.7 + fi * 0.14)), cos(w.x * 1.55 * fi - t * (0.55 + fi * 0.13))) * (0.30 / fi);
             }
-            float d = length(w - m * 0.6);
-            float ridge = 0.5 + 0.5 * sin(d * 7.2 - t * 1.4 + atan(w.y, w.x) * 2.0);
-            float metal = smoothstep(0.08, 0.92, ridge);
-            float sheen = pow(max(0.0, sin(w.x * 4.5 + w.y * 3.8 + t)), 6.0);
-
-            vec3 obsidian = vec3(0.035, 0.052, 0.068);
-            vec3 chrome = vec3(0.76, 0.82, 0.88);
-            vec3 col = mix(obsidian, chrome * 0.34, metal);
-            col += u_tint * (0.28 * pow(metal, 2.2) + 0.14 * smoothstep(1.25, 0.25, length(uv)));
-            col += (chrome * 0.42 + u_tint * 0.35) * sheen * 0.48;
-
-            float vig = smoothstep(1.08, 0.2, length(uv * 1.25));
-            gl_FragColor = vec4(col * (0.38 + 0.62 * vig), 1.0);
+            float ridge = 0.5 + 0.5 * sin(length(w) * 6.5 - t * 1.2 + atan(w.y, w.x) * 2.0);
+            float sheen = pow(max(0.0, sin(w.x * 4.2 + w.y * 3.6 + t)), 6.0);
+            vec3 base = mix(u_bg, u_glowA * (0.46 + 0.24 * u_dark), smoothstep(0.08, 0.94, ridge) * mix(0.32, 0.65, u_dark));
+            base += u_glowB * (1.0 - smoothstep(0.18, 1.15, length(p - vec2(0.32, -0.28)))) * mix(0.20, 0.34, u_dark);
+            base += mix(vec3(1.0), u_glowA + 0.45, 0.4) * sheen * mix(0.22, 0.36, u_dark);
+            vec2 grid = fract((p + 0.5) * 14.0) - 0.5;
+            float dots = 1.0 - smoothstep(0.08, 0.14, length(grid));
+            vec3 dotCol = mix(u_glowA * 0.72, mix(u_glowA, vec3(1.0), 0.35), u_dark);
+            return mix(base, dotCol, dots * mix(0.42, 0.52, u_dark));
           }
-        `;
-        const compile = (type, src) => {
-          const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-          return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
-        };
-        const vsh = compile(gl.VERTEX_SHADER, vs), fsh = compile(gl.FRAGMENT_SHADER, fs);
-        if (!vsh || !fsh) return;
-        const prog = gl.createProgram();
-        gl.attachShader(prog, vsh); gl.attachShader(prog, fsh); gl.linkProgram(prog);
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-        gl.useProgram(prog);
 
-        const buf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
-        const loc = gl.getAttribLocation(prog, "a_pos");
-        gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+          void main() {
+            vec2 p = v_uv - 0.5;
+            vec2 m = (u_mouse - 0.5) * 0.16;
+            float t = u_time * 0.52;
 
+            float d = sdRoundBox(p - m * 0.65, vec2(0.255, 0.255), 0.095);
+            vec3 col = backdrop(p, t);
+            float bevel = 0.075;
+            float mask = smoothstep(-0.004, 0.004, d);
+            if (mask > 0.0) {
+              float tL = clamp(sdRoundBox(p - m * 0.65 - vec2(0.006, 0.0), vec2(0.255, 0.255), 0.095) / bevel, 0.0, 1.0);
+              float tR = clamp(sdRoundBox(p - m * 0.65 + vec2(0.006, 0.0), vec2(0.255, 0.255), 0.095) / bevel, 0.0, 1.0);
+              float tD = clamp(sdRoundBox(p - m * 0.65 - vec2(0.0, 0.006), vec2(0.255, 0.255), 0.095) / bevel, 0.0, 1.0);
+              float tU = clamp(sdRoundBox(p - m * 0.65 + vec2(0.0, 0.006), vec2(0.255, 0.255), 0.095) / bevel, 0.0, 1.0);
+              float hL = sqrt(max(0.0, 1.0 - (1.0 - tL) * (1.0 - tL)));
+              float hR = sqrt(max(0.0, 1.0 - (1.0 - tR) * (1.0 - tR)));
+              float hD = sqrt(max(0.0, 1.0 - (1.0 - tD) * (1.0 - tD)));
+              float hU = sqrt(max(0.0, 1.0 - (1.0 - tU) * (1.0 - tU)));
+              vec3 n = normalize(vec3((hL - hR) * 2.2, (hD - hU) * 2.2, 0.04));
+              vec3 refr = refract(vec3(0.0, 0.0, 1.0), n, 1.0 / 1.5);
+              vec2 off = refr.xy * 0.16;
+              vec2 ab = refr.xy * 0.038;
+              vec3 rc = vec3(
+                backdrop(p + off + ab, t).r,
+                backdrop(p + off, t).g,
+                backdrop(p + off - ab, t).b
+              );
+              float fres = pow(max(0.0, 1.0 - max(0.0, dot(n, vec3(0.0, 0.0, 1.0)))), 1.05);
+              vec2 rDir = normalize(n.xy + vec2(1e-5, 0.0));
+              float dir = pow(abs(dot(rDir, vec2(0.7071, 0.7071))), 4.0);
+              float rim = fres * (0.20 + 0.80 * dir) * 0.92;
+              vec3 lens = mix(rc, u_glowA, 0.12) + vec3(rim);
+              col = mix(col, clamp(lens, 0.0, 1.0), mask);
+            }
+            float vig = 1.0 - smoothstep(0.22, 0.98, length(p * 1.15));
+            col *= mix(0.88, 0.56, u_dark) + mix(0.12, 0.44, u_dark) * vig;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `);
+        if (!prog) return;
         const uTime = gl.getUniformLocation(prog, "u_time");
         const uMouse = gl.getUniformLocation(prog, "u_mouse");
-        const uTint = gl.getUniformLocation(prog, "u_tint");
+        const uDark = gl.getUniformLocation(prog, "u_dark");
+        const uBg = gl.getUniformLocation(prog, "u_bg");
+        const uGlowA = gl.getUniformLocation(prog, "u_glowA");
+        const uGlowB = gl.getUniformLocation(prog, "u_glowB");
 
-        let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5, curTint = [...targetTint], visible = true;
+        const p0 = PALETTES[currentPalKey];
+        let darkV = root.dataset.theme === "light" ? 0 : 1;
+        let bg = [...(darkV > 0.5 ? p0.darkBg : p0.lightBg)];
+        let gA = [...p0.glowA], gB = [...p0.glowB];
+        let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5, visible = true, drawn = false;
+
         if (interactive) {
           const host = canvas.parentElement;
-          const logo = document.getElementById("metal-logo");
+          const lensCard = document.getElementById("hero-lens-card");
           host.addEventListener("pointermove", e => {
             const r = host.getBoundingClientRect();
             tx = (e.clientX - r.left) / r.width;
             ty = 1 - (e.clientY - r.top) / r.height;
-            if (logo && !reduce) logo.style.transform = `translate3d(${(tx - 0.5) * 14}px, ${(0.5 - ty) * 14}px, 0)`;
+            if (lensCard && !reduce) lensCard.style.transform = `translate3d(${(tx - 0.5) * 28}px, ${(0.5 - ty) * 28}px, 0)`;
           });
-          host.addEventListener("pointerleave", () => {
-            tx = 0.5; ty = 0.5;
-            if (logo) logo.style.transform = "";
-          });
+          host.addEventListener("pointerleave", () => { tx = 0.5; ty = 0.5; if (lensCard) lensCard.style.transform = ""; });
         }
-        const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
-        io.observe(canvas);
-
-        let raf = 0;
+        new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
         const start = performance.now();
-        let drawn = false;
         function frame(now) {
           if (visible && !document.hidden) {
-            mx += (tx - mx) * 0.08;
-            my += (ty - my) * 0.08;
-            for (let i = 0; i < 3; i++) curTint[i] += (targetTint[i] - curTint[i]) * 0.08;
+            const pal = PALETTES[currentPalKey];
+            const td = root.dataset.theme === "light" ? 0 : 1;
+            darkV += (td - darkV) * 0.08;
+            lerpVec3(bg, td > 0.5 ? pal.darkBg : pal.lightBg, 0.08);
+            lerpVec3(gA, pal.glowA, 0.08);
+            lerpVec3(gB, pal.glowB, 0.08);
+            mx += (tx - mx) * 0.08; my += (ty - my) * 0.08;
             gl.viewport(0, 0, canvas.width, canvas.height);
-            gl.uniform1f(uTime, reduce ? 1.2 : (now - start) / 1000);
+            gl.uniform1f(uTime, reduce ? 1.4 : (now - start) / 1000);
             gl.uniform2f(uMouse, mx, my);
-            gl.uniform3f(uTint, curTint[0], curTint[1], curTint[2]);
+            gl.uniform1f(uDark, darkV);
+            gl.uniform3f(uBg, bg[0], bg[1], bg[2]);
+            gl.uniform3f(uGlowA, gA[0], gA[1], gA[2]);
+            gl.uniform3f(uGlowB, gB[0], gB[1], gB[2]);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
             if (!drawn) { drawn = true; canvas.style.opacity = "1"; }
           }
-          if (!reduce) raf = requestAnimationFrame(frame);
+          if (!reduce) requestAnimationFrame(frame);
         }
         frame(start);
-        return () => cancelAnimationFrame(raf);
       }
-      mountLiquidMetal(document.getElementById("metal-canvas"), true);
-      mountLiquidMetal(document.getElementById("intro-canvas"), false);
+      mountHeroStage(document.getElementById("metal-canvas"), true);
+      let introMounted = false;
+      function ensureIntroCanvas() {
+        if (introMounted) return;
+        introMounted = true;
+        mountHeroStage(document.getElementById("intro-canvas"), false);
+      }
+      if (root.classList.contains("intro-on")) ensureIntroCanvas();
+
+      // ---------- 01 · REAL WEBGL PORT OF GlassShader.kt (Smooth-Union SDF + Snell + CA + Rim!) ----------
+      const studioVp = document.getElementById("studio-vp");
+      const glassCanvas = document.getElementById("glass-canvas");
+      const sLbl0 = document.getElementById("slbl-0");
+      const sLbl1 = document.getElementById("slbl-1");
+      const sLbl2 = document.getElementById("slbl-2");
+      const swRefract = document.getElementById("sw-refract");
+      const slStr = document.getElementById("g-strength");
+      const slAb = document.getElementById("g-aberr");
+      const slMerge = document.getElementById("g-merge");
+      const slBlur = document.getElementById("g-blur");
+      const studioReadout = document.getElementById("studio-readout");
+      const pulseBtn = document.getElementById("merge-pulse-btn");
+
+      const gState = { enabled: true, strength: 110, aberr: 36, merge: 24, blur: 2, px: 0.5, py: 0.5, tpx: 0.5, tpy: 0.5, pulseT: 0, dragging: false };
+      function syncGlassOutputs() {
+        document.getElementById("og-strength").textContent = String(Math.round(gState.strength));
+        document.getElementById("og-aberr").textContent = String(Math.round(gState.aberr));
+        document.getElementById("og-merge").textContent = `${Math.round(gState.merge)} px`;
+        document.getElementById("og-blur").textContent = `${gState.blur.toFixed(1)} dp`;
+      }
+      swRefract.addEventListener("click", () => {
+        gState.enabled = !gState.enabled;
+        swRefract.setAttribute("aria-checked", String(gState.enabled));
+        tickSound(gState.enabled ? 700 : 420);
+      });
+      slStr.addEventListener("input", () => { gState.strength = +slStr.value; syncGlassOutputs(); });
+      slAb.addEventListener("input", () => { gState.aberr = +slAb.value; syncGlassOutputs(); });
+      slMerge.addEventListener("input", () => { gState.merge = +slMerge.value; syncGlassOutputs(); });
+      slBlur.addEventListener("input", () => { gState.blur = +slBlur.value; syncGlassOutputs(); });
+      pulseBtn.addEventListener("click", () => { gState.pulseT = 1.0; tickSound(720, 0.05, 0.03); twinkleAt(pulseBtn); });
+      syncGlassOutputs();
+
+      (function mountGlassStudio() {
+        const outCtx = glassCanvas.getContext("2d");
+        const glCanvas = document.createElement("canvas");
+        const gl = glCanvas.getContext("webgl", { alpha: false, antialias: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
+        if (!gl || !outCtx) return;
+        const prog = buildProgram(gl, `
+          precision mediump float;
+          varying vec2 v_uv;
+          uniform vec2 u_res;
+          uniform vec2 u_c0;
+          uniform vec2 u_c1;
+          uniform vec2 u_c2;
+          uniform vec2 u_hs0;
+          uniform vec2 u_hs1;
+          uniform vec2 u_hs2;
+          uniform float u_r0;
+          uniform float u_r1;
+          uniform float u_r2;
+          uniform float u_merge;
+          uniform float u_bevel;
+          uniform float u_extrusion;
+          uniform float u_strength;
+          uniform float u_aberr;
+          uniform float u_blur;
+          uniform float u_dark;
+          uniform vec3 u_bg;
+          uniform vec3 u_dot;
+          uniform vec3 u_glowA;
+          uniform vec3 u_glowB;
+          uniform vec3 u_tint0;
+          uniform vec3 u_tint1;
+
+          float sdRoundedRect(vec2 p, vec2 hs, float r) {
+            r = clamp(r, 0.0, min(hs.x, hs.y));
+            vec2 q = abs(p) - hs + r;
+            return -(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r);
+          }
+
+          float smoothUnion(float a, float b, float k) {
+            if (k <= 0.001) return max(a, b);
+            float h = clamp(0.5 + 0.5 * (a - b) / k, 0.0, 1.0);
+            return mix(b, a, h) + k * h * (1.0 - h);
+          }
+
+          float sceneSDF(vec2 pt) {
+            float d0 = sdRoundedRect(pt - u_c0, u_hs0, u_r0);
+            float d1 = sdRoundedRect(pt - u_c1, u_hs1, u_r1);
+            float d2 = sdRoundedRect(pt - u_c2, u_hs2, u_r2);
+            return smoothUnion(smoothUnion(d0, d1, u_merge), d2, u_merge);
+          }
+
+          void sceneSDFTint(vec2 pt, out float dOut, out vec4 tintOut) {
+            float d0 = sdRoundedRect(pt - u_c0, u_hs0, u_r0);
+            float d1 = sdRoundedRect(pt - u_c1, u_hs1, u_r1);
+            float d2 = sdRoundedRect(pt - u_c2, u_hs2, u_r2);
+            float k = u_merge;
+            float h01 = k <= 0.001 ? (d0 > d1 ? 1.0 : 0.0) : clamp(0.5 + 0.5 * (d0 - d1) / k, 0.0, 1.0);
+            vec4 t = mix(vec4(u_tint1, 0.52), vec4(u_tint0, 0.80), h01);
+            float d = smoothUnion(d0, d1, k);
+            float h02 = k <= 0.001 ? (d > d2 ? 1.0 : 0.0) : clamp(0.5 + 0.5 * (d - d2) / k, 0.0, 1.0);
+            tintOut = mix(vec4(u_tint1, 0.54), t, h02);
+            dOut = smoothUnion(d, d2, k);
+          }
+
+          vec3 evalBg(vec2 pt, float blurPx) {
+            vec2 uv = pt / u_res;
+            vec3 col = u_bg;
+            col += u_glowA * (1.0 - smoothstep(0.0, 0.78, length(uv - vec2(0.16, 0.80)))) * mix(0.24, 0.36, u_dark);
+            col += u_glowB * (1.0 - smoothstep(0.0, 0.82, length(uv - vec2(0.84, 0.20)))) * mix(0.20, 0.32, u_dark);
+            vec2 rel = pt - u_res * 0.5;
+            float soft = max(1.0, blurPx * 1.15);
+            float ribbon = 1.0 - smoothstep(8.0, 26.0 + soft, abs(rel.y - sin(rel.x * 0.015) * 38.0));
+            col = mix(col, mix(u_glowA, u_glowB, clamp(uv.x, 0.0, 1.0)), ribbon * mix(0.28, 0.42, u_dark));
+            float stepPx = 28.0;
+            vec2 cell = mod(rel + stepPx * 0.5, stepPx) - stepPx * 0.5;
+            float r = 3.6;
+            float dotAlpha = 1.0 - smoothstep(r - soft * 0.35, r + soft, length(cell));
+            col = mix(col, u_dot, dotAlpha * mix(0.70, 0.82, u_dark));
+            return clamp(col, 0.0, 1.0);
+          }
+
+          float sceneHeight(vec2 pt) {
+            float t = clamp(sceneSDF(pt) / max(1.0, u_bevel), 0.0, 1.0);
+            return u_extrusion * sqrt(max(0.0, 1.0 - (1.0 - t) * (1.0 - t)));
+          }
+
+          void main() {
+            vec2 pt = v_uv * u_res;
+            vec3 bgCol = evalBg(pt, 0.0);
+
+            float dSh = sceneSDF(pt + vec2(0.0, 12.0));
+            float shadow = smoothstep(-34.0, 6.0, dSh) * mix(0.18, 0.42, u_dark);
+            vec3 under = bgCol * (1.0 - shadow);
+
+            float d;
+            vec4 tint;
+            sceneSDFTint(pt, d, tint);
+            float mask = smoothstep(-1.2, 1.2, d);
+            if (mask <= 0.001) {
+              gl_FragColor = vec4(under, 1.0);
+              return;
+            }
+
+            float eps = 2.0;
+            if (d > u_bevel + eps) {
+              vec3 seen = evalBg(pt, u_blur * 2.1);
+              vec3 interior = mix(seen, tint.rgb, tint.a * 0.68);
+              float gleam = clamp((pt.y - u_c1.y) / max(1.0, u_hs1.y * 2.2), 0.0, 1.0) * mix(0.08, 0.05, u_dark);
+              gl_FragColor = vec4(mix(under, clamp(interior + vec3(gleam), 0.0, 1.0), mask), 1.0);
+              return;
+            }
+
+            float hL = sceneHeight(pt - vec2(eps, 0.0));
+            float hR = sceneHeight(pt + vec2(eps, 0.0));
+            float hD = sceneHeight(pt - vec2(0.0, eps));
+            float hU = sceneHeight(pt + vec2(0.0, eps));
+            vec3 n = normalize(vec3(hL - hR, hD - hU, 2.0 * eps));
+            vec3 viewDir = vec3(0.0, 0.0, 1.0);
+            vec3 refracted = refract(viewDir, n, 1.0 / 1.5);
+
+            vec2 offset = refracted.xy * u_strength;
+            vec2 abOffset = refracted.xy * u_aberr;
+            float blur = u_blur * 1.6;
+            float r = evalBg(pt + offset + abOffset, blur).r;
+            float g = evalBg(pt + offset, blur).g;
+            float b = evalBg(pt + offset - abOffset, blur).b;
+            vec3 rc = vec3(r, g, b);
+
+            vec3 tinted = mix(rc, tint.rgb, tint.a * 0.68);
+            float gleam = clamp((pt.y - u_c1.y) / max(1.0, u_hs1.y * 2.2), 0.0, 1.0) * mix(0.08, 0.05, u_dark);
+
+            float fresnel = pow(max(0.0, 1.0 - max(0.0, dot(n, viewDir))), 0.95);
+            vec2 rimDir = normalize(n.xy + vec2(1e-5, 0.0));
+            float axis = dot(rimDir, vec2(0.7071, 0.7071));
+            float directional = pow(abs(axis), 3.6);
+            float rim = fresnel * (0.24 + 0.76 * directional) * mix(0.95, 1.0, u_dark);
+            vec3 lit = clamp(tinted + vec3(gleam + rim * 0.92), 0.0, 1.0);
+
+            gl_FragColor = vec4(mix(under, lit, mask), 1.0);
+          }
+        `);
+        if (!prog) return;
+
+        const U = k => gl.getUniformLocation(prog, k);
+        const uRes = U("u_res"), uC0 = U("u_c0"), uC1 = U("u_c1"), uC2 = U("u_c2");
+        const uHs0 = U("u_hs0"), uHs1 = U("u_hs1"), uHs2 = U("u_hs2");
+        const uR0 = U("u_r0"), uR1 = U("u_r1"), uR2 = U("u_r2");
+        const uMerge = U("u_merge"), uBevel = U("u_bevel"), uExt = U("u_extrusion");
+        const uStr = U("u_strength"), uAb = U("u_aberr"), uBlur = U("u_blur"), uDark = U("u_dark");
+        const uBg = U("u_bg"), uDot = U("u_dot"), uGA = U("u_glowA"), uGB = U("u_glowB");
+        const uT0 = U("u_tint0"), uT1 = U("u_tint1");
+
+        const p0 = PALETTES[currentPalKey];
+        let darkV = root.dataset.theme === "light" ? 0 : 1;
+        let bg = [...(darkV > 0.5 ? p0.darkBg : p0.lightBg)];
+        let dotC = [...(darkV > 0.5 ? p0.glowA : p0.seed)];
+        let gA = [...p0.glowA], gB = [...p0.glowB], t0 = [...(darkV > 0.5 ? p0.glowA : p0.seed)], t1 = [...(darkV > 0.5 ? p0.dCont : p0.lCont)];
+        let visible = true;
+
+        function resizeCanvas() {
+          const r = studioVp.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(300, Math.round(r.width * dpr));
+          const h = Math.max(220, Math.round(r.height * dpr));
+          glassCanvas.width = w; glassCanvas.height = h;
+          glCanvas.width = w; glCanvas.height = h;
+        }
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+
+        studioVp.addEventListener("pointermove", e => {
+          const r = studioVp.getBoundingClientRect();
+          gState.tpx = Math.max(0.16, Math.min(0.84, (e.clientX - r.left) / r.width));
+          gState.tpy = Math.max(0.24, Math.min(0.76, (e.clientY - r.top) / r.height));
+          studioReadout.textContent = `strength ${Math.round(gState.strength)} · ca ${Math.round(gState.aberr)}`;
+        });
+        studioVp.addEventListener("pointerdown", () => { gState.dragging = true; });
+        window.addEventListener("pointerup", () => { gState.dragging = false; });
+        studioVp.addEventListener("pointerleave", () => { gState.tpx = 0.5; gState.tpy = 0.5; gState.dragging = false; });
+
+        new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(studioVp);
+
+        function placeLabel(el, cx, cy, W, H) {
+          el.style.left = `${(cx / W) * 100}%`;
+          el.style.top = `${(1 - cy / H) * 100}%`;
+        }
+
+        function frame() {
+          if (visible && !document.hidden) {
+            const pal = PALETTES[currentPalKey];
+            const td = root.dataset.theme === "light" ? 0 : 1;
+            darkV += (td - darkV) * 0.08;
+            lerpVec3(bg, td > 0.5 ? pal.darkBg : pal.lightBg, 0.08);
+            lerpVec3(dotC, td > 0.5 ? pal.glowA : pal.seed, 0.08);
+            lerpVec3(gA, pal.glowA, 0.08);
+            lerpVec3(gB, pal.glowB, 0.08);
+            lerpVec3(t0, td > 0.5 ? pal.glowA : pal.seed, 0.08);
+            lerpVec3(t1, td > 0.5 ? pal.dCont : pal.lCont, 0.08);
+
+            gState.px += (gState.tpx - gState.px) * 0.14;
+            gState.py += (gState.tpy - gState.py) * 0.14;
+            if (gState.pulseT > 0.002) gState.pulseT = Math.max(0, gState.pulseT - 0.018);
+            const bell = 4 * gState.pulseT * (1 - gState.pulseT);
+
+            const W = glassCanvas.width, H = glassCanvas.height;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const unit = Math.min(W, H) / 380;
+            const hBtn = 38 * unit * (gState.dragging ? 1.08 : 1.0);
+            const midHalfW = Math.min(W * 0.19, 98 * unit);
+            const gapBase = (22 - 22 * bell) * unit;
+            const shiftX = (gState.px - 0.5) * W * 0.22;
+            const shiftY = (0.5 - gState.py) * H * 0.18;
+
+            const c1x = W * 0.5 + shiftX * 0.35;
+            const c1y = H * 0.5 + shiftY * 0.35;
+            const c0x = c1x - midHalfW - hBtn - gapBase + shiftX * 0.30;
+            const c0y = c1y + shiftY * 0.40;
+            const c2x = c1x + midHalfW + hBtn + gapBase - shiftX * 0.16;
+            const c2y = c1y - shiftY * 0.30;
+
+            const activeMerge = (gState.merge + 48 * bell) * dpr;
+            const cornerR = gState.dragging ? 17 * unit : hBtn;
+
+            gl.viewport(0, 0, W, H);
+            gl.uniform2f(uRes, W, H);
+            gl.uniform2f(uC0, c0x, c0y); gl.uniform2f(uC1, c1x, c1y); gl.uniform2f(uC2, c2x, c2y);
+            gl.uniform2f(uHs0, hBtn, hBtn); gl.uniform2f(uHs1, midHalfW, hBtn); gl.uniform2f(uHs2, hBtn, hBtn);
+            gl.uniform1f(uR0, cornerR); gl.uniform1f(uR1, gState.dragging ? 19 * unit : hBtn); gl.uniform1f(uR2, cornerR);
+            gl.uniform1f(uMerge, activeMerge);
+            gl.uniform1f(uBevel, 20 * unit);
+            gl.uniform1f(uExt, 7.8 * unit);
+            gl.uniform1f(uStr, gState.enabled ? gState.strength * dpr * 0.96 : 0.0);
+            gl.uniform1f(uAb, gState.enabled ? gState.aberr * dpr * 0.62 : 0.0);
+            gl.uniform1f(uBlur, gState.blur * dpr);
+            gl.uniform1f(uDark, darkV);
+            gl.uniform3f(uBg, bg[0], bg[1], bg[2]);
+            gl.uniform3f(uDot, dotC[0], dotC[1], dotC[2]);
+            gl.uniform3f(uGA, gA[0], gA[1], gA[2]);
+            gl.uniform3f(uGB, gB[0], gB[1], gB[2]);
+            gl.uniform3f(uT0, t0[0], t0[1], t0[2]);
+            gl.uniform3f(uT1, t1[0], t1[1], t1[2]);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            outCtx.drawImage(glCanvas, 0, 0, W, H);
+
+            placeLabel(sLbl0, c0x, c0y, W, H);
+            placeLabel(sLbl1, c1x, c1y, W, H);
+            placeLabel(sLbl2, c2x, c2y, W, H);
+          }
+          if (!reduce) requestAnimationFrame(frame);
+        }
+        frame();
+      })();
 
       // ---------- Interactive Console ----------
       const cliForm = document.getElementById("cli-form");
@@ -1331,9 +2282,12 @@
         const cmd = raw.trim().toLowerCase();
         tickSound(520, 0.03, 0.025);
         if (cmd === "help" || cmd === "") {
-          printCli(`<span class="ok">commands:</span> apk · verify · providers · mos · specs · theme &lt;teal|green|blue|purple|coral|pink&gt; · light · dark · replay · clear`);
+          printCli(`<span class="ok">commands:</span> glass · apk · verify · providers · mos · specs · theme &lt;green|blue|purple|coral|pink|teal&gt; · light · dark · replay · clear`);
+        } else if (cmd === "glass") {
+          printCli(`<span class="ok">glass studio:</span> opening live GLSL refraction &amp; gooey merge lab → #glass`);
+          location.hash = "#glass";
         } else if (cmd === "apk") {
-          printCli(`<span class="ok">v1.0.0 CI debug APKs:</span> arm64-v8a (65.9 MiB) · universal (74.9 MiB) · armeabi-v7a (65.3 MiB) · x86 (66.3 MiB) → scrolling to #downloads`);
+          printCli(`<span class="ok">v1.0.0 CI debug APKs:</span> arm64-v8a (65.9 MiB) · universal (74.9 MiB) · armeabi-v7a (65.3 MiB) · x86 (66.3 MiB) → #downloads`);
           location.hash = "#downloads";
         } else if (cmd === "verify") {
           const s = `curl -LO https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt --ignore-missing`;
@@ -1348,13 +2302,10 @@
           printCli(`<span class="ok">package:</span> com.vers.call · v1.0.0 · API 28–36 · Kotlin 2.3.20 · PJSIP · verscall-core 0.1.0 · 183/183 JVM tests · MIT`);
         } else if (cmd.startsWith("theme ")) {
           const p = cmd.split(/\s+/)[1];
-          if (palRGB[p]) { setPalette(p); printCli(`<span class="ok">glass palette →</span> ${p}`); }
-          else printCli(`<span class="dim">unknown palette:</span> try teal, green, blue, purple, coral, or pink`);
+          if (PALETTES[p]) { setPalette(p, cliForm); printCli(`<span class="ok">glass palette →</span> ${p}`); }
+          else printCli(`<span class="dim">unknown palette:</span> try green, blue, purple, coral, pink, or teal`);
         } else if (cmd === "light" || cmd === "dark") {
-          root.dataset.theme = cmd;
-          if (metaColor) metaColor.content = cmd === "light" ? "#fbfbfa" : "#0b0e11";
-          try { localStorage.setItem("verscall-theme", cmd); } catch {}
-          printCli(`<span class="ok">theme →</span> ${cmd}`);
+          setTheme(cmd); printCli(`<span class="ok">theme →</span> ${cmd}`);
         } else if (cmd === "replay") {
           playIntro();
         } else if (cmd === "clear") {
@@ -1368,7 +2319,7 @@
         cliInput.value = btn.dataset.cmd; runCmd(btn.dataset.cmd);
       }));
 
-      // ---------- Rotary Hardware Dial (reverse-engineered LogoDial mechanics) ----------
+      // ---------- 02 · Rotary Hardware Dial ----------
       const dialItems = [
         { tag: "PROVIDER", name: "JioFiber",      detail: "Automatic router discovery over Wi-Fi, then permanent one-time OTP registration or temporary no-OTP mode that renews itself." },
         { tag: "PROVIDER", name: "AirFiber",      detail: "Auto-discovers AirFiber gateways on your LAN and handles multi-line registration with automatic duplicate cleanup." },
@@ -1390,8 +2341,7 @@
         const el = document.createElement("span");
         el.className = "dial-label" + (i === 0 ? " active" : "");
         el.textContent = it.name;
-        const angle = i * stepDeg;
-        el.style.transform = `rotate(${angle}deg) translateY(-${RADIUS}px) translate(-50%, -50%)`;
+        el.style.transform = `rotate(${i * stepDeg}deg) translateY(-${RADIUS}px) translate(-50%, -50%)`;
         el.addEventListener("click", () => snapDial(i));
         wheel.appendChild(el);
         return el;
@@ -1412,7 +2362,6 @@
       function snapDial(i) {
         const norm = ((i % dialItems.length) + dialItems.length) % dialItems.length;
         targetRot = -norm * stepDeg;
-        // Choose shortest rotational path
         while (targetRot - dialRot > 180) targetRot -= 360;
         while (targetRot - dialRot < -180) targetRot += 360;
         updateDialReadout(norm);
@@ -1440,8 +2389,7 @@
       window.addEventListener("pointerup", () => {
         if (dragX === null) return;
         dragX = null;
-        const nearest = Math.round(-targetRot / stepDeg);
-        snapDial(nearest);
+        snapDial(Math.round(-targetRot / stepDeg));
       });
       dialStage.addEventListener("wheel", e => {
         if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !e.shiftKey) return;
@@ -1456,7 +2404,7 @@
       document.getElementById("dial-prev").addEventListener("click", () => snapDial(dialIdx - 1));
       document.getElementById("dial-next").addEventListener("click", () => snapDial(dialIdx + 1));
 
-      // ---------- Glass Carousel (swipe drag + wheel debounce + 300ms stagger) ----------
+      // ---------- 03 · Pointer-Draggable Glass Carousel ----------
       const screens = [
         { tag: "ONBOARDING",   src: "assets/screenshots/phone/01-welcome-glass.png",    title: "Welcome, Glass Themes & App Lock",  desc: "On first launch, one compact popup lets you pick from six liquid-glass palettes, toggle dark or light mode, enable the optional refraction shader, and lock the app with a 4-digit salted SHA-256 PIN.", chips: ["6 live palettes", "SHA-256 App Lock", "0.0% idle CPU"] },
         { tag: "PROVISIONING", src: "assets/screenshots/phone/02-providers-popup.png",  title: "Inline Provider Setup Popup",       desc: "Choose JioFiber/AirFiber automatic router discovery, Airtel Xstream Fiber, BSNL Bharat Fibre, or any generic SIP/PBX right inside onboarding.", chips: ["JioFiber & AirFiber", "Airtel & BSNL", "Generic SIP / PBX"] },
@@ -1531,7 +2479,7 @@
       document.getElementById("lb-close").addEventListener("click", () => lb.close());
       lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
 
-      // ---------- Exact Rust E-Model MOS Calculator ----------
+      // ---------- 04 · Exact Rust E-Model MOS Calculator ----------
       const sLoss = document.getElementById("s-loss"), sJit = document.getElementById("s-jit"), sRtt = document.getElementById("s-rtt");
       const CIRC = 2 * Math.PI * 42;
       function updateMos() {
@@ -1549,9 +2497,9 @@
         document.getElementById("mos-num").textContent = mos.toFixed(2);
         const arc = document.getElementById("mos-arc");
         arc.style.strokeDashoffset = String(CIRC * (1 - (mos - 1) / 3.5));
-        let lbl = "Poor call quality", col = "#f87171";
+        let lbl = "Poor call quality", col = "#ff5c6c";
         if (mos >= 3.4) { lbl = mos >= 4 ? "Excellent call quality" : "Good call quality"; col = "var(--accent)"; }
-        else if (mos >= 2.6) { lbl = "Fair — noticeable delay"; col = "#fbbf24"; }
+        else if (mos >= 2.6) { lbl = "Fair — noticeable delay"; col = "#f59e0b"; }
         arc.style.stroke = col;
         document.getElementById("mos-lbl").textContent = lbl;
         document.getElementById("mos-sum").textContent = `R-factor ${Math.max(0, r).toFixed(1)} · One-way delay ${Math.round(delay)} ms · Loss ${lp.toFixed(1)}%.`;
@@ -1559,12 +2507,13 @@
       [sLoss, sJit, sRtt].forEach(el => el.addEventListener("input", updateMos));
       updateMos();
 
-      // ---------- SHA-256 Copy ----------
+      // ---------- 05 · SHA-256 Copy ----------
       document.querySelectorAll(".sha-btn").forEach(btn => {
         const orig = btn.textContent;
         btn.addEventListener("click", async () => {
           try { await navigator.clipboard.writeText(btn.dataset.hash); btn.textContent = "Copied full SHA-256"; }
           catch { btn.textContent = "See SHA256SUMS.txt"; }
+          twinkleAt(btn);
           tickSound(720, 0.03, 0.02);
           setTimeout(() => btn.textContent = orig, 1600);
         });
