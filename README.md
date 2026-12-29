@@ -38,7 +38,7 @@
 | :--- | :--- |
 | **App Name** | VersCall |
 | **Package ID (`applicationId`)** | `com.vers.call` |
-| **Version** | `1.0.1` (`versionCode = 2`) |
+| **Version** | `1.0.2` (`versionCode = 3`) |
 | **Android Support** | Android 9.0+ (`minSdk = 28`, `compileSdk` / `targetSdk = 36`) |
 | **UI Stack** | Kotlin `2.3.20` · Jetpack Compose BOM `2024.12.01` · Material 3 `1.3.1` |
 | **Native Cores** | `libpjsua2.so` (PJSIP) + `libverscall_core.so` (`verscall-core 0.1.0`, Rust) |
@@ -51,24 +51,24 @@
 
 ## Download & Install
 
-Prebuilt APKs for **v1.0.1** are published on [GitHub Releases](https://github.com/07essi/VersCall/releases/tag/v1.0.1) and verified with [`SHA256SUMS.txt`](https://github.com/07essi/VersCall/releases/download/v1.0.1/SHA256SUMS.txt):
+Prebuilt APKs for **v1.0.2** are published on [GitHub Releases](https://github.com/07essi/VersCall/releases/tag/v1.0.2) and verified with [`SHA256SUMS.txt`](https://github.com/07essi/VersCall/releases/download/v1.0.2/SHA256SUMS.txt):
 
 | Build | Size | Direct download | SHA-256 |
 | :--- | :---: | :--- | :--- |
-| **arm64-v8a** *(recommended)* | 66.0 MiB | [VersCall-v1.0.1-arm64-v8a-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.1/VersCall-v1.0.1-arm64-v8a-debug.apk) | `57b936198425ca0724f0128de0669f08f0c7e157b1adcb19f1dee466d6e1db77` |
-| **Universal** *(if unsure)* | 75.0 MiB | [VersCall-v1.0.1-universal-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.1/VersCall-v1.0.1-universal-debug.apk) | `e46340dc9d1f308acb446a35a56348e68736dec994519f4efa4630c314648fb8` |
-| **armeabi-v7a** *(older 32-bit)* | 65.4 MiB | [VersCall-v1.0.1-armeabi-v7a-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.1/VersCall-v1.0.1-armeabi-v7a-debug.apk) | `0e39daf599f1174fe9afd09eff2d2f0a5178959a35cecf8d86090de33aeded08` |
-| **x86** *(emulators & x86)* | 66.4 MiB | [VersCall-v1.0.1-x86-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.1/VersCall-v1.0.1-x86-debug.apk) | `0715ec3a3bb63d6c1986be89f895bcd59e023f71b47500f5b8a24eb8cbe343c6` |
+| **arm64-v8a** *(recommended)* | 66.0 MiB | [VersCall-v1.0.2-arm64-v8a-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-arm64-v8a-debug.apk) | `53eac75d1e8c811c592b051d1e512bf41ca67b0965b7c71a2b52d60a790693f5` |
+| **Universal** *(if unsure)* | 75.0 MiB | [VersCall-v1.0.2-universal-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-universal-debug.apk) | `8210cdbc07033ff1f4834564a9b3b6a6c7771fa3f020e695c38ceae77fb0fdcd` |
+| **armeabi-v7a** *(older 32-bit)* | 65.4 MiB | [VersCall-v1.0.2-armeabi-v7a-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-armeabi-v7a-debug.apk) | `28a41b31f3248cee73c6c5040d98e83b1dffa80af23ad8390b3cfc94352b3ef3` |
+| **x86** *(emulators & x86)* | 66.4 MiB | [VersCall-v1.0.2-x86-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-x86-debug.apk) | `4bf7f08e9d452ee211bf2fbd7cd6c141e2bf030c6776b2711c68a83ddd1def77` |
 
 1. Download the APK matching your device (`arm64-v8a` for most modern phones, or **Universal** if unsure).
-2. Optionally verify its checksum against [`SHA256SUMS.txt`](https://github.com/07essi/VersCall/releases/download/v1.0.1/SHA256SUMS.txt):
+2. Optionally verify its checksum against [`SHA256SUMS.txt`](https://github.com/07essi/VersCall/releases/download/v1.0.2/SHA256SUMS.txt):
    ```bash
    sha256sum -c SHA256SUMS.txt --ignore-missing
    ```
 3. Install the APK, open VersCall, pick your liquid-glass theme, and optionally enable the 4-digit **App Lock**.
 4. Connect your line from **Accounts** — JioFiber/AirFiber auto-discovery, Airtel, BSNL, or a manual SIP account.
 
-> **Release build note:** All four `VersCall-v1.0.1-<abi>-debug.apk` files are built automatically from clean source by [`.github/workflows/release.yml`](.github/workflows/release.yml) (`184` tests green) and verified in `SHA256SUMS.txt`. Signed `-release.apk` builds publish automatically when keystore secrets are configured.
+> **Release build note:** All four `VersCall-v1.0.2-<abi>-debug.apk` files are built automatically from clean source by [`.github/workflows/release.yml`](.github/workflows/release.yml) (`184` tests green) and verified in `SHA256SUMS.txt`. Signed `-release.apk` builds publish automatically when keystore secrets are configured.
 
 Full demo video with sound: [verscall-demo-user-final.mp4](verscall-demo-user-final.mp4)
 
@@ -166,7 +166,7 @@ VersCall only requests permissions required for VoIP calling, contacts, local ro
 No. VersCall is an independent community project and is not affiliated with any telecom provider.
 
 **What is the Android package ID?**  
-`com.vers.call` (`v1.0.1`).
+`com.vers.call` (`v1.0.2`).
 
 **Which APK should I download?**  
 `arm64-v8a` works on most modern Android phones. Pick **Universal** if you are unsure.
@@ -178,7 +178,7 @@ Only for permanent registration. Temporary no-OTP mode works without an OTP and 
 Locally on your device (`android:allowBackup="false"`). VersCall does not upload your SIP credentials to any VersCall server.
 
 **Why might Android show an "unverified app" / unknown source warning on sideload?**  
-Sideloaded community debug APKs are not distributed through Google Play. You can verify the APK checksum against [`SHA256SUMS.txt`](https://github.com/07essi/VersCall/releases/download/v1.0.1/SHA256SUMS.txt) or build and sign VersCall yourself from this repository.
+Sideloaded community debug APKs are not distributed through Google Play. You can verify the APK checksum against [`SHA256SUMS.txt`](https://github.com/07essi/VersCall/releases/download/v1.0.2/SHA256SUMS.txt) or build and sign VersCall yourself from this repository.
 
 ## License
 
