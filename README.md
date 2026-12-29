@@ -68,3 +68,5 @@ VersCall is released under the MIT License — see [LICENSE](LICENSE). Provider 
 
 ## Credits
 VersCall is created and maintained by Sanchit Sharma (@07essi).
+
+Built with help from Claude (Anthropic) and Alya.
