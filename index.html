@@ -1,1141 +1,1436 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-palette="emerald">
+<html lang="en" data-theme="light" data-palette="teal">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VersCall — Your Fiber Landline, Alive in Liquid Glass</title>
-  <meta name="description" content="Try VersCall live in your browser. Interactive liquid-glass dialer with real DTMF tones, JioFiber/AirFiber/Airtel/BSNL/SIP support, native Rust diagnostics, and Android Telecom integration." />
-  <meta name="theme-color" content="#040406" id="meta-theme-color" />
+  <title>VersCall — Your fiber landline, in your pocket</title>
+  <meta name="description" content="Open-source Android VoIP & HD video calling for JioFiber, AirFiber, Airtel, BSNL, and any SIP line. Built with Kotlin, Jetpack Compose, PJSIP, and Rust." />
+  <meta name="theme-color" content="#EBF6F4" id="meta-theme-color" />
   <link rel="canonical" href="https://07essi.github.io/VersCall/" />
   <link rel="icon" href="logo.png" type="image/png" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="VersCall" />
-  <meta property="og:title" content="VersCall — Alive in Liquid Glass" />
-  <meta property="og:description" content="Press real liquid-glass keys, hear real DTMF tones, simulate an HD PJSIP call, spin the hardware stack dial, and download VersCall v1.0.2." />
+  <meta property="og:title" content="VersCall — Your fiber landline, in your pocket" />
+  <meta property="og:description" content="Expressive Material 3 & liquid-glass Android calling for JioFiber, AirFiber, Airtel, BSNL, and generic SIP. v1.0.2 · MIT open source." />
   <meta property="og:url" content="https://07essi.github.io/VersCall/" />
-  <meta property="og:image" content="https://07essi.github.io/VersCall/logo.png" />
+  <meta property="og:image" content="https://07essi.github.io/VersCall/assets/screenshots/phone/04-dial-light.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="VersCall — Alive in Liquid Glass" />
+  <meta name="twitter:title" content="VersCall — Your fiber landline, in your pocket" />
   <meta name="twitter:description" content="com.vers.call v1.0.2 · JioFiber, AirFiber, Airtel, BSNL &amp; any SIP · MIT open source." />
-  <meta name="twitter:image" content="https://07essi.github.io/VersCall/logo.png" />
+  <meta name="twitter:image" content="https://07essi.github.io/VersCall/assets/screenshots/phone/04-dial-light.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" />
 
   <script>
     (() => {
-      const d = document.documentElement;
+      const root = document.documentElement;
       try {
         const t = localStorage.getItem("verscall-theme");
-        if (t === "light" || t === "dark") d.dataset.theme = t;
+        if (t === "light" || t === "dark") root.dataset.theme = t;
         const p = localStorage.getItem("verscall-palette");
-        if (["emerald","blue","purple","coral","pink","teal"].includes(p)) d.dataset.palette = p;
+        if (["emerald", "ocean", "aurora", "amber", "rose", "teal"].includes(p)) {
+          root.dataset.palette = p;
+        }
       } catch {}
-      const mc = document.getElementById("meta-theme-color");
-      if (mc) mc.content = d.dataset.theme === "light" ? "#f6f6f9" : "#040406";
     })();
   </script>
 
   <style>
     /* =====================================================================
-       VERSCALL v1.0.2 — LIVING LIQUID GLASS EXPERIENCE
-       Live interactive DTMF dialer + floating chrome Pulse orb +
-       scroll-scrubbed 3D glass stage + fanned card deck + rotary dial
+       VERSCALL v1.0.2 — MATCHING THE REAL APP (Material 3 Expressive + DotGrid)
+       Exact GlassSeedPalette tokens mirrored from ui/glass/GlassMotion.kt
        ===================================================================== */
     :root {
-      color-scheme: dark;
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
-      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
-
-      --canvas: #040406;
-      --elev: rgba(20, 20, 26, 0.66);
-      --elev-solid: #101014;
-      --glass: rgba(255, 255, 255, 0.068);
-      --glass-hi: rgba(255, 255, 255, 0.13);
-      --rim-t: rgba(255, 255, 255, 0.30);
-      --rim-s: rgba(255, 255, 255, 0.11);
-      --rim-b: rgba(255, 255, 255, 0.06);
-      --hair: rgba(255, 255, 255, 0.10);
-      --ink: #f5f5f8;
-      --ink-2: #a0a0aa;
-      --ink-3: #6c6c75;
-      --cta-bg: #f5f5f8;
-      --cta-fg: #040406;
-      --shadow: 0 36px 90px rgba(0, 0, 0, 0.68);
-
-      --accent: #34d399;
-      --accent-2: #22d3ee;
-      --accent-ink: #032116;
-      --glow-1: rgba(52, 211, 153, 0.36);
-      --glow-2: rgba(34, 211, 238, 0.24);
+      --font-sans: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --spring: cubic-bezier(0.34, 1.42, 0.64, 1);
       --wrap: 1180px;
-    }
 
-    :root[data-theme="light"] {
+      /* Light defaults (Teal seed matching app screenshots) */
       color-scheme: light;
-      --canvas: #f6f6f9;
-      --elev: rgba(255, 255, 255, 0.72);
-      --elev-solid: #ffffff;
-      --glass: rgba(255, 255, 255, 0.62);
-      --glass-hi: rgba(255, 255, 255, 0.88);
-      --rim-t: rgba(255, 255, 255, 0.98);
-      --rim-s: rgba(0, 0, 0, 0.08);
-      --rim-b: rgba(0, 0, 0, 0.05);
-      --hair: rgba(0, 0, 0, 0.09);
-      --ink: #111114;
-      --ink-2: #55555f;
-      --ink-3: #83838d;
-      --cta-bg: #111114;
-      --cta-fg: #ffffff;
-      --shadow: 0 30px 76px rgba(10, 12, 20, 0.14);
+      --bg: #EBF6F4;
+      --card: #FFFFFF;
+      --card-soft: rgba(255, 255, 255, 0.84);
+      --container: #BCEEE8;
+      --on-container: #003731;
+      --primary: #007A6E;
+      --on-primary: #FFFFFF;
+      --glow-a: rgba(0, 150, 136, 0.20);
+      --glow-b: rgba(77, 208, 225, 0.16);
+      --dot: rgba(0, 150, 136, 0.24);
+      --ink: #14181F;
+      --ink-2: #3F4B56;
+      --ink-3: #5C6773;
+      --glass-bg: rgba(188, 238, 232, 0.68);
+      --glass-hi: rgba(255, 255, 255, 0.90);
+      --hair: rgba(0, 55, 49, 0.10);
+      --shadow: 0 22px 54px rgba(0, 55, 49, 0.10);
+      --shadow-lg: 0 36px 86px rgba(0, 38, 34, 0.18);
+      --phone-frame: linear-gradient(155deg, #273235 0%, #101517 48%, #1d2629 100%);
+      --badge-ok: #059669;
     }
 
-    :root[data-palette="emerald"] { --accent:#34d399; --accent-2:#22d3ee; --accent-ink:#032116; --glow-1:rgba(52,211,153,.36); --glow-2:rgba(34,211,238,.24); }
-    :root[data-palette="blue"]    { --accent:#4da3ff; --accent-2:#818cf8; --accent-ink:#04152a; --glow-1:rgba(77,163,255,.38); --glow-2:rgba(129,140,248,.24); }
-    :root[data-palette="purple"]  { --accent:#c084fc; --accent-2:#f472b6; --accent-ink:#1c0730; --glow-1:rgba(192,132,252,.38); --glow-2:rgba(244,114,182,.26); }
-    :root[data-palette="coral"]   { --accent:#fb923c; --accent-2:#fb7185; --accent-ink:#2c0c04; --glow-1:rgba(251,146,60,.38); --glow-2:rgba(251,113,133,.26); }
-    :root[data-palette="pink"]    { --accent:#f472b6; --accent-2:#a78bfa; --accent-ink:#2b0518; --glow-1:rgba(244,114,182,.38); --glow-2:rgba(167,139,250,.26); }
-    :root[data-palette="teal"]    { --accent:#2dd4bf; --accent-2:#38bdf8; --accent-ink:#02221e; --glow-1:rgba(45,212,191,.36); --glow-2:rgba(56,189,248,.24); }
+    /* 6 exact app palettes — LIGHT (high contrast >= 4.5:1 for --primary text/buttons) */
+    :root[data-theme="light"][data-palette="emerald"] {
+      --bg:#EEF7EE; --container:#B7F0B9; --on-container:#0A3812; --primary:#256A29;
+      --glow-a:rgba(76,175,80,.20); --glow-b:rgba(38,166,154,.16); --dot:rgba(46,125,50,.22);
+      --glass-bg:rgba(183,240,185,.68); --hair:rgba(10,56,18,.10); --shadow:0 22px 54px rgba(10,56,18,.09);
+    }
+    :root[data-theme="light"][data-palette="ocean"] {
+      --bg:#EDF2FC; --container:#D2E2FF; --on-container:#0C2A62; --primary:#2F5CC0;
+      --glow-a:rgba(63,111,216,.20); --glow-b:rgba(79,195,247,.16); --dot:rgba(63,111,216,.22);
+      --glass-bg:rgba(210,226,255,.72); --hair:rgba(12,42,98,.10); --shadow:0 22px 54px rgba(12,42,98,.09);
+    }
+    :root[data-theme="light"][data-palette="aurora"] {
+      --bg:#F3EEFA; --container:#E4D6FF; --on-container:#2D1260; --primary:#6742A8;
+      --glow-a:rgba(126,87,194,.20); --glow-b:rgba(186,104,200,.16); --dot:rgba(126,87,194,.22);
+      --glass-bg:rgba(228,214,255,.72); --hair:rgba(45,18,96,.10); --shadow:0 22px 54px rgba(45,18,96,.09);
+    }
+    :root[data-theme="light"][data-palette="amber"] {
+      --bg:#FFF1EC; --container:#FFD8CB; --on-container:#5A1905; --primary:#C94920;
+      --glow-a:rgba(255,112,67,.20); --glow-b:rgba(255,183,77,.18); --dot:rgba(230,90,46,.22);
+      --glass-bg:rgba(255,216,203,.72); --hair:rgba(90,25,5,.10); --shadow:0 22px 54px rgba(90,25,5,.09);
+    }
+    :root[data-theme="light"][data-palette="rose"] {
+      --bg:#FCEEF3; --container:#FFD6E5; --on-container:#5B082A; --primary:#C21552;
+      --glow-a:rgba(233,30,99,.18); --glow-b:rgba(240,98,146,.15); --dot:rgba(233,30,99,.22);
+      --glass-bg:rgba(255,214,229,.72); --hair:rgba(91,8,42,.10); --shadow:0 22px 54px rgba(91,8,42,.09);
+    }
+    :root[data-theme="light"][data-palette="teal"] {
+      --bg:#EBF6F4; --container:#BCEEE8; --on-container:#003731; --primary:#007A6E;
+      --glow-a:rgba(0,150,136,.20); --glow-b:rgba(77,208,225,.16); --dot:rgba(0,150,136,.24);
+      --glass-bg:rgba(188,238,232,.68); --hair:rgba(0,55,49,.10); --shadow:0 22px 54px rgba(0,55,49,.10);
+    }
 
-    :root[data-theme="light"][data-palette="emerald"] { --accent:#059669; --accent-2:#0284c7; --accent-ink:#fff; --glow-1:rgba(16,185,129,.22); --glow-2:rgba(14,165,233,.16); }
-    :root[data-theme="light"][data-palette="blue"]    { --accent:#2563eb; --accent-2:#4f46e5; --accent-ink:#fff; --glow-1:rgba(37,99,235,.22); --glow-2:rgba(99,102,241,.16); }
-    :root[data-theme="light"][data-palette="purple"]  { --accent:#7c3aed; --accent-2:#db2777; --accent-ink:#fff; --glow-1:rgba(124,58,237,.22); --glow-2:rgba(219,39,119,.16); }
-    :root[data-theme="light"][data-palette="coral"]   { --accent:#ea580c; --accent-2:#e11d48; --accent-ink:#fff; --glow-1:rgba(234,88,12,.22); --glow-2:rgba(244,63,94,.16); }
-    :root[data-theme="light"][data-palette="pink"]    { --accent:#db2777; --accent-2:#7c3aed; --accent-ink:#fff; --glow-1:rgba(219,39,119,.22); --glow-2:rgba(124,58,237,.16); }
-    :root[data-theme="light"][data-palette="teal"]    { --accent:#0d9488; --accent-2:#0284c7; --accent-ink:#fff; --glow-1:rgba(13,148,136,.22); --glow-2:rgba(2,132,199,.16); }
+    /* 6 exact app palettes — DARK */
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0B1F1D;
+      --card: #122C29;
+      --card-soft: rgba(18, 44, 41, 0.88);
+      --container: #00574F;
+      --on-container: #BDF5EE;
+      --primary: #00A595;
+      --on-primary: #04221E;
+      --glow-a: rgba(0, 150, 136, 0.28);
+      --glow-b: rgba(77, 208, 225, 0.18);
+      --dot: rgba(0, 196, 178, 0.30);
+      --ink: #F4F7F7;
+      --ink-2: #B9C8C7;
+      --ink-3: #8FA3A2;
+      --glass-bg: rgba(0, 87, 79, 0.64);
+      --glass-hi: rgba(255, 255, 255, 0.24);
+      --hair: rgba(255, 255, 255, 0.10);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.44);
+      --shadow-lg: 0 40px 96px rgba(0, 0, 0, 0.62);
+      --phone-frame: linear-gradient(155deg, rgba(255,255,255,0.28) 0%, #162222 36%, #090e0e 100%);
+      --badge-ok: #34D399;
+    }
+    :root[data-theme="dark"][data-palette="emerald"] {
+      --bg:#0D1F11; --card:#162C1B; --card-soft:rgba(22,44,27,.88); --container:#1F5428; --on-container:#C8F7CC; --primary:#56C15B; --on-primary:#07240A;
+      --glow-a:rgba(76,175,80,.28); --glow-b:rgba(38,166,154,.18); --dot:rgba(76,175,80,.30); --glass-bg:rgba(31,84,40,.64);
+    }
+    :root[data-theme="dark"][data-palette="ocean"] {
+      --bg:#0E162B; --card:#17233F; --card-soft:rgba(23,35,63,.88); --container:#224285; --on-container:#D8E6FF; --primary:#5C8DF6; --on-primary:#061430;
+      --glow-a:rgba(63,111,216,.30); --glow-b:rgba(79,195,247,.18); --dot:rgba(92,141,246,.30); --glass-bg:rgba(34,66,133,.66);
+    }
+    :root[data-theme="dark"][data-palette="aurora"] {
+      --bg:#171029; --card:#22183A; --card-soft:rgba(34,24,58,.88); --container:#4A2E7E; --on-container:#EBDDFF; --primary:#A882EE; --on-primary:#190B33;
+      --glow-a:rgba(126,87,194,.32); --glow-b:rgba(186,104,200,.20); --dot:rgba(168,130,238,.30); --glass-bg:rgba(74,46,126,.66);
+    }
+    :root[data-theme="dark"][data-palette="amber"] {
+      --bg:#26120D; --card:#351B14; --card-soft:rgba(53,27,20,.88); --container:#7A2B14; --on-container:#FFDBD0; --primary:#FF845B; --on-primary:#2B0C03;
+      --glow-a:rgba(255,112,67,.30); --glow-b:rgba(255,183,77,.20); --dot:rgba(255,132,91,.30); --glass-bg:rgba(122,43,20,.64);
+    }
+    :root[data-theme="dark"][data-palette="rose"] {
+      --bg:#240F1A; --card:#321625; --card-soft:rgba(50,22,37,.88); --container:#7B1641; --on-container:#FFD9E7; --primary:#F45B90; --on-primary:#2E0414;
+      --glow-a:rgba(233,30,99,.28); --glow-b:rgba(240,98,146,.18); --dot:rgba(244,91,144,.30); --glass-bg:rgba(123,22,65,.64);
+    }
+    :root[data-theme="dark"][data-palette="teal"] {
+      --bg:#0B1F1D; --card:#122C29; --card-soft:rgba(18,44,41,.88); --container:#00574F; --on-container:#BDF5EE; --primary:#00A595; --on-primary:#04221E;
+      --glow-a:rgba(0,150,136,.28); --glow-b:rgba(77,208,225,.18); --dot:rgba(0,196,178,.30); --glass-bg:rgba(0,87,79,.64);
+    }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
     body {
-      background: var(--canvas); color: var(--ink);
-      line-height: 1.5; overflow-x: hidden;
-      transition: background 420ms var(--ease), color 420ms var(--ease);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background-color 320ms var(--ease), color 280ms var(--ease);
     }
+
+    /* Authentic VersCall DotGrid + Gentle Corner Glows (static, 0% idle CPU) */
+    .dot-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--glow-a), transparent 48%),
+        radial-gradient(circle at 88% 86%, var(--glow-b), transparent 52%),
+        radial-gradient(circle, var(--dot) 2px, transparent 2.15px);
+      background-size: 100% 100%, 100% 100%, 28px 28px;
+      background-position: 0 0, 0 0, center center;
+    }
+
     a { color: inherit; text-decoration: none; }
-    button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
-    img, video { max-width: 100%; display: block; }
-    code { font-family: var(--font-mono); font-size: 0.85em; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 999px; }
-    ::selection { background: var(--glow-1); color: var(--ink); }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    img, video { display: block; max-width: 100%; }
+    code { font-family: var(--font-mono); font-size: 0.88em; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    .wrap { width: min(var(--wrap), calc(100% - 2rem)); margin-inline: auto; }
 
-    .wrap { width: min(var(--wrap), calc(100% - 2.4rem)); margin-inline: auto; }
-
-    /* Dynamic Pointer Spotlight Ambient Glow (subtle, alive, zero noise!) */
-    .cursor-aura {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background:
-        radial-gradient(640px circle at var(--mx, 62%) var(--my, 38%), var(--glow-1), transparent 58%),
-        radial-gradient(560px circle at calc(100% - var(--mx, 62%)) calc(100% - var(--my, 38%)), var(--glow-2), transparent 64%);
-      opacity: 0.62;
-      transition: background 420ms var(--ease);
+    /* Glass Pill & Tonal Card Primitives (mirrors VersGlassKit.kt) */
+    .glass-pill {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: inset 0 1px 0 var(--glass-hi), 0 16px 38px rgba(0, 0, 0, 0.14);
+      border-radius: 999px;
+      transition: background 280ms var(--ease), box-shadow 280ms var(--ease);
     }
-    :root[data-theme="light"] .cursor-aura { opacity: 0.72; }
+    .surface-card {
+      background: var(--card-soft);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      transition: background 280ms var(--ease), box-shadow 280ms var(--ease), transform 240ms var(--ease);
+    }
 
-    /* Scroll Progress Hairline */
-    .progress-bar {
-      position: fixed; top: 0; left: 0; height: 2px; width: 100%; z-index: 150;
-      transform-origin: 0 50%; transform: scaleX(0);
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 12px var(--accent);
+    /* ---------- Top Floating Glass Navigation ---------- */
+    .nav-wrap {
+      position: fixed;
+      inset-inline: 0;
+      top: 14px;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      padding-inline: 16px;
       pointer-events: none;
     }
-
-    /* Optical Glass Surface */
-    .liq {
-      background: var(--glass);
-      backdrop-filter: blur(26px) saturate(190%);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
-      box-shadow:
-        inset 0 1px 0 var(--rim-t),
-        inset 0 -0.5px 0 var(--rim-b),
-        0 0 0 0.5px var(--rim-s),
-        0 18px 48px rgba(0, 0, 0, 0.24);
-      transition: background 300ms var(--ease), box-shadow 300ms var(--ease), transform 240ms var(--spring);
-    }
-    :root[data-theme="light"] .liq {
-      box-shadow:
-        inset 0 1.5px 0 var(--rim-t),
-        inset 0 -0.5px 0 var(--rim-b),
-        0 0 0 0.5px var(--rim-s),
-        0 14px 36px rgba(0, 0, 0, 0.08);
-    }
-
-    /* ---------- Floating Liquid-Glass Navbar ---------- */
-    .nav-wrap {
-      position: fixed; inset-inline: 0; top: 0; z-index: 120;
-      display: flex; justify-content: center; padding: 14px 16px 0; pointer-events: none;
-    }
-    .nav-pill {
+    .nav-bar {
       pointer-events: auto;
-      display: flex; align-items: center; gap: 4px;
-      height: 52px; padding: 0 6px 0 8px; border-radius: 999px;
-      background: rgba(14, 14, 18, 0.64);
-      backdrop-filter: blur(30px) saturate(190%); -webkit-backdrop-filter: blur(30px) saturate(190%);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 0 0 0.5px rgba(255,255,255,0.12), 0 18px 44px rgba(0,0,0,0.42);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 56px;
+      padding: 6px 8px 6px 10px;
+      max-width: 820px;
+      width: auto;
     }
-    :root[data-theme="light"] .nav-pill {
-      background: rgba(255,255,255,0.74);
-      box-shadow: inset 0 1.5px 0 #fff, 0 0 0 0.5px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.08);
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 10px 0 2px;
+      font-weight: 700;
+      font-size: 15.5px;
+      letter-spacing: -0.02em;
+      color: var(--on-container);
+      white-space: nowrap;
     }
-    .nav-brand { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 4px; font-weight: 700; font-size: 14px; letter-spacing: -0.025em; }
-    .nav-brand img { width: 28px; height: 28px; border-radius: 8px; }
+    .brand img { width: 32px; height: 32px; border-radius: 10px; }
     .nav-links { display: flex; align-items: center; gap: 2px; }
     .nav-links a {
-      font-size: 13px; font-weight: 500; color: var(--ink-2); padding: 7px 12px; border-radius: 999px; white-space: nowrap;
-      transition: color 200ms var(--ease), background 200ms var(--ease);
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--on-container);
+      white-space: nowrap;
+      transition: background 180ms var(--ease), color 180ms var(--ease);
     }
-    .nav-links a:hover { color: var(--ink); background: var(--glass); }
-    .nav-links a.active { color: var(--ink); background: var(--glass-hi); box-shadow: inset 0 1px 0 var(--rim-t); }
-    .nav-actions { display: flex; align-items: center; gap: 4px; margin-left: 6px; }
-    .nav-ico {
-      width: 34px; height: 34px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
-      color: var(--ink-2); transition: color 200ms var(--ease), background 200ms var(--ease), transform 200ms var(--spring);
+    .nav-links a:hover { background: rgba(255, 255, 255, 0.22); }
+    .nav-links a.active { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+    .nav-right { display: flex; align-items: center; gap: 6px; margin-left: 6px; }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-container);
+      background: rgba(255, 255, 255, 0.22);
+      transition: transform 200ms var(--spring), background 180ms var(--ease);
     }
-    .nav-ico:hover { color: var(--ink); background: var(--glass-hi); transform: scale(1.06); }
-    .nav-ico[aria-pressed="true"] { color: var(--accent); background: var(--glass-hi); }
-    .nav-ico svg { width: 16px; height: 16px; }
-    :root[data-theme="dark"] .t-moon { display: none; }
-    :root[data-theme="light"] .t-sun { display: none; }
-    .nav-cta {
-      height: 36px; padding: 0 15px; border-radius: 999px; display: inline-flex; align-items: center;
-      background: var(--cta-bg); color: var(--cta-fg); font-size: 13px; font-weight: 700; white-space: nowrap;
-      transition: transform 220ms var(--spring), opacity 200ms var(--ease);
+    .icon-btn:hover { transform: scale(1.06); background: rgba(255, 255, 255, 0.34); }
+    .icon-btn svg { width: 18px; height: 18px; }
+    :root[data-theme="dark"] .ico-moon { display: none; }
+    :root[data-theme="light"] .ico-sun { display: none; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition: transform 220ms var(--spring), border-radius 180ms var(--ease), opacity 180ms var(--ease), background 220ms var(--ease);
     }
-    .nav-cta:hover { transform: scale(1.04); opacity: 0.92; }
+    .btn:active { transform: scale(0.96); border-radius: 18px; }
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+    }
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-tonal {
+      background: var(--container);
+      color: var(--on-container);
+    }
+    .btn-tonal:hover { transform: translateY(-1px); }
+    .nav-cta { height: 40px; padding: 0 16px; font-size: 13.5px; }
 
-    /* ---------- LIVING LIQUID-CHROME "PULSE" ORB COMPANION ---------- */
-    .pulse-dock {
-      position: fixed; right: 20px; bottom: 20px; z-index: 130;
-      display: flex; align-items: center; gap: 10px;
-      pointer-events: none;
-    }
-    .pulse-bubble {
-      pointer-events: auto;
-      max-width: 220px;
-      padding: 9px 14px; border-radius: 18px 18px 4px 18px;
-      font-size: 12.5px; font-weight: 500; line-height: 1.35;
-      color: var(--ink);
-      opacity: 0; transform: translateY(8px) scale(0.94);
-      transition: opacity 260ms var(--ease), transform 300ms var(--spring);
-    }
-    .pulse-bubble.show { opacity: 1; transform: none; }
-    .pulse-orb-btn {
-      pointer-events: auto;
-      width: 68px; height: 68px; border-radius: 50%;
-      position: relative; padding: 0;
-      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.44)) drop-shadow(0 0 22px var(--glow-1));
-      transition: transform 260ms var(--spring);
-    }
-    .pulse-orb-btn:hover { transform: scale(1.08); }
-    .pulse-orb-btn:active { transform: scale(0.92); }
-    .pulse-orb-btn canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
-
-    /* ---------- ACT I · ASYMMETRIC HERO + LIVE WORKING 3D DIALER PHONE ---------- */
+    /* ---------- Hero Section (Real App Screenshots Front & Center) ---------- */
     .hero {
-      position: relative;
-      min-height: 100svh;
-      padding: clamp(92px, 11vh, 116px) 0 42px;
-      display: flex; align-items: center;
-      overflow-x: clip;
+      padding: clamp(104px, 12vh, 132px) 0 clamp(56px, 8vh, 84px);
     }
     .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
-      gap: clamp(32px, 5vw, 64px);
+      grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+      gap: clamp(32px, 5vw, 72px);
       align-items: center;
     }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px;
-      height: 32px; padding: 0 14px; border-radius: 999px;
-      font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; color: var(--ink-2);
-      margin-bottom: 22px;
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--container);
+      color: var(--on-container);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 20px;
     }
-    .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: pulse-dot 2s infinite; }
-    @keyframes pulse-dot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.65; } }
-    .hero h1 {
-      font-size: clamp(3rem, 6.2vw, 5.4rem);
-      font-weight: 800; letter-spacing: -0.05em; line-height: 0.96;
-      text-wrap: balance; margin-bottom: 20px;
-    }
-    .hero h1 .grad {
-      display: block;
-      background: linear-gradient(115deg, var(--accent) 0%, var(--accent-2) 55%, var(--ink) 115%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .hero-sub {
-      font-size: clamp(1.02rem, 1.5vw, 1.18rem); color: var(--ink-2);
-      max-width: 46ch; line-height: 1.55; margin-bottom: 26px;
-    }
-    .hero-try-hint {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
-      margin-bottom: 24px;
-    }
-    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 28px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      height: 50px; padding: 0 24px; border-radius: 999px;
-      font-size: 14.5px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap;
-      transition: transform 240ms var(--spring), opacity 200ms var(--ease), box-shadow 240ms var(--ease);
-      will-change: transform;
-    }
-    .btn:active { transform: scale(0.95) !important; }
-    .btn-solid { background: var(--cta-bg); color: var(--cta-fg); box-shadow: 0 12px 32px rgba(0,0,0,0.28); }
-    .btn-glass { color: var(--ink); }
-    .btn svg { width: 16px; height: 16px; }
-    .hero-swatches { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; }
-    .hero-swatches span { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 2px; }
-    .jewel {
-      width: 18px; height: 18px; border-radius: 50%;
-      box-shadow: inset 0 1.5px 2px rgba(255,255,255,0.45);
-      transition: transform 220ms var(--spring), box-shadow 220ms var(--ease);
-    }
-    .jewel:hover { transform: scale(1.24); }
-    .jewel[aria-pressed="true"] {
-      transform: scale(1.16);
-      box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--ink);
-    }
-
-    /* ---------- LIVE WORKING INTERACTIVE 3D VERSCALL PHONE ---------- */
-    .phone-stage {
-      perspective: 1400px;
-      display: flex; flex-direction: column; align-items: center; gap: 14px;
-      position: relative;
-    }
-    .phone-glow {
-      position: absolute; inset: 12% 10%;
+    .status-dot {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: radial-gradient(circle, var(--glow-1) 0%, var(--glow-2) 44%, transparent 72%);
-      filter: blur(56px); pointer-events: none; z-index: 0;
-      transition: background 500ms var(--ease);
+      background: var(--badge-ok);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
     }
-    .live-phone {
-      position: relative; z-index: 2;
-      width: min(334px, 88vw);
-      height: 646px;
-      padding: 10px;
-      border-radius: 50px;
-      background: linear-gradient(150deg, rgba(255,255,255,0.34) 0%, #1c1c22 26%, #0b0b0f 68%, rgba(255,255,255,0.22) 100%);
-      box-shadow:
-        0 48px 120px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255,255,255,0.38),
-        0 0 70px var(--glow-1);
-      transform-style: preserve-3d;
-      transition: transform 240ms var(--ease), box-shadow 480ms var(--ease);
-      will-change: transform;
+    .hero h1 {
+      font-size: clamp(2.8rem, 5.6vw, 4.7rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      color: var(--ink);
+      margin-bottom: 18px;
+      text-wrap: balance;
     }
-    :root[data-theme="light"] .live-phone {
-      background: linear-gradient(150deg, #ffffff 0%, #c8cbd2 34%, #e8e8ee 68%, #b6b9c2 100%);
-      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.18), inset 0 1px 0 #fff, 0 0 60px var(--glow-1);
+    .hero h1 span { color: var(--primary); }
+    .hero-lead {
+      font-size: clamp(1.05rem, 1.45vw, 1.2rem);
+      color: var(--ink-2);
+      max-width: 46ch;
+      line-height: 1.55;
+      margin-bottom: 28px;
     }
-    .phone-os {
-      width: 100%; height: 100%;
-      border-radius: 40px;
-      overflow: hidden;
-      position: relative;
-      display: flex; flex-direction: column;
-      background: radial-gradient(circle at 18% 12%, var(--glow-1), transparent 52%),
-                  radial-gradient(circle at 86% 88%, var(--glow-2), transparent 54%),
-                  #09090d;
-      color: #f5f5f8;
-      transition: background 400ms var(--ease), color 400ms var(--ease);
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
     }
-    :root[data-theme="light"] .phone-os {
-      background: radial-gradient(circle at 18% 12%, var(--glow-1), transparent 52%),
-                  radial-gradient(circle at 86% 88%, var(--glow-2), transparent 54%),
-                  #f4f5f8;
-      color: #121216;
+    .palette-card {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 24px;
+      background: var(--card-soft);
+      box-shadow: var(--shadow);
     }
-    .os-status {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 13px 20px 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-      flex-shrink: 0;
+    .palette-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
     }
-    .os-island {
-      width: 82px; height: 22px; border-radius: 999px; background: #000;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    .palette-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .os-top {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 6px 16px 8px; font-size: 12px; flex-shrink: 0;
-    }
-    .os-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px;
-      background: rgba(255,255,255,0.10);
-      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
-    }
-    :root[data-theme="light"] .os-chip { background: rgba(0,0,0,0.07); }
-    .os-chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-    .os-body {
-      flex: 1; min-height: 0; padding: 6px 16px 10px;
-      display: flex; flex-direction: column;
-      position: relative;
-    }
-    .os-pane { display: none; flex: 1; flex-direction: column; min-height: 0; }
-    .os-pane.on { display: flex; animation: pane-in 260ms var(--ease); }
-    @keyframes pane-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
-
-    /* Dialer Pane */
-    .dial-display {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; min-height: 76px;
-    }
-    .dial-match { font-size: 11px; color: var(--accent); font-family: var(--font-mono); min-height: 16px; margin-bottom: 4px; }
-    .dial-num {
-      font-size: 32px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
-      min-height: 40px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .dial-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 14px;
-    }
-    .dkey {
-      height: 58px; border-radius: 999px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: rgba(255,255,255,0.09);
-      backdrop-filter: blur(18px);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 12px rgba(0,0,0,0.16);
-      transition: transform 140ms var(--spring), background 140ms var(--ease), border-radius 140ms var(--spring);
-      user-select: none;
-    }
-    :root[data-theme="light"] .dkey {
-      background: rgba(255,255,255,0.72);
-      box-shadow: inset 0 1.5px 0 #fff, 0 4px 12px rgba(0,0,0,0.06);
-    }
-    .dkey:hover { background: rgba(255,255,255,0.16); }
-    :root[data-theme="light"] .dkey:hover { background: #fff; }
-    .dkey:active, .dkey.pressed { transform: scale(1.08); border-radius: 18px; background: var(--accent); color: var(--accent-ink); }
-    .dkey b { font-size: 22px; font-weight: 600; line-height: 1; }
-    .dkey small { font-size: 9px; letter-spacing: 0.14em; opacity: 0.6; font-family: var(--font-mono); margin-top: 2px; }
-    .dial-call-row { display: grid; grid-template-columns: 52px 1fr 52px; gap: 10px; align-items: center; margin-bottom: 6px; }
-    .call-go {
-      height: 56px; border-radius: 999px;
-      background: var(--accent); color: var(--accent-ink);
-      font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      box-shadow: 0 10px 26px var(--glow-1), inset 0 1.5px 0 rgba(255,255,255,0.42);
-      transition: transform 180ms var(--spring), border-radius 180ms var(--spring);
-    }
-    .call-go:hover { transform: scale(1.03); }
-    .call-go:active { transform: scale(0.95); border-radius: 20px; }
-    .call-aux {
-      height: 52px; width: 52px; border-radius: 50%;
-      background: rgba(255,255,255,0.10); display: inline-flex; align-items: center; justify-content: center;
-      transition: transform 160ms var(--spring), background 160ms var(--ease);
-    }
-    :root[data-theme="light"] .call-aux { background: rgba(0,0,0,0.06); }
-    .call-aux:active { transform: scale(0.9); }
-
-    /* Live Call Overlay inside Phone */
-    .call-overlay {
-      position: absolute; inset: 0; z-index: 20;
-      display: none; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: 48px 20px 28px;
-      background: radial-gradient(circle at 50% 30%, var(--glow-1), transparent 65%), #07070c;
-      color: #f5f5f8;
-    }
-    .call-overlay.on { display: flex; animation: pane-in 260ms var(--ease); }
-    .call-orb {
-      width: 96px; height: 96px; border-radius: 50%;
-      background: linear-gradient(145deg, var(--accent), var(--accent-2));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 32px; font-weight: 800; color: var(--accent-ink);
-      box-shadow: 0 0 0 0 var(--glow-1);
-      animation: call-ring 1.6s infinite;
-    }
-    @keyframes call-ring {
-      0%   { box-shadow: 0 0 0 0 var(--glow-1), 0 0 36px var(--glow-1); }
-      70%  { box-shadow: 0 0 0 28px transparent, 0 0 36px var(--glow-1); }
-      100% { box-shadow: 0 0 0 0 transparent; }
-    }
-    .call-wave { display: flex; align-items: center; gap: 4px; height: 34px; margin: 12px 0; }
-    .call-wave i {
-      width: 4px; height: 8px; border-radius: 4px; background: var(--accent);
-      animation: wave 0.9s ease-in-out infinite alternate;
-    }
-    .call-wave i:nth-child(2) { animation-delay: 0.12s; }
-    .call-wave i:nth-child(3) { animation-delay: 0.24s; }
-    .call-wave i:nth-child(4) { animation-delay: 0.36s; }
-    .call-wave i:nth-child(5) { animation-delay: 0.18s; }
-    .call-wave i:nth-child(6) { animation-delay: 0.08s; }
-    @keyframes wave { from { height: 6px; opacity: 0.45; } to { height: 30px; opacity: 1; } }
-    .call-ctrls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; max-width: 240px; }
-    .cc-btn {
-      height: 54px; border-radius: 50%; background: rgba(255,255,255,0.12);
-      color: #fff; font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    }
-    .cc-btn[aria-pressed="true"] { background: #fff; color: #000; }
-    .hangup-btn {
-      width: 68px; height: 68px; border-radius: 50%; background: #ff3b30; color: #fff;
-      font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
-      box-shadow: 0 12px 30px rgba(255,59,48,0.45);
-      transition: transform 180ms var(--spring);
-    }
-    .hangup-btn:hover { transform: scale(1.08); }
-
-    /* Recents, Glass, Doctor Panes inside Phone */
-    .rec-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; }
-    .rec-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 14px; border-radius: 18px;
-      background: rgba(255,255,255,0.08); text-align: left;
-      transition: background 180ms var(--ease), transform 180ms var(--spring);
-    }
-    :root[data-theme="light"] .rec-item { background: rgba(255,255,255,0.72); }
-    .rec-item:hover { background: rgba(255,255,255,0.16); transform: translateX(3px); }
-    .rec-item b { font-size: 13.5px; display: block; }
-    .rec-item small { font-size: 11px; opacity: 0.65; font-family: var(--font-mono); }
-
-    .doc-card {
-      padding: 16px; border-radius: 22px; background: rgba(255,255,255,0.08);
-      display: flex; align-items: center; gap: 14px; margin-bottom: 10px;
-    }
-    :root[data-theme="light"] .doc-card { background: rgba(255,255,255,0.78); }
-    .doc-score {
-      width: 62px; height: 62px; border-radius: 50%; flex-shrink: 0;
-      border: 4px solid var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 18px; line-height: 1;
-      box-shadow: 0 0 18px var(--glow-1);
-    }
-    .doc-score small { font-size: 8px; letter-spacing: 0.08em; opacity: 0.7; }
-    .probe-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .probe-tile { padding: 12px; border-radius: 18px; background: rgba(255,255,255,0.07); font-family: var(--font-mono); }
-    :root[data-theme="light"] .probe-tile { background: rgba(255,255,255,0.72); }
-    .probe-tile small { font-size: 9.5px; opacity: 0.6; display: block; }
-    .probe-tile b { font-size: 16px; color: var(--accent); }
-
-    .os-glass-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-    .os-pal-card {
-      padding: 12px 6px; border-radius: 18px; background: rgba(255,255,255,0.08);
-      display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 600;
-    }
-    :root[data-theme="light"] .os-pal-card { background: rgba(255,255,255,0.78); }
-    .os-pal-card i { width: 28px; height: 28px; border-radius: 50%; display: block; }
-    .os-pal-card[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent) inset; }
-
-    /* Bottom Floating Glass Nav inside Phone */
-    .os-nav {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-      margin: 4px 12px 12px; padding: 5px; border-radius: 999px;
-      background: rgba(255,255,255,0.10); backdrop-filter: blur(22px);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
-      flex-shrink: 0;
-    }
-    :root[data-theme="light"] .os-nav { background: rgba(255,255,255,0.82); box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
-    .os-tab {
-      height: 44px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-      opacity: 0.72; transition: all 220ms var(--spring);
-    }
-    .os-tab[aria-selected="true"] { opacity: 1; background: var(--accent); color: var(--accent-ink); border-radius: 18px; }
-    .phone-caption { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
-
-    /* ---------- SCROLL-VELOCITY KINETIC MARQUEE ---------- */
-    .kinetic-strip {
-      border-block: 0.5px solid var(--hair);
-      padding: 20px 0; overflow: hidden;
-      background: rgba(255,255,255,0.015);
-    }
-    .kinetic-track {
-      display: flex; gap: 52px; width: max-content; will-change: transform;
-      font-size: clamp(1.3rem, 2.4vw, 2rem); font-weight: 800; letter-spacing: -0.04em;
+    .swatch {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
       color: var(--ink-3);
+      padding: 2px;
+      border-radius: 12px;
     }
-    .kinetic-track span { display: inline-flex; align-items: center; gap: 18px; white-space: nowrap; }
-    .kinetic-track i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .swatch i {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 200ms var(--spring), box-shadow 200ms var(--ease);
+    }
+    .swatch:hover i { transform: scale(1.1); }
+    .swatch[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+    .swatch[aria-pressed="true"] i {
+      box-shadow: 0 0 0 3px var(--card), 0 0 0 5.5px var(--ink);
+      transform: scale(1.06);
+    }
+    .swatch svg { width: 15px; height: 15px; color: #fff; opacity: 0; }
+    .swatch[aria-pressed="true"] svg { opacity: 1; }
 
-    /* ---------- ACT II · STICKY SCROLL-SCRUBBED 3D STORY ---------- */
-    .story-outer { position: relative; height: 340vh; }
-    .story-sticky {
-      position: sticky; top: 0; height: 100svh;
-      display: flex; align-items: center; overflow: hidden;
+    /* Real Paired App Screenshots Showcase */
+    .hero-phones {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 560px;
+      perspective: 1200px;
     }
-    .story-giant-bg {
-      position: absolute; left: 0; top: 50%; transform: translateY(-50%);
-      font-size: clamp(6rem, 18vw, 16rem); font-weight: 800; letter-spacing: -0.06em;
-      white-space: nowrap; color: rgba(255,255,255,0.032); pointer-events: none; user-select: none;
+    .phone-frame {
+      width: 268px;
+      padding: 9px;
+      border-radius: 40px;
+      background: var(--phone-frame);
+      box-shadow: var(--shadow-lg);
+      transition: transform 420ms var(--spring), opacity 320ms var(--ease), z-index 0s;
       will-change: transform;
-    }
-    :root[data-theme="light"] .story-giant-bg { color: rgba(0,0,0,0.035); }
-    .story-grid {
-      display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 0.95fr);
-      gap: clamp(28px, 5vw, 72px); align-items: center; position: relative; z-index: 2;
-    }
-    .story-num { font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 14px; }
-    .story-title { font-size: clamp(2.2rem, 4.8vw, 3.8rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; margin-bottom: 16px; transition: opacity 280ms var(--ease); }
-    .story-desc { font-size: clamp(1rem, 1.5vw, 1.15rem); color: var(--ink-2); max-width: 44ch; line-height: 1.55; margin-bottom: 24px; }
-    .story-dots { display: flex; gap: 8px; }
-    .story-dots i { width: 28px; height: 4px; border-radius: 999px; background: var(--hair); transition: all 300ms var(--ease); }
-    .story-dots i.on { width: 52px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
-
-    .story-stage {
-      display: flex; align-items: center; justify-content: center; perspective: 1200px;
-    }
-    .story-orb-card {
-      width: min(400px, 84vw); aspect-ratio: 1 / 1; border-radius: 44px;
-      position: relative; overflow: hidden;
-      background: radial-gradient(circle at 30% 20%, var(--glow-1), transparent 58%),
-                  radial-gradient(circle at 76% 80%, var(--glow-2), transparent 60%),
-                  var(--elev);
-      box-shadow: inset 0 1.5px 0 var(--rim-t), 0 0 0 0.5px var(--rim-s), var(--shadow);
-      display: flex; align-items: center; justify-content: center;
-      transform-style: preserve-3d; will-change: transform;
-    }
-    .story-orb-card img {
-      width: 58%; height: 84%; object-fit: cover; border-radius: 26px;
-      box-shadow: 0 28px 64px rgba(0,0,0,0.55);
-      transition: opacity 260ms var(--ease), transform 380ms var(--ease);
-    }
-
-    /* ---------- ACT III · FANNED 3D PHOTO DECK (10 REAL PORTRAIT SCREENS) ---------- */
-    .sec { padding: clamp(72px, 11vh, 120px) 0; border-top: 0.5px solid var(--hair); }
-    .sec-head { max-width: 660px; margin-bottom: 36px; }
-    .sec-head h2 { font-size: clamp(2.15rem, 4.6vw, 3.6rem); font-weight: 800; letter-spacing: -0.044em; line-height: 1.03; margin-bottom: 12px; }
-    .sec-head p { color: var(--ink-2); font-size: 1.05rem; }
-
-    .deck-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
-    .deck-stage {
-      position: relative; width: 100%; height: 536px;
-      perspective: 1400px; overflow: hidden; touch-action: pan-y; cursor: grab;
-    }
-    .deck-stage:active { cursor: grabbing; }
-    .deck-card {
-      position: absolute; left: 50%; top: 50%;
-      width: 224px; padding: 7px; border-radius: 34px;
-      background: linear-gradient(155deg, rgba(255,255,255,0.28), #141418 42%, #0a0a0d);
-      box-shadow: 0 28px 66px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.22);
-      transform-origin: center bottom;
-      transition: transform 480ms var(--spring), opacity 320ms var(--ease), filter 320ms var(--ease);
-      will-change: transform, opacity;
       cursor: pointer;
     }
-    :root[data-theme="light"] .deck-card { background: linear-gradient(155deg, #fff, #d2d4dc); box-shadow: 0 22px 54px rgba(0,0,0,0.16); }
-    .deck-card img { border-radius: 27px; aspect-ratio: 720 / 1520; width: 100%; object-fit: cover; pointer-events: none; }
-    .deck-bar {
-      display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 12px; flex-wrap: wrap; text-align: center;
+    .phone-frame img {
+      width: 100%;
+      aspect-ratio: 720 / 1520;
+      object-fit: cover;
+      border-radius: 31px;
+      display: block;
     }
-    .deck-meta { min-width: 260px; }
-    .deck-meta b { font-size: 17px; display: block; letter-spacing: -0.02em; }
-    .deck-meta span { font-size: 13px; color: var(--ink-2); }
-    .round-btn {
-      width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-      font-size: 18px; color: var(--ink);
+    .phone-front {
+      position: relative;
+      z-index: 3;
+      transform: translateX(-28px) rotate(-2.5deg);
     }
-    .round-btn:hover { transform: scale(1.09); }
-    .round-btn:active { transform: scale(0.92); }
+    .phone-back {
+      position: absolute;
+      z-index: 2;
+      width: 244px;
+      transform: translate(86px, 28px) rotate(5deg);
+      opacity: 0.94;
+    }
+    .hero-phones:hover .phone-front { transform: translateX(-34px) rotate(-1deg) translateY(-4px); }
+    .hero-phones:hover .phone-back { transform: translate(96px, 22px) rotate(7deg); }
 
-    /* ---------- ACT IV · SILK GLASS PLAYGROUND + FILM ---------- */
-    .silk-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.75fr); gap: 28px; align-items: center; }
-    .silk-box {
-      position: relative; aspect-ratio: 16 / 10; border-radius: 34px; overflow: hidden;
-      background: var(--elev-solid);
-      box-shadow: inset 0 1px 0 var(--rim-t), 0 0 0 0.5px var(--rim-s), var(--shadow);
-      cursor: grab; touch-action: none; user-select: none;
-    }
-    .silk-box canvas { width: 100%; height: 100%; display: block; }
-    .silk-pill {
-      position: absolute; left: 50%; top: 50%;
-      height: 76px; min-width: 242px; padding: 0 26px; border-radius: 999px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-      background: rgba(10, 12, 18, 0.34);
-      backdrop-filter: blur(22px) saturate(210%); -webkit-backdrop-filter: blur(22px) saturate(210%);
-      box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.58), inset 0 -1px 1px rgba(255,255,255,0.18), 0 26px 64px rgba(0,0,0,0.38);
-      color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,0.42); font-weight: 700; font-size: 16px; pointer-events: none; will-change: transform;
-    }
-    :root[data-theme="light"] .silk-pill { background: rgba(255,255,255,0.56); color: #111; text-shadow: none; box-shadow: inset 0 2px 1px #fff, 0 22px 54px rgba(0,0,0,0.14); }
-    .silk-pill img { width: 32px; height: 32px; border-radius: 9px; }
-    .silk-ctrls { display: flex; flex-direction: column; gap: 22px; }
-    .ctrl-l { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
-    .ctrl-l output { font-family: var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
-    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 999px; background: var(--hair); cursor: pointer; }
-    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--glow-1); }
-    input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--accent); }
+    /* Swap which screenshot is foreground based on theme */
+    :root[data-theme="light"] .shot-dark-pair { z-index: 2; width: 244px; transform: translate(86px, 28px) rotate(5deg); opacity: 0.92; position: absolute; }
+    :root[data-theme="light"] .shot-light-pair { z-index: 3; width: 268px; transform: translateX(-28px) rotate(-2.5deg); position: relative; }
+    :root[data-theme="dark"] .shot-light-pair { z-index: 2; width: 244px; transform: translate(86px, 28px) rotate(5deg); opacity: 0.88; position: absolute; }
+    :root[data-theme="dark"] .shot-dark-pair { z-index: 3; width: 268px; transform: translateX(-28px) rotate(-2.5deg); position: relative; }
+    :root[data-theme="light"] .hero-phones:hover .shot-light-pair { transform: translateX(-34px) rotate(-1deg) translateY(-4px); }
+    :root[data-theme="light"] .hero-phones:hover .shot-dark-pair { transform: translate(96px, 22px) rotate(7deg); }
+    :root[data-theme="dark"] .hero-phones:hover .shot-dark-pair { transform: translateX(-34px) rotate(-1deg) translateY(-4px); }
+    :root[data-theme="dark"] .hero-phones:hover .shot-light-pair { transform: translate(96px, 22px) rotate(7deg); }
 
-    .film-wrap { margin-top: 32px; border-radius: 30px; overflow: hidden; background: #000; box-shadow: 0 0 0 0.5px var(--rim-s), var(--shadow); }
-    .film-wrap video { width: 100%; aspect-ratio: 16 / 9; }
-
-    /* ---------- ACT V · ROTARY HARDWARE DIAL + MOS BENTO ---------- */
-    .bento { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; }
-    .tile {
-      border-radius: 30px; background: var(--elev); backdrop-filter: blur(22px);
-      box-shadow: inset 0 1px 0 var(--rim-t), 0 0 0 0.5px var(--rim-s);
-      padding: 32px; position: relative; overflow: hidden;
+    .hero-caption {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--on-container);
+      white-space: nowrap;
+      z-index: 4;
     }
-    .tile-dial { grid-row: span 2; display: flex; flex-direction: column; justify-content: space-between; min-height: 490px; padding-bottom: 0; cursor: grab; user-select: none; }
-    .tile-k { font-family: var(--font-mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.09em; margin-bottom: 8px; }
-    .tile h3 { font-size: clamp(1.45rem, 2.5vw, 2.1rem); font-weight: 800; letter-spacing: -0.035em; margin-bottom: 8px; }
-    .tile p.d { font-size: 14.5px; color: var(--ink-2); max-width: 44ch; }
-    .dial-vp { position: relative; height: 260px; margin: 16px -32px 0; overflow: hidden; }
-    .dial-needle { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); width: 2px; height: 28px; background: var(--accent); border-radius: 2px; z-index: 6; box-shadow: 0 0 14px var(--accent); }
-    .dial-wheel { position: absolute; left: 50%; top: 430px; width: 0; height: 0; z-index: 3; will-change: transform; }
-    .dial-face { position: absolute; width: 760px; height: 760px; left: -380px; top: -380px; border-radius: 50%; background: radial-gradient(circle at 50% 44%, var(--glass-hi), var(--elev-solid) 66%); box-shadow: inset 0 1px 0 var(--rim-t), 0 0 0 0.5px var(--rim-s); }
-    .dial-ticks { position: absolute; width: 696px; height: 696px; left: -348px; top: -348px; pointer-events: none; color: var(--ink-3); }
-    .dial-label { position: absolute; left: 0; top: 0; font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); white-space: nowrap; transform-origin: 0 0; cursor: pointer; transition: color 200ms var(--ease); }
-    .dial-label.active { color: var(--accent); font-weight: 700; }
-    .dial-nav { position: absolute; inset: auto 24px 20px 24px; z-index: 8; display: flex; justify-content: space-between; align-items: center; }
-    .mos-row { display: flex; align-items: center; gap: 18px; margin: 16px 0 20px; }
-    .mos-ring { width: 88px; height: 88px; flex-shrink: 0; position: relative; }
+
+    /* ---------- Shared Section Headings ---------- */
+    .sec { padding: clamp(56px, 9vh, 96px) 0; }
+    .sec-head { max-width: 640px; margin-bottom: 32px; }
+    .sec-kicker {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .sec-head h2 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-bottom: 10px;
+      text-wrap: balance;
+    }
+    .sec-head p { font-size: 1.05rem; color: var(--ink-2); }
+
+    /* ---------- Feature Bento (4 Tonal Expressive Cards) ---------- */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .feat-card { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+    .feat-ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--container);
+      color: var(--on-container);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .feat-ico svg { width: 24px; height: 24px; }
+    .feat-card h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    .feat-card p { font-size: 15px; color: var(--ink-2); line-height: 1.55; }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+    .mini-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink-2);
+    }
+
+    /* ---------- Interactive Dialer + Rust MOS Lab (1:1 App UI) ---------- */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+      gap: clamp(24px, 4vw, 48px);
+      align-items: start;
+    }
+    .lab-stack { display: flex; flex-direction: column; gap: 16px; }
+    .mos-card { padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+    .mos-top { display: flex; align-items: center; gap: 20px; }
+    .mos-ring { width: 92px; height: 92px; position: relative; flex-shrink: 0; }
     .mos-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .mos-ring .bg { fill: none; stroke: var(--hair); stroke-width: 6; }
-    .mos-ring .fg { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 220ms var(--ease), stroke 220ms var(--ease); }
-    .mos-val { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
-    .mos-val b { font-size: 22px; font-weight: 800; line-height: 1; }
-    .mos-val small { font-size: 9px; letter-spacing: 0.1em; color: var(--ink-3); font-family: var(--font-mono); }
-
-    /* ---------- ACT VI · DOWNLOADS + FAQ + FOOTER ---------- */
-    .dl-hero {
-      display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
-      padding: 34px 38px; border-radius: 30px; background: var(--elev);
-      box-shadow: inset 0 1px 0 var(--rim-t), 0 0 0 0.5px var(--rim-s), var(--shadow);
-      margin-bottom: 18px;
+    .mos-ring .track { fill: none; stroke: var(--container); stroke-width: 8; }
+    .mos-ring .arc { fill: none; stroke: var(--primary); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 220ms var(--ease), stroke 220ms var(--ease); }
+    .mos-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
     }
-    .dl-hero h3 { font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 800; letter-spacing: -0.03em; }
-    .dl-hero .m { font-family: var(--font-mono); font-size: 13px; color: var(--accent); margin-top: 4px; }
-    .dl-table { border-top: 0.5px solid var(--hair); }
-    .dl-row { display: grid; grid-template-columns: minmax(140px,1fr) minmax(100px,.7fr) minmax(180px,1.3fr) auto auto; gap: 16px; align-items: center; padding: 17px 4px; border-bottom: 0.5px solid var(--hair); }
-    .dl-row b { font-family: var(--font-mono); font-size: 14px; }
+    .mos-center b { font-size: 22px; font-weight: 800; line-height: 1; }
+    .mos-center small { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-3); letter-spacing: 0.08em; margin-top: 2px; }
+    .slider-group { display: flex; flex-direction: column; gap: 14px; }
+    .ctrl-label { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 500; color: var(--ink-2); margin-bottom: 6px; }
+    .ctrl-label output { font-family: var(--font-mono); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--container);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid var(--card);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid var(--card);
+    }
+
+    .provider-card { padding: 24px 28px; display: flex; flex-direction: column; gap: 12px; }
+    .provider-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ptab {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--ink-2);
+      transition: background 180ms var(--ease), color 180ms var(--ease);
+    }
+    .ptab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
+    .provider-desc { font-size: 14.5px; color: var(--ink-2); line-height: 1.55; }
+
+    /* Authentic VersCall App Simulator Card (Matches 03-dial-dark / 04-dial-light) */
+    .app-sim {
+      width: 100%;
+      max-width: 380px;
+      margin-inline: auto;
+      padding: 16px;
+      border-radius: 36px;
+      background: var(--bg);
+      box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--hair);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sim-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px;
+    }
+    .sim-greet { font-weight: 700; font-size: 17px; letter-spacing: -0.02em; }
+    .sim-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--container);
+      color: var(--on-container);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .sim-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--badge-ok); }
+    .sim-mute {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card);
+      color: var(--ink-2);
+    }
+    .sim-mute[aria-pressed="true"] { color: var(--primary); }
+    .sim-mute svg { width: 17px; height: 17px; }
+
+    .sim-deck {
+      background: var(--card);
+      border-radius: 30px;
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-height: 432px;
+      justify-content: center;
+    }
+    .sim-view { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .sim-view[hidden] { display: none; }
+    .sim-match { font-size: 12px; font-weight: 600; color: var(--primary); min-height: 16px; }
+    .sim-number {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-align: center;
+      width: 100%;
+      min-height: 38px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+    .sim-chips { display: flex; gap: 8px; }
+    .micro-chip {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .micro-chip:hover { color: var(--ink); }
+    .dial-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px 14px;
+      width: 100%;
+      max-width: 274px;
+    }
+    .dial-key {
+      height: 58px;
+      border-radius: 999px;
+      background: var(--container);
+      color: var(--on-container);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 140ms var(--spring), border-radius 120ms var(--ease), background 120ms var(--ease), color 120ms var(--ease);
+      user-select: none;
+    }
+    .dial-key:hover { transform: scale(1.03); }
+    .dial-key:active, .dial-key.hit {
+      transform: scale(1.07);
+      border-radius: 18px;
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .dial-key b { font-size: 24px; font-weight: 600; line-height: 1.05; }
+    .dial-key small { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.1em; opacity: 0.72; }
+    .dial-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      margin-top: 4px;
+    }
+    .dial-aux {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: var(--container);
+      color: var(--on-container);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 160ms var(--spring), border-radius 140ms var(--ease);
+    }
+    .dial-aux:active { transform: scale(1.06); border-radius: 18px; }
+    .dial-aux svg { width: 23px; height: 23px; }
+    .dial-call {
+      height: 60px;
+      min-width: 148px;
+      padding: 0 28px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 16.5px;
+      font-weight: 700;
+      transition: transform 160ms var(--spring), border-radius 140ms var(--ease);
+    }
+    .dial-call:active { transform: scale(1.05); border-radius: 20px; }
+    .dial-call svg { width: 22px; height: 22px; }
+
+    /* Recents / Doctor mini-views inside simulator */
+    .sim-list { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+    .sim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--bg);
+      text-align: left;
+    }
+    .sim-row b { display: block; font-size: 14px; font-weight: 600; }
+    .sim-row small { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+    .sim-hangup {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #E11D48;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .sim-hangup svg { width: 28px; height: 28px; }
+    .sim-dock {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      box-shadow: inset 0 1px 0 var(--glass-hi);
+    }
+    .sim-tab {
+      height: 50px;
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--on-container);
+      transition: background 180ms var(--ease), color 180ms var(--ease);
+    }
+    .sim-tab svg { width: 19px; height: 19px; }
+    .sim-tab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
+
+    /* ---------- Real App Screens Gallery ---------- */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .filter-chip {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: var(--card-soft);
+      color: var(--ink-2);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: background 180ms var(--ease), color 180ms var(--ease);
+    }
+    .filter-chip[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .shot-card {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+    .shot-card[hidden] { display: none; }
+    .shot-card:hover { transform: translateY(-4px); }
+    .shot-card img {
+      width: 100%;
+      aspect-ratio: 720 / 1520;
+      object-fit: cover;
+      border-radius: 20px;
+    }
+    .shot-card b { font-size: 14.5px; font-weight: 600; padding-inline: 4px; }
+    .shot-card span { font-size: 12.5px; color: var(--ink-3); padding: 0 4px 4px; }
+
+    .film-card { margin-top: 28px; padding: 14px; }
+    .film-card video { width: 100%; aspect-ratio: 16 / 9; border-radius: 20px; background: #000; }
+    .film-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 8px 4px;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    /* ---------- Downloads ---------- */
+    .dl-card { padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+    .dl-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 24px;
+      border-radius: 24px;
+      background: var(--container);
+      color: var(--on-container);
+    }
+    .dl-hero h3 { font-size: clamp(1.5rem, 2.8vw, 2rem); font-weight: 800; letter-spacing: -0.025em; }
+    .dl-hero p { font-family: var(--font-mono); font-size: 13px; margin-top: 4px; opacity: 0.9; }
+    .dl-rows { display: flex; flex-direction: column; }
+    .dl-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 0.9fr) 90px minmax(180px, 1.4fr) auto auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--hair);
+    }
+    .dl-row:last-child { border-bottom: 0; }
+    .dl-row b { font-family: var(--font-mono); font-size: 13.5px; }
     .dl-row .sz { font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); }
-    .dl-row .n { font-size: 13.5px; color: var(--ink-2); }
-    .sha { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); padding: 7px 12px; border-radius: 999px; background: var(--glass); }
-    .sha:hover { color: var(--ink); background: var(--glass-hi); }
-    .dl-sm { height: 36px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; background: var(--glass-hi); box-shadow: inset 0 1px 0 var(--rim-t); transition: transform 200ms var(--spring); }
-    .dl-sm:hover { transform: scale(1.05); }
+    .dl-row .note { font-size: 14px; color: var(--ink-2); }
+    .sha-btn {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink-2);
+    }
+    .sha-btn:hover { color: var(--ink); }
+    .dl-sm {
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 999px;
+      background: var(--container);
+      color: var(--on-container);
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .dl-foot {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+    .dl-foot a { color: var(--primary); font-weight: 600; }
 
-    .faq { border-top: 0.5px solid var(--hair); max-width: 780px; }
-    .faq details { border-bottom: 0.5px solid var(--hair); }
-    .faq summary { list-style: none; cursor: pointer; padding: 19px 0; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; gap: 16px; }
-    .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: "+"; color: var(--ink-3); font-size: 20px; }
-    .faq details[open] summary::after { content: "−"; color: var(--accent); }
-    .faq .ans { padding: 0 0 19px; color: var(--ink-2); font-size: 15px; max-width: 64ch; }
+    /* ---------- FAQ ---------- */
+    .faq-list { display: flex; flex-direction: column; gap: 10px; max-width: 820px; }
+    .faq-item { border-radius: 22px; overflow: hidden; }
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 22px;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; font-size: 20px; color: var(--primary); font-weight: 500; }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-item .ans { padding: 0 22px 18px; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
 
-    footer { padding: 48px 0 96px; border-top: 0.5px solid var(--hair); font-size: 12.5px; color: var(--ink-3); }
-    .foot-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
-    .foot-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 14px; }
-    .foot-brand img { width: 24px; height: 24px; border-radius: 7px; }
-    .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
-    .foot-links a:hover { color: var(--ink); }
+    /* ---------- Footer ---------- */
+    footer { padding: 48px 0 72px; color: var(--ink-3); font-size: 13px; }
+    .foot-card { padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+    .foot-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .foot-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: var(--ink); }
+    .foot-brand img { width: 28px; height: 28px; border-radius: 8px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 500; color: var(--ink-2); }
+    .foot-links a:hover { color: var(--primary); }
 
-    dialog#lightbox { margin: auto; padding: 0; border: 0; border-radius: 26px; background: #0a0a0c; color: #fff; max-width: min(92vw, 480px); box-shadow: 0 40px 100px rgba(0,0,0,0.8); }
-    dialog#lightbox::backdrop { background: rgba(0,0,0,0.82); backdrop-filter: blur(18px); }
-    dialog#lightbox img { width: 100%; max-height: 78vh; object-fit: contain; background: #000; }
-    .lb-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; font-size: 14px; }
-    .lb-bar button { padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.16); font-size: 13px; font-weight: 600; }
+    /* Lightbox */
+    dialog#lightbox {
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 28px;
+      background: var(--card);
+      color: var(--ink);
+      max-width: min(92vw, 440px);
+      box-shadow: var(--shadow-lg);
+    }
+    dialog#lightbox::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(10px); }
+    dialog#lightbox img { width: 100%; max-height: 78vh; object-fit: contain; background: var(--bg); }
+    .lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; font-size: 14px; font-weight: 600; }
+    .lb-close { padding: 7px 14px; border-radius: 999px; background: var(--container); color: var(--on-container); font-size: 13px; font-weight: 600; }
 
-    @media (max-width: 980px) {
-      .hero-grid, .story-grid, .silk-grid, .bento { grid-template-columns: 1fr; }
-      .story-outer { height: auto; }
-      .story-sticky { position: relative; height: auto; padding: 72px 0; }
-      .story-orb-card { width: min(320px, 84vw); }
-      .tile-dial { min-height: 450px; }
-      .dl-row { grid-template-columns: 1fr auto; gap: 8px 14px; }
-      .dl-row .n { grid-column: 1 / -1; order: 3; }
-      .dl-row .sha { order: 4; justify-self: start; }
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 920px) {
+      .hero-grid, .lab-grid { grid-template-columns: 1fr; }
+      .hero-phones { min-height: 460px; margin-top: 8px; }
+      .feat-grid { grid-template-columns: 1fr; }
+      .dl-row { grid-template-columns: 1fr auto; gap: 8px 12px; }
+      .dl-row .note { grid-column: 1 / -1; order: 3; }
+      .dl-row .sha-btn { order: 4; justify-self: start; }
       .dl-row .dl-sm { order: 2; }
     }
     @media (max-width: 720px) {
       .nav-links { display: none; }
-      .nav-pill { width: calc(100% - 8px); justify-content: space-between; }
-      .deck-stage { height: 440px; }
-      .deck-card { width: 192px; }
-      .pulse-bubble { display: none; }
-      .pulse-orb-btn { width: 58px; height: 58px; }
+      .nav-bar { width: calc(100% - 8px); justify-content: space-between; }
+      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .phone-frame, :root[data-theme="light"] .shot-light-pair, :root[data-theme="dark"] .shot-dark-pair { width: 220px; }
+      :root[data-theme="light"] .shot-dark-pair, :root[data-theme="dark"] .shot-light-pair { width: 196px; transform: translate(62px, 24px) rotate(5deg); }
+      .hero-phones { min-height: 420px; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+      .phone-frame, .shot-card { transform: none !important; }
     }
   </style>
 </head>
 <body>
-  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
-  <div class="cursor-aura" id="cursor-aura" aria-hidden="true"></div>
+  <div class="dot-stage" aria-hidden="true"></div>
 
-  <!-- Floating Liquid Glass Navbar -->
-  <div class="nav-wrap">
-    <nav class="nav-pill" aria-label="Primary navigation">
-      <a class="nav-brand" href="#top"><img src="logo.png" alt="" />VersCall</a>
+  <!-- Floating Material 3 Liquid Glass Nav -->
+  <header class="nav-wrap">
+    <nav class="nav-bar glass-pill" aria-label="Primary">
+      <a class="brand" href="#top"><img src="logo.png" alt="VersCall logo" />VersCall</a>
       <div class="nav-links">
-        <a href="#story" data-sec="story">Story</a>
-        <a href="#screens" data-sec="screens">Deck</a>
-        <a href="#glass" data-sec="glass">Glass</a>
-        <a href="#core" data-sec="core">Core</a>
-        <a href="#downloads" data-sec="downloads">Download</a>
+        <a href="#features">Features</a>
+        <a href="#dialer">Dialer</a>
+        <a href="#screens">Screens</a>
+        <a href="#downloads">Download</a>
       </div>
-      <div class="nav-actions">
-        <button class="nav-ico" id="sound-toggle" type="button" aria-pressed="true" aria-label="Toggle UI and dial tones" title="Sound On / Off">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      <div class="nav-right">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light or dark mode" title="Toggle light or dark mode">
+          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
-        <button class="nav-ico" id="theme-toggle" type="button" aria-label="Switch theme" title="Light / Dark">
-          <svg class="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          <svg class="t-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
-        <a class="nav-cta" href="#downloads">Get APK</a>
+        <a class="btn btn-primary nav-cta" href="#downloads">Get APK</a>
       </div>
     </nav>
-  </div>
-
-  <!-- Living Liquid-Chrome Companion Orb ("Pulse") -->
-  <div class="pulse-dock" aria-live="polite">
-    <div class="pulse-bubble liq" id="pulse-bubble">Tap a key on the phone!</div>
-    <button class="pulse-orb-btn" id="pulse-orb-btn" type="button" aria-label="VersCall Pulse interactive orb">
-      <canvas id="pulse-canvas" width="136" height="136"></canvas>
-    </button>
-  </div>
+  </header>
 
   <main id="top">
-    <!-- ACT I · ASYMMETRIC HERO WITH LIVE WORKING DTMF PHONE -->
+    <!-- HERO: Real VersCall App Screenshots Front & Center -->
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <a class="eyebrow liq" href="https://github.com/07essi/VersCall/releases/tag/v1.0.2">
-            <i></i>v1.0.2 · com.vers.call · 184 tests green
+          <a class="status-pill" href="https://github.com/07essi/VersCall/releases/tag/v1.0.2">
+            <span class="status-dot" aria-hidden="true"></span>
+            v1.0.2 · com.vers.call · 184 tests green
           </a>
-          <h1>
-            Dial the future.
-            <span class="grad">In liquid glass.</span>
-          </h1>
-          <p class="hero-sub">
-            JioFiber, AirFiber, Airtel, BSNL, or any SIP line on Android — powered by PJSIP HD calling, native Rust diagnostics, and Android Telecom.
+          <h1>Your fiber landline, <span>in your pocket.</span></h1>
+          <p class="hero-lead">
+            Make and receive HD voice &amp; video calls on Android over JioFiber, AirFiber, Airtel, BSNL, or any SIP line — powered by PJSIP, a native Rust diagnostic core, and expressive liquid glass.
           </p>
-          <div class="hero-try-hint">→ Try the live phone: press digits, hit Call, hear real DTMF &amp; ringback.</div>
-          <div class="hero-ctas">
-            <a class="btn btn-solid mag" href="https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-arm64-v8a-debug.apk">
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-arm64-v8a-debug.apk">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              arm64-v8a · 66.0 MiB
+              Download arm64-v8a · 66.0 MiB
             </a>
-            <a class="btn btn-glass liq mag" href="#film">Watch 1:12 film ▶</a>
+            <a class="btn btn-tonal" href="#dialer">Try live dialer</a>
           </div>
-          <div class="hero-swatches liq" role="group" aria-label="Live glass tint">
-            <span>Tint</span>
-            <button class="jewel" type="button" data-pal="emerald" style="background:#34d399" aria-label="Emerald" aria-pressed="true"></button>
-            <button class="jewel" type="button" data-pal="blue"    style="background:#4da3ff" aria-label="Blue"    aria-pressed="false"></button>
-            <button class="jewel" type="button" data-pal="purple"  style="background:#c084fc" aria-label="Purple"  aria-pressed="false"></button>
-            <button class="jewel" type="button" data-pal="coral"   style="background:#fb923c" aria-label="Coral"   aria-pressed="false"></button>
-            <button class="jewel" type="button" data-pal="pink"    style="background:#f472b6" aria-label="Pink"    aria-pressed="false"></button>
-            <button class="jewel" type="button" data-pal="teal"    style="background:#2dd4bf" aria-label="Teal"    aria-pressed="false"></button>
+
+          <div class="palette-card" role="group" aria-label="Choose your Glass theme">
+            <div class="palette-head">
+              <span>Choose your Glass</span>
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--primary)">Matches the app</span>
+            </div>
+            <div class="palette-row">
+              <button class="swatch" type="button" data-pal="emerald" aria-pressed="false"><i style="background:#2E7D32"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></i>Green</button>
+              <button class="swatch" type="button" data-pal="ocean" aria-pressed="false"><i style="background:#3F6FD8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></i>Blue</button>
+              <button class="swatch" type="button" data-pal="aurora" aria-pressed="false"><i style="background:#7E57C2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></i>Purple</button>
+              <button class="swatch" type="button" data-pal="amber" aria-pressed="false"><i style="background:#FF7043"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></i>Coral</button>
+              <button class="swatch" type="button" data-pal="rose" aria-pressed="false"><i style="background:#E91E63"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></i>Pink</button>
+              <button class="swatch" type="button" data-pal="teal" aria-pressed="true"><i style="background:#009688"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></i>Teal</button>
+            </div>
           </div>
         </div>
 
-        <!-- LIVE WORKING 3D VERSCALL PHONE -->
-        <div class="phone-stage" id="phone-stage">
-          <div class="phone-glow" aria-hidden="true"></div>
-          <div class="live-phone" id="live-phone">
-            <div class="phone-os">
-              <div class="os-status">
-                <span>11:14</span>
-                <div class="os-island" aria-hidden="true"></div>
-                <span>5G · WiFi</span>
+        <div class="hero-phones" id="hero-phones">
+          <button class="phone-frame shot-light-pair" type="button" data-shot="assets/screenshots/phone/04-dial-light.png" data-cap="Dialer (Light Glass)">
+            <img src="assets/screenshots/phone/04-dial-light.png" alt="VersCall Android app dialer in light glass theme" />
+          </button>
+          <button class="phone-frame shot-dark-pair" type="button" data-shot="assets/screenshots/phone/03-dial-dark.png" data-cap="Dialer (Dark Glass)">
+            <img src="assets/screenshots/phone/03-dial-dark.png" alt="VersCall Android app dialer in dark glass theme" />
+          </button>
+          <span class="hero-caption glass-pill">Real Android 9–16 screenshots · click to expand</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="sec" id="features">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-kicker">What it does</span>
+          <h2>Built like a real phone app, not a SIP config form.</h2>
+          <p>Clean Material 3 Expressive UI on top of native PJSIP calling and Rust diagnostics.</p>
+        </div>
+        <div class="feat-grid">
+          <article class="surface-card feat-card">
+            <span class="feat-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+            </span>
+            <h3>Automatic Fiber Discovery</h3>
+            <p>Detects your JioFiber or AirFiber router directly over Wi-Fi with permanent OTP registration or temporary no-OTP mode that renews automatically. Guided presets included for Airtel, BSNL, and any generic SIP provider.</p>
+            <div class="chip-list">
+              <span class="mini-chip">JioFiber</span>
+              <span class="mini-chip">AirFiber</span>
+              <span class="mini-chip">Airtel</span>
+              <span class="mini-chip">BSNL</span>
+              <span class="mini-chip">Generic SIP</span>
+            </div>
+          </article>
+
+          <article class="surface-card feat-card">
+            <span class="feat-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </span>
+            <h3>HD Voice &amp; Video via PJSIP</h3>
+            <p>Native <code>libpjsua2.so</code> media engine with foreground call service, Bluetooth audio routing, local call recording, fast T9 smart dial, and smooth zero-lag Compose dialpad interactions.</p>
+            <div class="chip-list">
+              <span class="mini-chip">libpjsua2.so</span>
+              <span class="mini-chip">Smart T9</span>
+              <span class="mini-chip">Call Recording</span>
+              <span class="mini-chip">Android 9–16</span>
+            </div>
+          </article>
+
+          <article class="surface-card feat-card">
+            <span class="feat-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+            <h3>Rust Health Doctor</h3>
+            <p>Built-in diagnostics powered by <code>verscall-core 0.1.0</code> run TCP latency probes, compute ITU-T E-model MOS quality scores, and drive automatic reconnection when Wi-Fi or router sessions drop.</p>
+            <div class="chip-list">
+              <span class="mini-chip">verscall-core 0.1.0</span>
+              <span class="mini-chip">E-model MOS</span>
+              <span class="mini-chip">Auto-Reconnect</span>
+              <span class="mini-chip">SIP Logs</span>
+            </div>
+          </article>
+
+          <article class="surface-card feat-card">
+            <span class="feat-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <h3>Local-First &amp; Open Source</h3>
+            <p>All SIP credentials stay on your device (<code>allowBackup="false"</code>) protected by an optional 4-digit salted SHA-256 App Lock. MIT-licensed with <code>184</code> passing JVM tests and optional local REST gateway (<code>:8088</code>).</p>
+            <div class="chip-list">
+              <span class="mini-chip">MIT License</span>
+              <span class="mini-chip">allowBackup=false</span>
+              <span class="mini-chip">App Lock PIN</span>
+              <span class="mini-chip">184 Tests</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE DIALER & RUST MOS LAB -->
+    <section class="sec" id="dialer">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-kicker">Interactive Preview</span>
+          <h2>Try the dialer &amp; MOS lab.</h2>
+          <p>Tap keys for real Web Audio DTMF tones, simulate a call, or switch tabs — styled straight from the Android app.</p>
+        </div>
+
+        <div class="lab-grid">
+          <div class="lab-stack">
+            <div class="surface-card mos-card">
+              <div class="mos-top">
+                <div class="mos-ring">
+                  <svg viewBox="0 0 100 100" aria-hidden="true">
+                    <circle class="track" cx="50" cy="50" r="42" />
+                    <circle class="arc" id="mos-arc" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="42" />
+                  </svg>
+                  <div class="mos-center"><b id="mos-num">4.28</b><small>MOS</small></div>
+                </div>
+                <div>
+                  <span class="sec-kicker" style="margin-bottom:2px">ITU-T E-model</span>
+                  <h3 id="mos-label" style="font-size:1.3rem">Crystal-clear HD voice</h3>
+                  <p id="mos-summary" style="font-family:var(--font-mono);font-size:12.5px;color:var(--ink-2)">R 86.4 · 36 ms one-way</p>
+                </div>
               </div>
-              <div class="os-top">
-                <span style="font-weight:700">Hey, you</span>
-                <span class="os-chip"><i></i>JioFiber · HD</span>
-              </div>
-
-              <div class="os-body">
-                <!-- TAB 1: LIVE WORKING DIALER -->
-                <div class="os-pane on" data-pane="dial">
-                  <div class="dial-display">
-                    <div class="dial-match" id="dial-match">Interactive PJSIP preview</div>
-                    <div class="dial-num" id="dial-num">1800</div>
-                  </div>
-                  <div class="dial-grid" id="dial-grid">
-                    <button class="dkey" type="button" data-d="1"><b>1</b><small>VM</small></button>
-                    <button class="dkey" type="button" data-d="2"><b>2</b><small>ABC</small></button>
-                    <button class="dkey" type="button" data-d="3"><b>3</b><small>DEF</small></button>
-                    <button class="dkey" type="button" data-d="4"><b>4</b><small>GHI</small></button>
-                    <button class="dkey" type="button" data-d="5"><b>5</b><small>JKL</small></button>
-                    <button class="dkey" type="button" data-d="6"><b>6</b><small>MNO</small></button>
-                    <button class="dkey" type="button" data-d="7"><b>7</b><small>PQRS</small></button>
-                    <button class="dkey" type="button" data-d="8"><b>8</b><small>TUV</small></button>
-                    <button class="dkey" type="button" data-d="9"><b>9</b><small>WXYZ</small></button>
-                    <button class="dkey" type="button" data-d="*"><b>*</b><small>&nbsp;</small></button>
-                    <button class="dkey" type="button" data-d="0"><b>0</b><small>+</small></button>
-                    <button class="dkey" type="button" data-d="#"><b>#</b><small>&nbsp;</small></button>
-                  </div>
-                  <div class="dial-call-row">
-                    <button class="call-aux" type="button" id="sim-video-btn" aria-label="Start HD video call preview" title="HD Video Call">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>
-                    </button>
-                    <button class="call-go" type="button" id="sim-call-btn">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
-                      Call
-                    </button>
-                    <button class="call-aux" type="button" id="dial-back-btn" aria-label="Delete digit" title="Backspace">
-                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
-                    </button>
-                  </div>
+              <div class="slider-group">
+                <div>
+                  <div class="ctrl-label"><label for="s-loss">Packet loss</label><output id="o-loss">0.0%</output></div>
+                  <input id="s-loss" type="range" min="0" max="10" step="0.2" value="0" />
                 </div>
-
-                <!-- TAB 2: RECENTS (LIVE LOG) -->
-                <div class="os-pane" data-pane="recents">
-                  <div style="font-size:12px;opacity:.65;margin:6px 0 10px;font-family:var(--font-mono)">Tap any row to call back</div>
-                  <div class="rec-list" id="rec-list"></div>
+                <div>
+                  <div class="ctrl-label"><label for="s-jit">Jitter</label><output id="o-jit">6 ms</output></div>
+                  <input id="s-jit" type="range" min="0" max="80" step="1" value="6" />
                 </div>
-
-                <!-- TAB 3: LIVE GLASS SWITCHER -->
-                <div class="os-pane" data-pane="glass">
-                  <div style="font-size:14px;font-weight:700;margin-top:6px">Choose your Glass</div>
-                  <div style="font-size:11.5px;opacity:.68">Themes this phone &amp; entire page live.</div>
-                  <div class="os-glass-grid">
-                    <button class="os-pal-card" type="button" data-pal="emerald" aria-pressed="true"><i style="background:#34d399"></i>Green</button>
-                    <button class="os-pal-card" type="button" data-pal="blue"    aria-pressed="false"><i style="background:#4da3ff"></i>Blue</button>
-                    <button class="os-pal-card" type="button" data-pal="purple"  aria-pressed="false"><i style="background:#c084fc"></i>Purple</button>
-                    <button class="os-pal-card" type="button" data-pal="coral"   aria-pressed="false"><i style="background:#fb923c"></i>Coral</button>
-                    <button class="os-pal-card" type="button" data-pal="pink"    aria-pressed="false"><i style="background:#f472b6"></i>Pink</button>
-                    <button class="os-pal-card" type="button" data-pal="teal"    aria-pressed="false"><i style="background:#2dd4bf"></i>Teal</button>
-                  </div>
-                  <button class="call-go" type="button" id="os-mode-btn" style="width:100%;height:46px;font-size:13.5px;margin-top:6px">Toggle Light / Dark</button>
-                </div>
-
-                <!-- TAB 4: LIVE RUST DOCTOR -->
-                <div class="os-pane" data-pane="doctor">
-                  <div class="doc-card" style="margin-top:8px">
-                    <div class="doc-score" id="os-doc-score">100<small>HEALTH</small></div>
-                    <div>
-                      <b style="font-size:14px;display:block">All systems healthy</b>
-                      <small style="opacity:.68;font-family:var(--font-mono);font-size:10.5px">verscall-core 0.1.0</small>
-                    </div>
-                  </div>
-                  <div class="probe-row">
-                    <div class="probe-tile"><small>ONT HTTP :8080</small><b id="os-ont-ms">2 ms</b></div>
-                    <div class="probe-tile"><small>SIP PORT :5060</small><b id="os-sip-ms">4 ms</b></div>
-                  </div>
-                  <div class="probe-row">
-                    <div class="probe-tile"><small>E-MODEL MOS</small><b id="os-mos-val">4.28</b></div>
-                    <div class="probe-tile"><small>IDLE CPU</small><b>0.0%</b></div>
-                  </div>
-                  <button class="call-go" type="button" id="os-scan-btn" style="width:100%;height:46px;font-size:13.5px;margin-top:auto">Run Rust Full Scan</button>
+                <div>
+                  <div class="ctrl-label"><label for="s-rtt">Round-trip latency (RTT)</label><output id="o-rtt">24 ms</output></div>
+                  <input id="s-rtt" type="range" min="4" max="320" step="2" value="24" />
                 </div>
               </div>
+            </div>
 
-              <!-- SIMULATED ACTIVE CALL OVERLAY -->
-              <div class="call-overlay" id="call-overlay">
-                <div style="text-align:center">
-                  <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);letter-spacing:0.08em" id="call-mode-lbl">HD VOICE · PJSIP</div>
-                  <div style="font-size:26px;font-weight:700;margin-top:4px" id="call-target">1800</div>
-                  <div style="font-family:var(--font-mono);font-size:13px;opacity:.75;margin-top:2px" id="call-status">Calling…</div>
+            <div class="surface-card provider-card">
+              <span class="sec-kicker" style="margin-bottom:0">Supported Lines</span>
+              <div class="provider-tabs" role="tablist" aria-label="Supported VoIP providers">
+                <button class="ptab" type="button" role="tab" aria-selected="true" data-prov="jiofiber">JioFiber</button>
+                <button class="ptab" type="button" role="tab" aria-selected="false" data-prov="airfiber">AirFiber</button>
+                <button class="ptab" type="button" role="tab" aria-selected="false" data-prov="airtel">Airtel</button>
+                <button class="ptab" type="button" role="tab" aria-selected="false" data-prov="bsnl">BSNL</button>
+                <button class="ptab" type="button" role="tab" aria-selected="false" data-prov="sip">Generic SIP</button>
+              </div>
+              <p class="provider-desc" id="prov-desc">Automatic Wi-Fi router discovery, then permanent OTP registration or instant temporary no-OTP mode with automatic renewal.</p>
+            </div>
+          </div>
+
+          <!-- Interactive Dialpad Card matching 03-dial-dark / 04-dial-light -->
+          <div class="app-sim" aria-label="Interactive VersCall browser dialer simulation">
+            <div class="sim-top">
+              <span class="sim-greet">Hey, you</span>
+              <span class="sim-status"><i></i>JioFiber</span>
+              <button class="sim-mute" id="sound-toggle" type="button" aria-pressed="true" aria-label="Toggle dial tones" title="Sound On / Off">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              </button>
+            </div>
+
+            <div class="sim-deck">
+              <!-- Dial view -->
+              <div class="sim-view" id="sim-dial-view">
+                <div class="sim-match" id="sim-match">Browser preview · no real call leaves this page</div>
+                <div class="sim-number" id="sim-number">1800</div>
+                <div class="sim-chips">
+                  <button class="micro-chip" type="button" id="sim-sample">Sample</button>
+                  <button class="micro-chip" type="button" id="sim-copy">Copy</button>
+                  <button class="micro-chip" type="button" id="sim-clear">Clear</button>
                 </div>
-                <div style="display:flex;flex-direction:column;align-items:center">
-                  <div class="call-orb" id="call-orb">V</div>
-                  <div class="call-wave" id="call-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                  <div style="font-family:var(--font-mono);font-size:10.5px;opacity:.65" id="call-mos-live">MOS 4.28 · 0.0% loss</div>
+                <div class="dial-grid" id="dial-grid">
+                  <button class="dial-key" type="button" data-d="1"><b>1</b><small>VM</small></button>
+                  <button class="dial-key" type="button" data-d="2"><b>2</b><small>ABC</small></button>
+                  <button class="dial-key" type="button" data-d="3"><b>3</b><small>DEF</small></button>
+                  <button class="dial-key" type="button" data-d="4"><b>4</b><small>GHI</small></button>
+                  <button class="dial-key" type="button" data-d="5"><b>5</b><small>JKL</small></button>
+                  <button class="dial-key" type="button" data-d="6"><b>6</b><small>MNO</small></button>
+                  <button class="dial-key" type="button" data-d="7"><b>7</b><small>PQRS</small></button>
+                  <button class="dial-key" type="button" data-d="8"><b>8</b><small>TUV</small></button>
+                  <button class="dial-key" type="button" data-d="9"><b>9</b><small>WXYZ</small></button>
+                  <button class="dial-key" type="button" data-d="*"><b>*</b><small>&nbsp;</small></button>
+                  <button class="dial-key" type="button" data-d="0"><b>0</b><small>+</small></button>
+                  <button class="dial-key" type="button" data-d="#"><b>#</b><small>&nbsp;</small></button>
                 </div>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:20px;width:100%">
-                  <div class="call-ctrls">
-                    <button class="cc-btn" type="button" data-cc="mute" aria-pressed="false">Mute</button>
-                    <button class="cc-btn" type="button" data-cc="spk" aria-pressed="false">Speaker</button>
-                    <button class="cc-btn" type="button" data-cc="rec" aria-pressed="false">Record</button>
-                  </div>
-                  <button class="hangup-btn" type="button" id="call-hangup" aria-label="End call">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+                <div class="dial-actions">
+                  <button class="dial-aux" type="button" id="sim-video-btn" aria-label="Simulate video call">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                  </button>
+                  <button class="dial-call" type="button" id="sim-call-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    Call
+                  </button>
+                  <button class="dial-aux" type="button" id="sim-back-btn" aria-label="Backspace">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
                   </button>
                 </div>
               </div>
 
-              <!-- Bottom Expressive Glass Nav inside Phone -->
-              <div class="os-nav" role="tablist" aria-label="Live phone tabs">
-                <button class="os-tab" type="button" role="tab" data-ostab="dial" aria-selected="true">Dial</button>
-                <button class="os-tab" type="button" role="tab" data-ostab="recents" aria-selected="false">Recents</button>
-                <button class="os-tab" type="button" role="tab" data-ostab="glass" aria-selected="false">Glass</button>
-                <button class="os-tab" type="button" role="tab" data-ostab="doctor" aria-selected="false">Doctor</button>
+              <!-- Recents view -->
+              <div class="sim-view" id="sim-recents-view" hidden>
+                <div class="sim-list" id="sim-recents-list">
+                  <div class="sim-row"><div><b>1800</b><small>HD Voice · Preview</small></div><span class="mini-chip">Demo</span></div>
+                </div>
+              </div>
+
+              <!-- Contacts view -->
+              <div class="sim-view" id="sim-contacts-view" hidden>
+                <div class="sim-list">
+                  <button class="sim-row" type="button" data-dial-preset="198"><div><b>Customer Care</b><small>198 · Short code</small></div><span class="mini-chip">Dial</span></button>
+                  <button class="sim-row" type="button" data-dial-preset="1800"><div><b>HD Test Line</b><small>1800 · Demo audio</small></div><span class="mini-chip">Dial</span></button>
+                  <button class="sim-row" type="button" data-dial-preset="*123#"><div><b>USSD Check</b><small>*123# · Exact code</small></div><span class="mini-chip">Dial</span></button>
+                </div>
+              </div>
+
+              <!-- Doctor view -->
+              <div class="sim-view" id="sim-doctor-view" hidden>
+                <div class="sim-list">
+                  <div class="sim-row"><div><b>Health Score</b><small>verscall-core 0.1.0</small></div><b style="color:var(--primary)">100</b></div>
+                  <div class="sim-row"><div><b>ONT HTTP :8080</b><small>Local router probe</small></div><b style="font-family:var(--font-mono);color:var(--primary)">2 ms</b></div>
+                  <div class="sim-row"><div><b>SIP Port :5060</b><small>Registration ready</small></div><b style="font-family:var(--font-mono);color:var(--primary)">4 ms</b></div>
+                  <div class="sim-row"><div><b>Live E-model MOS</b><small>Synced to sliders</small></div><b id="sim-doc-mos" style="font-family:var(--font-mono);color:var(--primary)">4.28</b></div>
+                </div>
+              </div>
+
+              <!-- Calling overlay view -->
+              <div class="sim-view" id="sim-call-view" hidden style="text-align:center;padding:20px 8px">
+                <span class="mini-chip" id="sim-call-mode">HD VOICE · SIMULATION</span>
+                <div style="font-size:28px;font-weight:700;font-family:var(--font-mono)" id="sim-call-target">1800</div>
+                <div style="font-size:14px;color:var(--ink-2)" id="sim-call-timer">Calling…</div>
+                <div style="font-family:var(--font-mono);font-size:12px;color:var(--primary);margin-top:4px" id="sim-call-mos">MOS 4.28 · 0.0% loss</div>
+                <button class="sim-hangup" type="button" id="sim-hangup-btn" aria-label="End simulated call">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+                </button>
               </div>
             </div>
-          </div>
-          <span class="phone-caption">Live browser simulation · No call leaves your device</span>
-        </div>
-      </div>
-    </section>
 
-    <!-- SCROLL-VELOCITY KINETIC MARQUEE -->
-    <div class="kinetic-strip" aria-hidden="true">
-      <div class="kinetic-track" id="kinetic-track">
-        <span><i></i>JIOFIBER</span><span><i></i>AIRFIBER</span><span><i></i>AIRTEL XSTREAM</span><span><i></i>BSNL BHARAT FIBRE</span>
-        <span><i></i>GENERIC SIP</span><span><i></i>PJSIP HD</span><span><i></i>RUST 0.1.0</span><span><i></i>ANDROID TELECOM</span>
-        <span><i></i>JIOFIBER</span><span><i></i>AIRFIBER</span><span><i></i>AIRTEL XSTREAM</span><span><i></i>BSNL BHARAT FIBRE</span>
-        <span><i></i>GENERIC SIP</span><span><i></i>PJSIP HD</span><span><i></i>RUST 0.1.0</span><span><i></i>ANDROID TELECOM</span>
-      </div>
-    </div>
-
-    <!-- ACT II · STICKY SCROLL-SCRUBBED STORY STAGE -->
-    <section class="story-outer" id="story">
-      <div class="story-sticky">
-        <div class="story-giant-bg" id="story-giant">VERSCALL · PJSIP · RUST · LIQUID GLASS · ANDROID</div>
-        <div class="wrap story-grid">
-          <div>
-            <div class="story-num" id="story-num">01 / 04 · CALLING</div>
-            <h2 class="story-title" id="story-title">Real PJSIP HD voice &amp; H.264 video.</h2>
-            <p class="story-desc" id="story-desc">Direct LAN discovery for JioFiber &amp; AirFiber, guided setup for Airtel &amp; BSNL, plus generic SIP/PBX — running through libpjsua2.so with native Android Telecom integration.</p>
-            <div class="story-dots" id="story-dots"><i class="on"></i><i></i><i></i><i></i></div>
-          </div>
-          <div class="story-stage">
-            <div class="story-orb-card" id="story-card">
-              <img id="story-img" src="assets/screenshots/phone/03-dial-dark.png" alt="VersCall chapter preview" />
+            <div class="sim-dock" role="tablist" aria-label="Simulated app tabs">
+              <button class="sim-tab" type="button" role="tab" aria-selected="true" data-tab="dial">
+                <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="6" cy="11" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="18" cy="11" r="2"/><circle cx="12" cy="17" r="2"/></svg>
+                Dial
+              </button>
+              <button class="sim-tab" type="button" role="tab" aria-selected="false" data-tab="recents">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                Recents
+              </button>
+              <button class="sim-tab" type="button" role="tab" aria-selected="false" data-tab="contacts">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Quick
+              </button>
+              <button class="sim-tab" type="button" role="tab" aria-selected="false" data-tab="doctor">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Doctor
+              </button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ACT III · FANNED 3D CARD DECK (10 REAL PORTRAIT SCREENS) -->
+    <!-- REAL SCREENSHOT GALLERY + DEMO VIDEO -->
     <section class="sec" id="screens">
       <div class="wrap">
         <div class="sec-head">
-          <h2>Flick through all ten screens.</h2>
-          <p>Real Android captures with personal numbers, router IPs, serials, and MAC addresses blurred. Drag sideways, tap any card, or click the active phone to zoom.</p>
-        </div>
-        <div class="deck-wrap">
-          <div class="deck-stage" id="deck-stage" aria-label="Interactive fanned screenshot deck"></div>
-          <div class="deck-bar">
-            <button class="round-btn liq" id="deck-prev" type="button" aria-label="Previous screen">←</button>
-            <div class="deck-meta">
-              <b id="deck-title">Welcome, Glass &amp; App Lock</b>
-              <span id="deck-desc">1 / 10 · Six live palettes &amp; salted SHA-256 PIN.</span>
-            </div>
-            <button class="round-btn liq" id="deck-next" type="button" aria-label="Next screen">→</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ACT IV · FLOWING SILK GLASS PLAYGROUND + FILM -->
-    <section class="sec" id="glass">
-      <div class="wrap">
-        <div class="sec-head">
-          <h2>Bend the light, not just the theme.</h2>
-          <p>Drag across the optical silk field to pull the floating crystal pill through flowing chromatic caustics.</p>
-        </div>
-        <div class="silk-grid">
-          <div class="silk-box" id="silk-box">
-            <canvas id="silk-canvas"></canvas>
-            <div class="silk-pill" id="silk-pill"><img src="logo.png" alt="" /><span>VersCall Glass</span></div>
-          </div>
-          <div class="silk-ctrls">
-            <div>
-              <div class="ctrl-l"><label for="g-flow">Flow speed</label><output id="og-flow">1.0×</output></div>
-              <input id="g-flow" type="range" min="0.2" max="2.4" step="0.1" value="1.0" />
-            </div>
-            <div>
-              <div class="ctrl-l"><label for="g-frost">Glass frost</label><output id="og-frost">22 px</output></div>
-              <input id="g-frost" type="range" min="4" max="42" step="1" value="22" />
-            </div>
-            <div>
-              <div class="ctrl-l"><label for="g-prism">Prism sheen</label><output id="og-prism">72%</output></div>
-              <input id="g-prism" type="range" min="0" max="100" step="1" value="72" />
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:6px">
-              <button class="btn btn-glass liq" type="button" id="silk-mode-btn" style="height:44px;font-size:13.5px">Light / Dark</button>
-              <a class="btn btn-solid" href="#downloads" style="height:44px;font-size:13.5px">Get APK</a>
-            </div>
-          </div>
+          <span class="sec-kicker">Real App Captures</span>
+          <h2>Every screen, unfiltered.</h2>
+          <p>Portrait screenshots captured directly from VersCall running on Android. Personal details are blurred for privacy.</p>
         </div>
 
-        <div class="film-wrap" id="film">
-          <video controls playsinline preload="metadata" poster="verscall-launch-user.gif?v=2">
-            <source src="verscall-demo-user-final.mp4?v=2" type="video/mp4" />
+        <div class="filter-row" role="group" aria-label="Filter screenshots">
+          <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">All (10)</button>
+          <button class="filter-chip" type="button" data-filter="calling" aria-pressed="false">Calling</button>
+          <button class="filter-chip" type="button" data-filter="setup" aria-pressed="false">Setup &amp; Lines</button>
+          <button class="filter-chip" type="button" data-filter="system" aria-pressed="false">System &amp; Glass</button>
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid">
+          <button class="surface-card shot-card" type="button" data-cat="calling" data-shot="assets/screenshots/phone/03-dial-dark.png" data-cap="Dialer (Dark Glass)">
+            <img src="assets/screenshots/phone/03-dial-dark.png" alt="Dialer dark theme" loading="lazy" />
+            <b>Dialer (Dark)</b><span>Sculpted keys &amp; glass dock</span>
+          </button>
+          <button class="surface-card shot-card" type="button" data-cat="calling" data-shot="assets/screenshots/phone/04-dial-light.png" data-cap="Dialer (Light Glass)">
+            <img src="assets/screenshots/phone/04-dial-light.png" alt="Dialer light theme" loading="lazy" />
+            <b>Dialer (Light)</b><span>Porcelain glass &amp; DotGrid</span>
+          </button>
+          <button class="surface-card shot-card" type="button" data-cat="setup" data-shot="assets/screenshots/phone/01-welcome-glass.png" data-cap="Welcome, Glass & App Lock">
+            <img src="assets/screenshots/phone/01-welcome-glass.png" alt="Welcome glass theme picker" loading="lazy" />
+            <b>Welcome &amp; App Lock</b><span>6 live themes &amp; 4-digit PIN</span>
+          </button>
+          <button class="surface-card shot-card" type="button" data-cat="setup" data-shot="assets/screenshots/phone/02-providers-popup.png" data-cap="Inline Provider Setup">
+            <img src="assets/screenshots/phone/02-providers-popup.png" alt="Provider selection popup" loading="lazy" />
+            <b>Provider Setup</b><span>JioFiber, Airtel, BSNL &amp; SIP</span>
+          </button>
+          <button class="surface-card shot-card" type="button" data-cat="calling" data-shot="assets/screenshots/phone/05-recents.png" data-cap="Recents & Filters">
+            <img src="assets/screenshots/phone/05-recents.png" alt="Recents screen" loading="lazy" />
+            <b>Recents</b><span>All, Missed &amp; Recorded filters</span>
+          </button>
+          <button class="surface-card shot-card" type="button" data-cat="setup" data-shot="assets/screenshots/phone/06-accounts.png" data-cap="Accounts Manager">
+            <img src="assets/screenshots/phone/06-accounts.png" alt="Accounts manager screen" loading="lazy" />
+            <b>Accounts</b><span>Live registration status</span>
+          </button>
+          <button class="surface-card shot-card" type="button" data-cat="setup" data-shot="assets/screenshots/phone/07-connect-jiofiber.png" data-cap="Connect JioFiber / AirFiber">
+            <img src="assets/screenshots/phone/07-connect-jiofiber.png" alt="Connect JioFiber discovery screen" loading="lazy" />
+            <b>Connect JioFiber</b><span>Auto-discovery &amp; OTP / Temp</span>
+          </button>
+          <button class="surface-card shot-card" type="button" data-cat="system" data-shot="assets/screenshots/phone/08-doctor.png" data-cap="Rust Health Doctor">
+            <img src="assets/screenshots/phone/08-doctor.png" alt="Rust Health Doctor screen" loading="lazy" />
+            <b>Health Doctor</b><span>Latency probes &amp; auto-reconnect</span>
+          </button>
+          <button class="surface-card shot-card" type="button" data-cat="system" data-shot="assets/screenshots/phone/09-system-voip.png" data-cap="System VoIP & Gateway">
+            <img src="assets/screenshots/phone/09-system-voip.png" alt="System native VoIP settings" loading="lazy" />
+            <b>System &amp; Gateway</b><span>Telecom, Dialer &amp; REST API</span>
+          </button>
+          <button class="surface-card shot-card" type="button" data-cat="system" data-shot="assets/screenshots/phone/10-about-07essi.png" data-cap="About & Shortcuts">
+            <img src="assets/screenshots/phone/10-about-07essi.png" alt="About VersCall screen" loading="lazy" />
+            <b>About &amp; Shortcuts</b><span>Open-source links &amp; credits</span>
+          </button>
+        </div>
+
+        <div class="surface-card film-card" id="film">
+          <video controls preload="metadata" playsinline poster="assets/screenshots/phone/03-dial-dark.png">
+            <source src="verscall-demo-user-final.mp4" type="video/mp4" />
           </video>
-        </div>
-      </div>
-    </section>
-
-    <!-- ACT V · ROTARY HARDWARE DIAL + LIVE RUST MOS BENTO -->
-    <section class="sec" id="core">
-      <div class="wrap">
-        <div class="sec-head">
-          <h2>Hardware feel. Rust precision.</h2>
-          <p>Spin the stack dial or push packet loss, jitter, and RTT against the exact ITU-T E-model formula from <code>native/verscall-rust/src/lib.rs</code>.</p>
-        </div>
-        <div class="bento">
-          <div class="tile tile-dial" id="dial-stage" tabindex="0" aria-label="Rotary provider stack dial">
-            <div>
-              <div class="tile-k" id="dial-idx">01 / 08 · PROVIDER</div>
-              <h3 id="dial-title">JioFiber</h3>
-              <p class="d" id="dial-detail">Automatic router discovery over Wi-Fi, then permanent one-time OTP registration or temporary no-OTP mode that renews itself.</p>
-            </div>
-            <div class="dial-vp">
-              <div class="dial-needle" aria-hidden="true"></div>
-              <div class="dial-wheel" id="dial-wheel">
-                <div class="dial-face" aria-hidden="true"></div>
-                <svg class="dial-ticks" viewBox="0 0 696 696" aria-hidden="true">
-                  <circle cx="348" cy="348" r="344" fill="none" stroke="currentColor" stroke-opacity="0.34" stroke-width="7" stroke-dasharray="1 11.4" />
-                </svg>
-              </div>
-              <div class="dial-nav">
-                <button class="round-btn liq" id="dial-prev" type="button" aria-label="Previous item">←</button>
-                <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-3)">Drag · Click · Arrows</span>
-                <button class="round-btn liq" id="dial-next" type="button" aria-label="Next item">→</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="tile">
-            <div class="tile-k">RUST CORE · CALCULATE_MOS()</div>
-            <h3>Live call quality.</h3>
-            <div class="mos-row">
-              <div class="mos-ring">
-                <svg viewBox="0 0 100 100" aria-hidden="true">
-                  <circle class="bg" cx="50" cy="50" r="42" />
-                  <circle class="fg" id="mos-arc" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="50" />
-                </svg>
-                <div class="mos-val"><b id="mos-num">3.83</b><small>MOS</small></div>
-              </div>
-              <div>
-                <div style="font-weight:700;font-size:16px" id="mos-lbl">Good call quality</div>
-                <div style="font-size:12.5px;color:var(--ink-2);font-family:var(--font-mono)" id="mos-sum">R 75.1 · 288 ms</div>
-              </div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:12px">
-              <div><div class="ctrl-l"><label for="s-loss">Packet loss</label><output id="o-loss">0.0%</output></div><input id="s-loss" type="range" min="0" max="15" step="0.5" value="0" /></div>
-              <div><div class="ctrl-l"><label for="s-jit">Jitter</label><output id="o-jit">6 ms</output></div><input id="s-jit" type="range" min="0" max="120" step="1" value="6" /></div>
-              <div><div class="ctrl-l"><label for="s-rtt">RTT</label><output id="o-rtt">24 ms</output></div><input id="s-rtt" type="range" min="4" max="320" step="2" value="24" /></div>
-            </div>
-          </div>
-
-          <div class="tile">
-            <div class="tile-k">LOCAL BY DESIGN</div>
-            <h3>Zero cloud servers.</h3>
-            <p class="d">Salted SHA-256 4-digit App Lock, <code>allowBackup="false"</code>, 184 passing unit tests, and an optional local HTTP REST API (<code>:8088</code> + mDNS).</p>
+          <div class="film-meta">
+            <span><b>Full walkthrough (1:12)</b> — captured on device with audio.</span>
+            <a href="verscall-demo-user-final.mp4" style="color:var(--primary);font-weight:600">Open MP4</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ACT VI · DOWNLOADS & FAQ -->
+    <!-- DOWNLOADS -->
     <section class="sec" id="downloads">
       <div class="wrap">
         <div class="sec-head">
-          <h2>Download v1.0.2.</h2>
-          <p><code>com.vers.call</code> · CI-built debug APKs (<a href="https://github.com/07essi/VersCall/actions/runs/52634494262" style="color:var(--accent)">Run #52634494262</a>). Click any hash to copy.</p>
+          <span class="sec-kicker">Release v1.0.2</span>
+          <h2>Download for Android.</h2>
+          <p>CI-built debug APKs from GitHub Actions (<a href="https://github.com/07essi/VersCall/actions/runs/52634494262" style="color:var(--primary);font-weight:600">Run #52634494262</a>). Click any SHA-256 hash to copy.</p>
         </div>
-        <div class="dl-hero">
-          <div>
-            <h3>arm64-v8a</h3>
-            <div class="m">66.0 MiB · Recommended for modern Android phones</div>
+
+        <div class="surface-card dl-card">
+          <div class="dl-hero">
+            <div>
+              <h3>arm64-v8a</h3>
+              <p>66.0 MiB · Recommended for modern Android 9–16 phones</p>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <button class="sha-btn" type="button" data-hash="53eac75d1e8c811c592b051d1e512bf41ca67b0965b7c71a2b52d60a790693f5">SHA-256: 53eac75d…93f5</button>
+              <a class="btn btn-primary" href="https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-arm64-v8a-debug.apk">Download APK</a>
+            </div>
           </div>
-          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-            <button class="sha" type="button" data-hash="53eac75d1e8c811c592b051d1e512bf41ca67b0965b7c71a2b52d60a790693f5">SHA-256: 53eac75d…93f5</button>
-            <a class="btn btn-solid mag" href="https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-arm64-v8a-debug.apk">Download APK</a>
+
+          <div class="dl-rows">
+            <div class="dl-row">
+              <b>universal</b>
+              <span class="sz">75.0 MiB</span>
+              <span class="note">Includes arm64-v8a, armeabi-v7a &amp; x86</span>
+              <button class="sha-btn" type="button" data-hash="8210cdbc07033ff1f4834564a9b3b6a6c7771fa3f020e695c38ceae77fb0fdcd">8210cdbc…fdcd</button>
+              <a class="dl-sm" href="https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-universal-debug.apk">Get APK</a>
+            </div>
+            <div class="dl-row">
+              <b>armeabi-v7a</b>
+              <span class="sz">65.4 MiB</span>
+              <span class="note">Older 32-bit Android phones</span>
+              <button class="sha-btn" type="button" data-hash="28a41b31f3248cee73c6c5040d98e83b1dffa80af23ad8390b3cfc94352b3ef3">28a41b31…3ef3</button>
+              <a class="dl-sm" href="https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-armeabi-v7a-debug.apk">Get APK</a>
+            </div>
+            <div class="dl-row">
+              <b>x86</b>
+              <span class="sz">66.4 MiB</span>
+              <span class="note">Emulators &amp; x86 devices</span>
+              <button class="sha-btn" type="button" data-hash="4bf7f08e9d452ee211bf2fbd7cd6c141e2bf030c6776b2711c68a83ddd1def77">4bf7f08e…ef77</button>
+              <a class="dl-sm" href="https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-x86-debug.apk">Get APK</a>
+            </div>
+          </div>
+
+          <div class="dl-foot">
+            <a href="https://github.com/07essi/VersCall/releases/download/v1.0.2/SHA256SUMS.txt">SHA256SUMS.txt</a>
+            <a href="https://github.com/07essi/VersCall/releases/tag/v1.0.2">Release notes</a>
+            <a href="https://github.com/07essi/VersCall/blob/main/CHANGELOG.md">CHANGELOG.md</a>
+            <a href="https://github.com/07essi/VersCall/discussions">Q&amp;A Discussions</a>
           </div>
         </div>
-        <div class="dl-table">
-          <div class="dl-row"><b>universal</b><span class="sz">75.0 MiB</span><span class="n">arm64-v8a, armeabi-v7a &amp; x86</span><button class="sha" type="button" data-hash="8210cdbc07033ff1f4834564a9b3b6a6c7771fa3f020e695c38ceae77fb0fdcd">8210cdbc…fdcd</button><a class="dl-sm" href="https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-universal-debug.apk">Get APK</a></div>
-          <div class="dl-row"><b>armeabi-v7a</b><span class="sz">65.4 MiB</span><span class="n">Older 32-bit Android phones</span><button class="sha" type="button" data-hash="28a41b31f3248cee73c6c5040d98e83b1dffa80af23ad8390b3cfc94352b3ef3">28a41b31…3ef3</button><a class="dl-sm" href="https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-armeabi-v7a-debug.apk">Get APK</a></div>
-          <div class="dl-row"><b>x86</b><span class="sz">66.4 MiB</span><span class="n">Emulators &amp; x86 devices</span><button class="sha" type="button" data-hash="4bf7f08e9d452ee211bf2fbd7cd6c141e2bf030c6776b2711c68a83ddd1def77">4bf7f08e…ef77</button><a class="dl-sm" href="https://github.com/07essi/VersCall/releases/download/v1.0.2/VersCall-v1.0.2-x86-debug.apk">Get APK</a></div>
-        </div>
-        <p style="margin-top:16px;font-size:13px;color:var(--ink-2)">Verify with <a href="https://github.com/07essi/VersCall/releases/download/v1.0.2/SHA256SUMS.txt" style="color:var(--accent)">SHA256SUMS.txt</a> · <a href="https://github.com/07essi/VersCall/releases" style="color:var(--accent)">GitHub Releases</a> · <a href="https://github.com/07essi/VersCall/blob/main/CHANGELOG.md" style="color:var(--accent)">CHANGELOG.md</a></p>
       </div>
     </section>
 
+    <!-- FAQ -->
     <section class="sec" id="faq">
       <div class="wrap">
-        <div class="sec-head"><h2>Questions.</h2></div>
-        <div class="faq">
-          <details><summary>Is VersCall an official Jio, Airtel, or BSNL app?</summary><div class="ans">No. VersCall is an independent open-source project and is not affiliated with, endorsed by, or sponsored by any telecom provider.</div></details>
-          <details><summary>What is the Android package ID?</summary><div class="ans"><code>com.vers.call</code>, version <code>1.0.2</code> (<code>versionCode 3</code>), supporting Android 9.0+ (API 28–36).</div></details>
-          <details><summary>Do I need an OTP for JioFiber / AirFiber?</summary><div class="ans">Only for permanent registration. Temporary no-OTP mode connects without an OTP and renews automatically.</div></details>
-          <details><summary>Why does Android show an unknown-source prompt when sideloading?</summary><div class="ans">These APKs are debug-signed community builds distributed through GitHub Releases rather than Google Play. Verify the SHA-256 digest against <code>SHA256SUMS.txt</code>, or build directly from source.</div></details>
-          <details><summary>Where are my line credentials stored?</summary><div class="ans">Locally on your device (<code>allowBackup="false"</code>). VersCall never sends SIP credentials to any VersCall server.</div></details>
+        <div class="sec-head">
+          <span class="sec-kicker">FAQ</span>
+          <h2>Common questions.</h2>
+        </div>
+        <div class="faq-list">
+          <details class="surface-card faq-item">
+            <summary>Is VersCall an official Jio, Airtel, or BSNL app?</summary>
+            <div class="ans">No. VersCall is an independent, MIT-licensed community app and is not affiliated with, endorsed by, or sponsored by any telecom provider.</div>
+          </details>
+          <details class="surface-card faq-item">
+            <summary>What is the Android package ID &amp; version?</summary>
+            <div class="ans"><code>com.vers.call</code>, version <code>1.0.2</code> (<code>versionCode 3</code>), supporting Android 9.0+ (API 28–36).</div>
+          </details>
+          <details class="surface-card faq-item">
+            <summary>Do I need an OTP for JioFiber / AirFiber?</summary>
+            <div class="ans">Only for permanent registration. Temporary no-OTP mode registers instantly over your Wi-Fi and renews automatically.</div>
+          </details>
+          <details class="surface-card faq-item">
+            <summary>Why does Android show an unknown-source warning when sideloading?</summary>
+            <div class="ans">These APKs are debug-signed community builds distributed on GitHub Releases instead of Google Play. Verify the SHA-256 digest against <code>SHA256SUMS.txt</code>, or build directly from source.</div>
+          </details>
+          <details class="surface-card faq-item">
+            <summary>Where are my SIP credentials stored?</summary>
+            <div class="ans">Locally on your device with <code>allowBackup="false"</code>. VersCall does not upload your SIP credentials to any VersCall server.</div>
+          </details>
         </div>
       </div>
     </section>
@@ -1143,687 +1438,293 @@
 
   <footer>
     <div class="wrap">
-      <div class="foot-top">
-        <span class="foot-brand"><img src="logo.png" alt="" />VersCall v1.0.2</span>
-        <div class="foot-links">
-          <a href="https://github.com/07essi/VersCall">GitHub</a>
-          <a href="https://github.com/07essi/VersCall/releases/tag/v1.0.2">Releases</a>
-          <a href="https://github.com/07essi/VersCall/blob/main/LICENSE">MIT License</a>
-          <a href="https://github.com/07essi">@07essi</a>
+      <div class="surface-card foot-card">
+        <div class="foot-top">
+          <span class="foot-brand"><img src="logo.png" alt="VersCall" />VersCall v1.0.2</span>
+          <div class="foot-links">
+            <a href="https://github.com/07essi/VersCall">GitHub</a>
+            <a href="https://github.com/07essi/VersCall/releases/tag/v1.0.2">Releases</a>
+            <a href="https://github.com/07essi/VersCall/discussions">Discussions</a>
+            <a href="https://github.com/07essi/VersCall/blob/main/LICENSE">MIT License</a>
+            <a href="https://github.com/07essi">@07essi</a>
+          </div>
         </div>
+        <p style="max-width:78ch">Created &amp; maintained by Sanchit Sharma (@07essi). Independent open-source project — use only with lines and accounts you own or are authorised to use. All provider trademarks belong to their respective owners.</p>
       </div>
-      <p style="max-width:78ch">Created &amp; maintained by Sanchit Sharma (@07essi). Independent open-source project — not affiliated with Jio, Reliance, Airtel, BSNL, or any provider named here. All trademarks belong to their respective owners.</p>
     </div>
   </footer>
 
   <dialog id="lightbox" aria-label="Screenshot preview">
     <img id="lb-img" src="" alt="" />
-    <div class="lb-bar"><span id="lb-cap"></span><button id="lb-close" type="button">Close</button></div>
+    <div class="lb-bar">
+      <span id="lb-cap"></span>
+      <button class="lb-close" id="lb-close" type="button">Close</button>
+    </div>
   </dialog>
-
-  <svg id="twinkle" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" style="position:fixed;pointer-events:none;z-index:200;visibility:hidden;color:var(--accent)">
-    <path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12 6.2-.6 11.4-5.8 12-12z"/>
-  </svg>
 
   <script>
     (() => {
       const root = document.documentElement;
-      const metaColor = document.getElementById("meta-theme-color");
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
-
-      const PALS = {
-        emerald: { name:"Emerald", hex:"#34d399", c1:[0.06,0.72,0.51], c2:[0.08,0.65,0.90], c3:[0.02,0.44,0.38] },
-        blue:    { name:"Blue",    hex:"#4da3ff", c1:[0.16,0.48,0.98], c2:[0.38,0.65,0.99], c3:[0.30,0.28,0.90] },
-        purple:  { name:"Purple",  hex:"#c084fc", c1:[0.68,0.36,0.98], c2:[0.95,0.42,0.70], c3:[0.36,0.22,0.88] },
-        coral:   { name:"Coral",   hex:"#fb923c", c1:[0.98,0.46,0.26], c2:[0.96,0.26,0.42], c3:[0.98,0.72,0.24] },
-        pink:    { name:"Pink",    hex:"#f472b6", c1:[0.96,0.38,0.66], c2:[0.66,0.52,0.98], c3:[0.92,0.24,0.46] },
-        teal:    { name:"Teal",    hex:"#2dd4bf", c1:[0.14,0.82,0.74], c2:[0.22,0.68,0.98], c3:[0.04,0.52,0.58] }
+      const metaTheme = document.getElementById("meta-theme-color");
+      const THEME_BG = {
+        light: { emerald: "#EEF7EE", ocean: "#EDF2FC", aurora: "#F3EEFA", amber: "#FFF1EC", rose: "#FCEEF3", teal: "#EBF6F4" },
+        dark:  { emerald: "#0D1F11", ocean: "#0E162B", aurora: "#171029", amber: "#26120D", rose: "#240F1A", teal: "#0B1F1D" }
       };
 
-      // ---------- Twinkle Burst ----------
-      const twinkleEl = document.getElementById("twinkle");
-      function twinkle(el) {
-        if (reduce || !el || !twinkleEl) return;
-        const r = el.getBoundingClientRect();
-        twinkleEl.style.left = `${r.left + r.width/2 - 13}px`;
-        twinkleEl.style.top = `${r.top + r.height/2 - 13}px`;
-        twinkleEl.style.visibility = "visible";
-        const a = twinkleEl.animate?.([
-          { transform:"scale(0) rotate(-30deg)", opacity:0.95 },
-          { transform:"scale(1.25) rotate(18deg)", opacity:1, offset:0.35 },
-          { transform:"scale(0) rotate(82deg)", opacity:0 }
-        ], { duration: 500, easing: EASE });
-        if (a) a.onfinish = () => { twinkleEl.style.visibility = "hidden"; };
-        else twinkleEl.style.visibility = "hidden";
+      function syncThemeColor() {
+        const t = root.dataset.theme === "dark" ? "dark" : "light";
+        const p = root.dataset.palette || "teal";
+        if (metaTheme) metaTheme.content = (THEME_BG[t] && THEME_BG[t][p]) || "#EBF6F4";
       }
 
-      // ---------- Real WebAudio Synthesizer (DTMF Q.23 + Ringback + Foley) ----------
-      let soundOn = true, audioCtx = null;
-      try { const saved = localStorage.getItem("verscall-sound"); if (saved === "0") soundOn = false; } catch {}
-      const soundBtn = document.getElementById("sound-toggle");
-      soundBtn.setAttribute("aria-pressed", String(soundOn));
-      soundBtn.addEventListener("click", () => {
-        soundOn = !soundOn;
-        soundBtn.setAttribute("aria-pressed", String(soundOn));
-        try { localStorage.setItem("verscall-sound", soundOn ? "1" : "0"); } catch {}
-        if (soundOn) tone(740, 0.06, 0.04);
+      // Theme toggle (light / dark)
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        const next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        try { localStorage.setItem("verscall-theme", next); } catch {}
+        syncThemeColor();
       });
-      function ensureAudio() {
-        if (!soundOn || reduce) return null;
-        try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); return audioCtx; } catch { return null; }
+
+      // 6 live app palettes
+      const swatches = document.querySelectorAll(".swatch");
+      function applyPalette(p) {
+        root.dataset.palette = p;
+        swatches.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pal === p)));
+        try { localStorage.setItem("verscall-palette", p); } catch {}
+        syncThemeColor();
       }
-      function tone(freq, dur = 0.04, vol = 0.035) {
-        const ctx = ensureAudio(); if (!ctx) return;
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sine"; o.frequency.value = freq;
-        g.gain.setValueAtTime(vol, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(); o.stop(ctx.currentTime + dur);
+      swatches.forEach((b) => b.addEventListener("click", () => applyPalette(b.dataset.pal)));
+      applyPalette(root.dataset.palette || "teal");
+
+      // Active nav highlight on scroll
+      const navLinks = Array.from(document.querySelectorAll(".nav-links a"));
+      const sections = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+      if ("IntersectionObserver" in window) {
+        const obs = new IntersectionObserver((entries) => {
+          const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (!visible) return;
+          navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${visible.target.id}`));
+        }, { rootMargin: "-30% 0px -55% 0px", threshold: [0.1, 0.4] });
+        sections.forEach((s) => obs.observe(s));
       }
+
+      // Lightbox for screenshots
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lb-img");
+      const lbCap = document.getElementById("lb-cap");
+      document.querySelectorAll("[data-shot]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          lbImg.src = btn.dataset.shot;
+          lbImg.alt = btn.dataset.cap || "VersCall screenshot";
+          lbCap.textContent = btn.dataset.cap || "";
+          lb.showModal();
+        });
+      });
+      document.getElementById("lb-close").addEventListener("click", () => lb.close());
+      lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+
+      // Screenshot category filter
+      const filterChips = document.querySelectorAll(".filter-chip");
+      const shotCards = document.querySelectorAll("#gallery-grid .shot-card");
+      filterChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const f = chip.dataset.filter;
+          filterChips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+          shotCards.forEach((card) => { card.hidden = f !== "all" && card.dataset.cat !== f; });
+        });
+      });
+
+      // Provider tabs
+      const PROV = {
+        jiofiber: "Automatic Wi-Fi router discovery, then permanent OTP registration or instant temporary no-OTP mode with automatic renewal.",
+        airfiber: "Same seamless auto-discovery on JioAirFiber Wi-Fi with automatic router-account deduplication and reconnect.",
+        airtel: "Guided preset from the Accounts screen using your Airtel ONT Voice SIP credentials (PCMA prioritized).",
+        bsnl: "Guided setup for BSNL Bharat Fibre FTTH SIP username, server, and password directly inside Accounts.",
+        sip: "Connect Asterisk, FreePBX, VoIP.ms, Grandstream, or any standard SIP line with custom STUN, codecs, and dial plan."
+      };
+      const provTabs = document.querySelectorAll(".ptab");
+      const provDesc = document.getElementById("prov-desc");
+      provTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          provTabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+          provDesc.textContent = PROV[tab.dataset.prov] || "";
+        });
+      });
+
+      // ITU-T E-model MOS calculator
+      const sLoss = document.getElementById("s-loss");
+      const sJit = document.getElementById("s-jit");
+      const sRtt = document.getElementById("s-rtt");
+      const mosNum = document.getElementById("mos-num");
+      const mosArc = document.getElementById("mos-arc");
+      const mosLabel = document.getElementById("mos-label");
+      const mosSummary = document.getElementById("mos-summary");
+      const simDocMos = document.getElementById("sim-doc-mos");
+      const simCallMos = document.getElementById("sim-call-mos");
+      const CIRC = 263.89;
+      let latestMos = "4.28";
+      let latestLoss = "0.0";
+
+      function updateMos() {
+        const loss = parseFloat(sLoss.value);
+        const jit = parseFloat(sJit.value);
+        const rtt = parseFloat(sRtt.value);
+        document.getElementById("o-loss").textContent = `${loss.toFixed(1)}%`;
+        document.getElementById("o-jit").textContent = `${jit.toFixed(0)} ms`;
+        document.getElementById("o-rtt").textContent = `${rtt.toFixed(0)} ms`;
+
+        const oneWay = rtt / 2 + jit * 2 + 12;
+        const id = oneWay <= 177.3 ? 0.024 * oneWay : 0.024 * oneWay + 0.11 * (oneWay - 177.3);
+        const ie = 30 * Math.log(1 + 15 * (loss / 100));
+        const r = Math.max(0, Math.min(100, 93.2 - id - ie));
+        let mos = r <= 0 ? 1.0 : r >= 100 ? 4.5 : 1 + 0.035 * r + r * (r - 60) * (100 - r) * 7e-6;
+        mos = Math.max(1.0, Math.min(4.5, mos));
+
+        latestMos = mos.toFixed(2);
+        latestLoss = loss.toFixed(1);
+        mosNum.textContent = latestMos;
+        simDocMos.textContent = latestMos;
+        simCallMos.textContent = `MOS ${latestMos} · ${latestLoss}% loss`;
+        mosArc.style.strokeDashoffset = String(CIRC * (1 - (mos - 1) / 3.5));
+        mosLabel.textContent = mos >= 4.0 ? "Crystal-clear HD voice" : mos >= 3.6 ? "Good call quality" : mos >= 3.1 ? "Fair — minor delay" : "Poor — check Wi-Fi";
+        mosSummary.textContent = `R ${r.toFixed(1)} · ${Math.round(oneWay)} ms one-way`;
+      }
+      [sLoss, sJit, sRtt].forEach((el) => el.addEventListener("input", updateMos));
+      updateMos();
+
+      // Web Audio DTMF synth
       const DTMF = {
         "1":[697,1209],"2":[697,1336],"3":[697,1477],
         "4":[770,1209],"5":[770,1336],"6":[770,1477],
         "7":[852,1209],"8":[852,1336],"9":[852,1477],
         "*":[941,1209],"0":[941,1336],"#":[941,1477]
       };
-      function playDTMF(d) {
-        const f = DTMF[d]; const ctx = ensureAudio(); if (!f || !ctx) return;
-        const t = ctx.currentTime;
-        f.forEach(hz => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = "sine"; o.frequency.value = hz;
-          g.gain.setValueAtTime(0.032, t);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
-          o.connect(g); g.connect(ctx.destination);
-          o.start(t); o.stop(t + 0.14);
-        });
-      }
-      function playRing() {
-        const ctx = ensureAudio(); if (!ctx) return;
-        const t = ctx.currentTime;
-        [440, 480].forEach(hz => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = "sine"; o.frequency.value = hz;
-          g.gain.setValueAtTime(0.024, t);
-          g.gain.setValueAtTime(0.024, t + 0.55);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
-          o.connect(g); g.connect(ctx.destination);
-          o.start(t); o.stop(t + 0.68);
-        });
-      }
-
-      // ---------- Theme & Palette ----------
-      let curPal = PALS[root.dataset.palette] ? root.dataset.palette : "emerald";
-      const palBtns = [...document.querySelectorAll("[data-pal]")];
-      function setTheme(t) {
-        root.dataset.theme = t;
-        try { localStorage.setItem("verscall-theme", t); } catch {}
-        if (metaColor) metaColor.content = t === "light" ? "#f6f6f9" : "#040406";
-        tone(t === "dark" ? 420 : 660, 0.04, 0.03);
-      }
-      document.getElementById("theme-toggle").addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
-      document.getElementById("silk-mode-btn").addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
-      document.getElementById("os-mode-btn").addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
-
-      function setPalette(p, el = null) {
-        if (!PALS[p]) return;
-        curPal = p; root.dataset.palette = p;
-        try { localStorage.setItem("verscall-palette", p); } catch {}
-        palBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pal === p)));
-        tone(580, 0.04, 0.028);
-        if (el) { twinkle(el); pulseSay(`${PALS[p].name} glass applied!`); }
-      }
-      palBtns.forEach(b => b.addEventListener("click", () => setPalette(b.dataset.pal, b)));
-      setPalette(curPal);
-
-      // ---------- Pointer Aura & Magnetic Buttons ----------
-      const aura = document.getElementById("cursor-aura");
-      let pointerX = window.innerWidth * 0.6, pointerY = window.innerHeight * 0.4;
-      window.addEventListener("pointermove", e => {
-        pointerX = e.clientX; pointerY = e.clientY;
-        aura.style.setProperty("--mx", `${(e.clientX / window.innerWidth * 100).toFixed(1)}%`);
-        aura.style.setProperty("--my", `${(e.clientY / window.innerHeight * 100).toFixed(1)}%`);
-      }, { passive: true });
-      if (!reduce) {
-        document.querySelectorAll(".mag").forEach(btn => {
-          btn.addEventListener("pointermove", e => {
-            const r = btn.getBoundingClientRect();
-            const dx = (e.clientX - (r.left + r.width/2)) * 0.22;
-            const dy = (e.clientY - (r.top + r.height/2)) * 0.28;
-            btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-          });
-          btn.addEventListener("pointerleave", () => { btn.style.transform = ""; });
-        });
-      }
-
-      // ---------- Living Liquid-Chrome "Pulse" Orb Companion ----------
-      const pulseCanvas = document.getElementById("pulse-canvas");
-      const pCtx = pulseCanvas.getContext("2d");
-      const pulseBubble = document.getElementById("pulse-bubble");
-      const pulseBtn = document.getElementById("pulse-orb-btn");
-      let bubbleTimer = 0, pulseMood = "idle", blinkT = 0, bounce = 0;
-      const orbQuips = [
-        "Press digits on the phone — real DTMF!",
-        "Try switching Glass tints live.",
-        "Scroll down to spin the hardware dial.",
-        "Rust core checks TCP & MOS locally.",
-        "184/184 JVM tests passing."
-      ];
-      let quipIdx = 0;
-      function pulseSay(msg, ms = 2600) {
-        pulseBubble.textContent = msg;
-        pulseBubble.classList.add("show");
-        clearTimeout(bubbleTimer);
-        bubbleTimer = setTimeout(() => pulseBubble.classList.remove("show"), ms);
-      }
-      setTimeout(() => pulseSay("Tap a key on the phone!"), 900);
-      pulseBtn.addEventListener("click", () => {
-        bounce = 1.0;
-        twinkle(pulseBtn);
-        tone(680, 0.08, 0.04);
-        pulseSay(orbQuips[quipIdx++ % orbQuips.length], 2800);
+      let audioCtx = null;
+      let soundOn = true;
+      const soundBtn = document.getElementById("sound-toggle");
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundBtn.setAttribute("aria-pressed", String(soundOn));
       });
+      function playTone(digit, ms = 110) {
+        if (!soundOn || !DTMF[digit]) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const [f1, f2] = DTMF[digit];
+          const t = audioCtx.currentTime;
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.08, t + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+          const o1 = audioCtx.createOscillator();
+          const o2 = audioCtx.createOscillator();
+          o1.frequency.value = f1; o2.frequency.value = f2;
+          o1.connect(gain); o2.connect(gain); gain.connect(audioCtx.destination);
+          o1.start(t); o2.start(t);
+          o1.stop(t + ms / 1000 + 0.02); o2.stop(t + ms / 1000 + 0.02);
+        } catch {}
+      }
 
-      function drawPulse(now) {
-        const w = 136, h = 136, cx = 68, cy = 68, r = 56;
-        pCtx.clearRect(0, 0, w, h);
-        const pal = PALS[curPal];
-        const b = Math.sin(now * 0.003) * 2.5 - bounce * 6;
-        bounce *= 0.88;
+      // Simulator tabs & dialpad logic
+      const simViews = {
+        dial: document.getElementById("sim-dial-view"),
+        recents: document.getElementById("sim-recents-view"),
+        contacts: document.getElementById("sim-contacts-view"),
+        doctor: document.getElementById("sim-doctor-view"),
+        call: document.getElementById("sim-call-view")
+      };
+      const simTabs = document.querySelectorAll(".sim-tab");
+      const simNumberEl = document.getElementById("sim-number");
+      const simMatchEl = document.getElementById("sim-match");
+      const recentsList = document.getElementById("sim-recents-list");
+      let dialValue = "1800";
+      let callTimerId = null;
+      let callSeconds = 0;
 
-        // Metallic chrome-glass sphere shaded with active tint rim
-        const grad = pCtx.createRadialGradient(cx - 18, cy - 22 + b, 6, cx, cy + b, r);
-        grad.addColorStop(0, "#ffffff");
-        grad.addColorStop(0.28, root.dataset.theme === "light" ? "#e5e9f0" : "#cfd5e2");
-        grad.addColorStop(0.62, root.dataset.theme === "light" ? "#9aa3b2" : "#3b4052");
-        grad.addColorStop(0.88, pal.hex);
-        grad.addColorStop(1, "#12131a");
-        pCtx.save();
-        pCtx.beginPath();
-        pCtx.arc(cx, cy + b, r, 0, Math.PI * 2);
-        pCtx.fillStyle = grad;
-        pCtx.fill();
-
-        // Crisp top specular highlight
-        pCtx.beginPath();
-        pCtx.ellipse(cx - 18, cy - 26 + b, 19, 10, -0.5, 0, Math.PI * 2);
-        pCtx.fillStyle = "rgba(255,255,255,0.58)";
-        pCtx.fill();
-
-        // Cursor-tracking expressive eyes
-        const rect = pulseBtn.getBoundingClientRect();
-        const ang = Math.atan2(pointerY - (rect.top + rect.height/2), pointerX - (rect.left + rect.width/2));
-        const dist = Math.min(1, Math.hypot(pointerX - (rect.left + rect.width/2), pointerY - (rect.top + rect.height/2)) / 260);
-        const ex = Math.cos(ang) * 9 * dist;
-        const ey = Math.sin(ang) * 7 * dist;
-
-        blinkT = (now % 4200 > 4060) ? 0.14 : 1;
-        const eyeH = 12 * blinkT;
-        pCtx.fillStyle = "#0b0b10";
-        [-15, 15].forEach(ox => {
-          pCtx.beginPath();
-          pCtx.ellipse(cx + ox + ex, cy + ey + b, 7, Math.max(1.8, eyeH), 0, 0, Math.PI * 2);
-          pCtx.fill();
-          if (blinkT > 0.5) {
-            pCtx.beginPath();
-            pCtx.arc(cx + ox + ex + 2, cy + ey - 4 + b, 2.3, 0, Math.PI * 2);
-            pCtx.fillStyle = "#fff";
-            pCtx.fill();
-            pCtx.fillStyle = "#0b0b10";
-          }
-        });
-
-        // Smile or live call waveform mouth
-        pCtx.strokeStyle = "#0b0b10";
-        pCtx.lineWidth = 3.2;
-        pCtx.lineCap = "round";
-        pCtx.beginPath();
-        if (pulseMood === "call") {
-          for (let i = -14; i <= 14; i += 2) {
-            const y = cy + 20 + b + Math.sin(i * 0.45 + now * 0.025) * 4.5;
-            if (i === -14) pCtx.moveTo(cx + i + ex * 0.6, y); else pCtx.lineTo(cx + i + ex * 0.6, y);
-          }
-        } else {
-          pCtx.arc(cx + ex * 0.6, cy + 12 + ey * 0.5 + b, 11, 0.2, Math.PI - 0.2);
+      function showSimView(name) {
+        Object.entries(simViews).forEach(([k, el]) => { el.hidden = k !== name; });
+        if (name !== "call") {
+          simTabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
         }
-        pCtx.stroke();
-        pCtx.restore();
-
-        if (!reduce) requestAnimationFrame(drawPulse);
       }
-      requestAnimationFrame(drawPulse);
-
-      // ---------- LIVE WORKING 3D VERSCALL PHONE ----------
-      const livePhone = document.getElementById("live-phone");
-      const phoneStage = document.getElementById("phone-stage");
-      if (!reduce && phoneStage && livePhone) {
-        phoneStage.addEventListener("pointermove", e => {
-          if (e.target.closest("button")) return;
-          const r = livePhone.getBoundingClientRect();
-          const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width/2)) / 240));
-          const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height/2)) / 300));
-          livePhone.style.transform = `rotateY(${dx * 8}deg) rotateX(${-dy * 6}deg)`;
-        });
-        phoneStage.addEventListener("pointerleave", () => { livePhone.style.transform = ""; });
+      function setDial(val) {
+        dialValue = val.slice(0, 18);
+        simNumberEl.textContent = dialValue || "Enter number";
+        simMatchEl.textContent = dialValue === "198" ? "Customer Care (short code)"
+          : dialValue === "1800" ? "HD Test Line (demo)"
+          : dialValue.startsWith("*") ? "USSD code preserved"
+          : "Browser preview · no real call leaves this page";
       }
 
-      // Tabs
-      document.querySelectorAll(".os-tab").forEach(tab => {
-        tab.addEventListener("click", () => {
-          const target = tab.dataset.ostab;
-          document.querySelectorAll(".os-tab").forEach(t => t.setAttribute("aria-selected", String(t === tab)));
-          document.querySelectorAll(".os-pane").forEach(p => p.classList.toggle("on", p.dataset.pane === target));
-          tone(520, 0.03, 0.025);
-        });
-      });
-
-      // Dialer Logic
-      const dialNumEl = document.getElementById("dial-num");
-      const dialMatchEl = document.getElementById("dial-match");
-      let dialed = "1800";
-      const contacts = { "1800": "VersCall HD Test Line", "198": "Provider Helpline", "100": "Demo Extension", "0": "Voicemail Box" };
-      const recents = [
-        { num: "1800-HD", name: "VersCall HD Test Line", meta: "HD Opus · 2m ago" },
-        { num: "Ext 104", name: "Studio SIP Desk", meta: "H.264 Video · 18m ago" },
-        { num: "JioFiber", name: "LAN Router :5060", meta: "Auto-registered" }
-      ];
-      function renderDial() {
-        dialNumEl.textContent = dialed || " ";
-        dialMatchEl.textContent = contacts[dialed] || (dialed.length ? `Ready via PJSIP · ${dialed.length} digits` : "Interactive PJSIP preview");
-      }
-      function renderRecents() {
-        const list = document.getElementById("rec-list");
-        list.innerHTML = recents.map(r => `<button class="rec-item" type="button" data-dial="${r.num}"><div><b>${r.name}</b><small>${r.meta}</small></div><span style="color:var(--accent);font-weight:700">Call</span></button>`).join("");
-        list.querySelectorAll("[data-dial]").forEach(btn => btn.addEventListener("click", () => {
-          startCall(btn.dataset.dial, "HD VOICE · PJSIP");
-        }));
-      }
-      renderRecents();
-      renderDial();
-
-      document.querySelectorAll(".dkey").forEach(k => {
-        k.addEventListener("click", () => {
-          const d = k.dataset.d;
-          if (dialed.length >= 14) dialed = dialed.slice(1);
-          dialed += d;
-          renderDial();
-          playDTMF(d);
-          k.classList.add("pressed");
-          setTimeout(() => k.classList.remove("pressed"), 140);
-          bounce = 0.45;
-        });
-      });
-      document.getElementById("dial-back-btn").addEventListener("click", () => {
-        dialed = dialed.slice(0, -1); renderDial(); tone(320, 0.03, 0.025);
-      });
-
-      // Simulated Active Call
-      const callOverlay = document.getElementById("call-overlay");
-      const callTarget = document.getElementById("call-target");
-      const callStatus = document.getElementById("call-status");
-      const callModeLbl = document.getElementById("call-mode-lbl");
-      const callOrb = document.getElementById("call-orb");
-      const callMosLive = document.getElementById("call-mos-live");
-      let callTimers = [], callSec = 0, callInt = 0;
-
-      function clearCall() {
-        callTimers.forEach(clearTimeout); callTimers = [];
-        clearInterval(callInt); callSec = 0;
-        pulseMood = "idle";
-      }
-      function startCall(target, mode) {
-        clearCall();
-        const num = (target || "1800").trim();
-        recents.unshift({ num, name: contacts[num] || num, meta: `${mode.includes("VIDEO") ? "H.264" : "HD Voice"} · just now` });
-        if (recents.length > 6) recents.pop();
-        renderRecents();
-        callTarget.textContent = num;
-        callModeLbl.textContent = mode;
-        callOrb.textContent = (contacts[num] || num)[0].toUpperCase();
-        callStatus.textContent = "Calling…";
-        callOverlay.classList.add("on");
-        pulseMood = "call";
-        pulseSay(`Simulating ${mode.includes("VIDEO") ? "H.264 video" : "HD voice"} call!`);
-        bounce = 0.9;
-        playRing();
-        callTimers.push(setTimeout(() => { callStatus.textContent = "Ringing…"; playRing(); }, 950));
-        callTimers.push(setTimeout(() => {
-          callStatus.textContent = "00:00 · Connected";
-          tone(880, 0.09, 0.035);
-          callInt = setInterval(() => {
-            callSec++;
-            const mm = String(Math.floor(callSec / 60)).padStart(2, "0");
-            const ss = String(callSec % 60).padStart(2, "0");
-            callStatus.textContent = `${mm}:${ss} · Connected`;
-            callMosLive.textContent = `MOS ${(4.18 + Math.sin(callSec) * 0.14).toFixed(2)} · 0.0% loss`;
-          }, 1000);
-        }, 2150));
-      }
-      document.getElementById("sim-call-btn").addEventListener("click", () => startCall(dialed, "HD VOICE · PJSIP"));
-      document.getElementById("sim-video-btn").addEventListener("click", () => startCall(dialed, "H.264 VIDEO · PJSIP"));
-      document.getElementById("call-hangup").addEventListener("click", () => {
-        clearCall(); callOverlay.classList.remove("on"); tone(340, 0.08, 0.03);
-      });
-      document.querySelectorAll("[data-cc]").forEach(b => b.addEventListener("click", () => {
-        const next = b.getAttribute("aria-pressed") !== "true";
-        b.setAttribute("aria-pressed", String(next));
-        tone(next ? 620 : 420, 0.03, 0.02);
+      simTabs.forEach((t) => t.addEventListener("click", () => {
+        if (callTimerId) endCall();
+        showSimView(t.dataset.tab);
       }));
 
-      // Live Rust Full Scan inside Phone Doctor Tab
-      document.getElementById("os-scan-btn").addEventListener("click", e => {
-        const sc = document.getElementById("os-doc-score");
-        const ont = document.getElementById("os-ont-ms");
-        const sip = document.getElementById("os-sip-ms");
-        const mv = document.getElementById("os-mos-val");
-        ont.textContent = "…"; sip.textContent = "…"; mv.textContent = "…";
-        sc.innerHTML = `–<small>SCAN</small>`;
-        twinkle(e.currentTarget); tone(560, 0.04, 0.025);
-        setTimeout(() => { ont.textContent = `${1 + Math.floor(Math.random()*3)} ms`; }, 260);
-        setTimeout(() => { sip.textContent = `${3 + Math.floor(Math.random()*4)} ms`; }, 480);
-        setTimeout(() => {
-          mv.textContent = (4.15 + Math.random()*0.2).toFixed(2);
-          sc.innerHTML = `100<small>HEALTH</small>`;
-          tone(780, 0.07, 0.03);
-        }, 720);
-      });
-
-      // ---------- SCROLL CHOREOGRAPHY (Progress + Velocity Marquee + Sticky 3D Chapters) ----------
-      const progressBar = document.getElementById("progress-bar");
-      const kTrack = document.getElementById("kinetic-track");
-      const storyOuter = document.getElementById("story");
-      const storyGiant = document.getElementById("story-giant");
-      const storyNum = document.getElementById("story-num");
-      const storyTitle = document.getElementById("story-title");
-      const storyDesc = document.getElementById("story-desc");
-      const storyImg = document.getElementById("story-img");
-      const storyCard = document.getElementById("story-card");
-      const storyDots = [...document.querySelectorAll("#story-dots i")];
-      const navAnchors = [...document.querySelectorAll(".nav-links a[data-sec]")];
-      const secEls = navAnchors.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
-
-      const chapters = [
-        { k:"01 / 04 · CALLING",   t:"Real PJSIP HD voice & H.264 video.", d:"Direct LAN discovery for JioFiber & AirFiber, guided setup for Airtel & BSNL, plus generic SIP/PBX — through libpjsua2.so with native Android Telecom.", img:"assets/screenshots/phone/03-dial-dark.png" },
-        { k:"02 / 04 · RUST CORE", t:"Diagnostics compiled in Rust.", d:"verscall-core 0.1.0 runs TCP latency probes (:8080 & SIP port) and exact ITU-T E-model MOS scoring at 0.0% idle CPU.", img:"assets/screenshots/phone/08-doctor.png" },
-        { k:"03 / 04 · GLASS",     t:"Six living glass palettes.", d:"Switch Green, Blue, Purple, Coral, Pink, or Teal plus light or dark polarity without dropping an active SIP registration.", img:"assets/screenshots/phone/01-welcome-glass.png" },
-        { k:"04 / 04 · TELECOM",   t:"Native Android integration.", d:"PhoneAccount registration, Call Log Sync, Battery & Permission shortcuts, salted SHA-256 App Lock, and local REST API (:8088 + mDNS).", img:"assets/screenshots/phone/09-system-voip.png" }
-      ];
-      let lastScroll = window.scrollY, marqX = 0, vel = 0, lastCh = -1;
-
-      function tickScroll() {
-        const y = window.scrollY;
-        const maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        progressBar.style.transform = `scaleX(${(y / maxY).toFixed(4)})`;
-
-        // Velocity marquee
-        const dy = y - lastScroll; lastScroll = y;
-        vel += (dy * 0.18 - vel) * 0.1;
-        if (!reduce) {
-          marqX = (marqX - 0.65 - Math.abs(vel) * 0.45);
-          const half = kTrack.scrollWidth / 2;
-          if (half > 0 && -marqX >= half) marqX += half;
-          const sk = Math.max(-8, Math.min(8, vel * -0.45));
-          kTrack.style.transform = `translate3d(${marqX.toFixed(1)}px, 0, 0) skewX(${sk.toFixed(2)}deg)`;
-        }
-
-        // Scroll-spy
-        if (y < 260) navAnchors.forEach(a => a.classList.remove("active"));
-        else {
-          const probe = y + window.innerHeight * 0.36;
-          let hit = "";
-          for (const el of secEls) if (probe >= el.offsetTop) hit = el.id;
-          navAnchors.forEach(a => a.classList.toggle("active", a.dataset.sec === hit));
-        }
-
-        // Sticky Story Scrub
-        const rect = storyOuter.getBoundingClientRect();
-        const total = Math.max(1, rect.height - window.innerHeight);
-        const p = Math.max(0, Math.min(1, -rect.top / total));
-        storyGiant.style.transform = `translate3d(${(-p * 38).toFixed(2)}%, -50%, 0)`;
-        storyCard.style.transform = `rotateY(${((p - 0.5) * 26).toFixed(2)}deg) rotateX(${(Math.sin(p * Math.PI * 2) * 8).toFixed(2)}deg)`;
-        const ch = Math.min(3, Math.floor(p * 4));
-        if (ch !== lastCh) {
-          const isInit = lastCh === -1;
-          lastCh = ch;
-          const c = chapters[ch];
-          storyNum.textContent = c.k;
-          storyTitle.textContent = c.t;
-          storyDesc.textContent = c.d;
-          if (isInit) {
-            storyImg.src = c.img;
-            storyImg.style.opacity = "1";
-          } else {
-            storyImg.style.opacity = "0.35";
-            setTimeout(() => { storyImg.src = c.img; storyImg.style.opacity = "1"; }, 90);
-          }
-          storyDots.forEach((d, i) => d.classList.toggle("on", i === ch));
-        }
-        requestAnimationFrame(tickScroll);
-      }
-      requestAnimationFrame(tickScroll);
-
-      // ---------- ACT III · FANNED 3D CARD DECK (10 REAL SCREENS) ----------
-      const screens = [
-        { src:"assets/screenshots/phone/01-welcome-glass.png",    title:"Welcome, Glass & App Lock",     desc:"Six live palettes & salted SHA-256 PIN." },
-        { src:"assets/screenshots/phone/02-providers-popup.png",  title:"Inline Provider Setup",         desc:"JioFiber, AirFiber, Airtel, BSNL & SIP." },
-        { src:"assets/screenshots/phone/03-dial-dark.png",        title:"Dialer (Dark Glass)",           desc:"SmartDial, paste detection & HD video." },
-        { src:"assets/screenshots/phone/04-dial-light.png",       title:"Dialer (Light Glass)",          desc:"Daylight porcelain with instant toggle." },
-        { src:"assets/screenshots/phone/05-recents.png",          title:"Recents & Filters",             desc:"All, Missed, Recorded & call-log sync." },
-        { src:"assets/screenshots/phone/06-accounts.png",         title:"Accounts & Deduplication",      desc:"Live status dot & multi-provider cards." },
-        { src:"assets/screenshots/phone/07-connect-jiofiber.png", title:"Connect JioFiber / AirFiber",   desc:"LAN scan, OTP or auto-renew no-OTP." },
-        { src:"assets/screenshots/phone/08-doctor.png",           title:"Rust Health Doctor",            desc:"TCP probes, health ring & auto-reconnect." },
-        { src:"assets/screenshots/phone/09-system-voip.png",      title:"Native VoIP & REST Gateway",    desc:"PhoneAccount, App Lock & :8088 + mDNS." },
-        { src:"assets/screenshots/phone/10-about-07essi.png",     title:"System Shortcuts & About",      desc:"Default Dialer, Battery & Glass Studio." }
-      ];
-      const deckStage = document.getElementById("deck-stage");
-      const deckTitle = document.getElementById("deck-title");
-      const deckDesc = document.getElementById("deck-desc");
-      const lb = document.getElementById("lightbox");
-      let deckIdx = 0, dDragX = null;
-      const deckCards = screens.map((sc, i) => {
-        const el = document.createElement("div");
-        el.className = "deck-card";
-        el.innerHTML = `<img src="${sc.src}" alt="${sc.title}" loading="lazy" />`;
-        el.addEventListener("click", () => {
-          if (i === deckIdx) {
-            document.getElementById("lb-img").src = sc.src;
-            document.getElementById("lb-img").alt = sc.title;
-            document.getElementById("lb-cap").textContent = sc.title;
-            lb.showModal();
-          } else setDeck(i);
+      document.querySelectorAll(".dial-key").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const d = btn.dataset.d;
+          playTone(d);
+          setDial(dialValue + d);
         });
-        deckStage.appendChild(el);
-        return el;
       });
-      function setDeck(i) {
-        deckIdx = ((i % screens.length) + screens.length) % screens.length;
-        const sc = screens[deckIdx];
-        deckTitle.textContent = sc.title;
-        deckDesc.textContent = `${deckIdx + 1} / ${screens.length} · ${sc.desc}`;
-        deckCards.forEach((card, j) => {
-          let off = j - deckIdx;
-          if (off > screens.length / 2) off -= screens.length;
-          if (off < -screens.length / 2) off += screens.length;
-          const abs = Math.abs(off);
-          const x = off * 116;
-          const y = abs * abs * 10;
-          const rot = off * 8;
-          const scale = Math.max(0.72, 1 - abs * 0.09);
-          card.style.zIndex = String(20 - abs);
-          card.style.opacity = abs > 3 ? "0" : String(Math.max(0.32, 1 - abs * 0.22));
-          card.style.filter = abs === 0 ? "none" : `brightness(${Math.max(0.55, 1 - abs * 0.16)})`;
-          card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${-abs * 80}px) rotate(${rot}deg) scale(${scale})`;
+      document.getElementById("sim-back-btn").addEventListener("click", () => setDial(dialValue.slice(0, -1)));
+      document.getElementById("sim-clear").addEventListener("click", () => setDial(""));
+      document.getElementById("sim-sample").addEventListener("click", () => setDial("+9118008969999"));
+      document.getElementById("sim-copy").addEventListener("click", async (e) => {
+        if (!dialValue) return;
+        try {
+          await navigator.clipboard.writeText(dialValue);
+          e.target.textContent = "Copied";
+          setTimeout(() => { e.target.textContent = "Copy"; }, 1200);
+        } catch {}
+      });
+
+      document.querySelectorAll("[data-dial-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setDial(btn.dataset.dialPreset);
+          showSimView("dial");
         });
-        tone(460 + deckIdx * 20, 0.024, 0.022);
-      }
-      setDeck(0);
-      document.getElementById("deck-prev").addEventListener("click", () => setDeck(deckIdx - 1));
-      document.getElementById("deck-next").addEventListener("click", () => setDeck(deckIdx + 1));
-      deckStage.addEventListener("pointerdown", e => { dDragX = e.clientX; });
-      deckStage.addEventListener("pointerup", e => {
-        if (dDragX === null) return;
-        const dx = e.clientX - dDragX; dDragX = null;
-        if (Math.abs(dx) > 40) setDeck(deckIdx + (dx < 0 ? 1 : -1));
       });
-      document.getElementById("lb-close").addEventListener("click", () => lb.close());
-      lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
 
-      // ---------- ACT IV · SILK GLASS CANVAS (Offscreen WebGL → 2D blit) ----------
-      const silkBox = document.getElementById("silk-box");
-      const silkCanvas = document.getElementById("silk-canvas");
-      const silkPill = document.getElementById("silk-pill");
-      const gFlow = document.getElementById("g-flow"), gFrost = document.getElementById("g-frost"), gPrism = document.getElementById("g-prism");
-      const ss = { flow:1.0, frost:22, prism:0.72, mx:0.5, my:0.5, tx:0.5, ty:0.5 };
-      function syncSilk() {
-        document.getElementById("og-flow").textContent = `${ss.flow.toFixed(1)}×`;
-        document.getElementById("og-frost").textContent = `${ss.frost} px`;
-        document.getElementById("og-prism").textContent = `${Math.round(ss.prism*100)}%`;
-        silkPill.style.backdropFilter = `blur(${ss.frost}px) saturate(210%)`;
-        silkPill.style.webkitBackdropFilter = `blur(${ss.frost}px) saturate(210%)`;
+      function startCall(mode) {
+        const target = dialValue || "1800";
+        document.getElementById("sim-call-mode").textContent = mode;
+        document.getElementById("sim-call-target").textContent = target;
+        document.getElementById("sim-call-timer").textContent = "Calling…";
+        callSeconds = 0;
+        showSimView("call");
+        const row = document.createElement("div");
+        row.className = "sim-row";
+        row.innerHTML = `<div><b>${target.replace(/[<>&]/g, "")}</b><small>${mode.includes("VIDEO") ? "Video" : "Voice"} · Simulated</small></div><span class="mini-chip">Just now</span>`;
+        recentsList.prepend(row);
+        while (recentsList.children.length > 5) recentsList.lastElementChild.remove();
+
+        callTimerId = setInterval(() => {
+          callSeconds += 1;
+          const m = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+          const s = String(callSeconds % 60).padStart(2, "0");
+          document.getElementById("sim-call-timer").textContent = callSeconds < 2 ? "Ringing…" : `Connected · ${m}:${s}`;
+        }, 1000);
       }
-      gFlow.addEventListener("input", () => { ss.flow = +gFlow.value; syncSilk(); });
-      gFrost.addEventListener("input", () => { ss.frost = +gFrost.value; syncSilk(); });
-      gPrism.addEventListener("input", () => { ss.prism = +gPrism.value / 100; syncSilk(); });
-      syncSilk();
-
-      (function mountSilk() {
-        const outCtx = silkCanvas.getContext("2d");
-        const glC = document.createElement("canvas");
-        const gl = glC.getContext("webgl", { alpha:false, antialias:false, preserveDrawingBuffer:true, powerPreference:"low-power" });
-        if (!gl || !outCtx) return;
-        const vs = `attribute vec2 a_pos; varying vec2 v_uv; void main(){ v_uv=a_pos*0.5+0.5; gl_Position=vec4(a_pos,0.0,1.0); }`;
-        const fs = `
-          precision mediump float; varying vec2 v_uv;
-          uniform float u_time, u_dark, u_prism; uniform vec2 u_mouse; uniform vec3 u_c1, u_c2, u_c3;
-          void main() {
-            vec2 p = v_uv - 0.5; p.x *= 1.5;
-            vec2 m = (u_mouse - 0.5) * vec2(0.55, 0.42);
-            vec2 w = p - m * 0.45;
-            for (int i=1;i<=3;i++){ float fi=float(i); w += vec2(sin(w.y*2.1*fi+u_time*(0.65+fi*0.14)), cos(w.x*1.9*fi-u_time*(0.52+fi*0.12)))*(0.36/fi); }
-            float f1 = 0.5+0.5*sin(w.x*2.6+w.y*1.9+u_time*0.4);
-            float f2 = 0.5+0.5*cos(w.x*2.1-w.y*2.8-u_time*0.35);
-            float fold = pow(max(0.0, 0.5+0.5*sin(length(w-m*0.25)*4.8-u_time*0.7)), 3.0);
-            vec3 base = mix(vec3(0.955,0.96,0.975), vec3(0.02,0.022,0.03), u_dark);
-            vec3 silk = mix(mix(u_c1,u_c2,smoothstep(0.12,0.88,f1)), u_c3, smoothstep(0.22,0.9,f2)*0.52);
-            vec3 col = mix(base, mix(silk, vec3(1.0), 0.16*(1.0-u_dark)), smoothstep(0.12,0.9,f1*0.68+fold*0.55)*mix(0.48,0.88,u_dark));
-            vec3 pr = vec3(0.5+0.5*sin(w.x*3.0), 0.5+0.5*sin(w.x*3.0+2.1), 0.5+0.5*sin(w.x*3.0+4.2));
-            col += mix(vec3(1.0), pr, 0.48*u_prism) * pow(fold, 2.0) * (0.42+0.88*u_prism) * mix(0.3,0.56,u_dark);
-            float vig = 1.0 - smoothstep(0.35, 1.35, length(p));
-            gl_FragColor = vec4(clamp(mix(base, col, 0.42+0.58*vig), 0.0, 1.0), 1.0);
-          }`;
-        const cmp=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return gl.getShaderParameter(sh,gl.COMPILE_STATUS)?sh:null;};
-        const v=cmp(gl.VERTEX_SHADER,vs), f=cmp(gl.FRAGMENT_SHADER,fs); if(!v||!f) return;
-        const pr=gl.createProgram(); gl.attachShader(pr,v); gl.attachShader(pr,f); gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return;
-        gl.useProgram(pr);
-        const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
-        const loc=gl.getAttribLocation(pr,"a_pos"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-        const uT=gl.getUniformLocation(pr,"u_time"), uM=gl.getUniformLocation(pr,"u_mouse"), uD=gl.getUniformLocation(pr,"u_dark"), uP=gl.getUniformLocation(pr,"u_prism");
-        const u1=gl.getUniformLocation(pr,"u_c1"), u2=gl.getUniformLocation(pr,"u_c2"), u3=gl.getUniformLocation(pr,"u_c3");
-        let darkV = root.dataset.theme==="light"?0:1, c1=[...PALS[curPal].c1], c2=[...PALS[curPal].c2], c3=[...PALS[curPal].c3], vis=true, phase=1.8, last=performance.now();
-        const resize=()=>{const r=silkBox.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2), w=Math.max(300,Math.round(r.width*dpr)), h=Math.max(200,Math.round(r.height*dpr)); silkCanvas.width=glC.width=w; silkCanvas.height=glC.height=h;};
-        resize(); addEventListener("resize",resize);
-        silkBox.addEventListener("pointermove",e=>{const r=silkBox.getBoundingClientRect(); ss.tx=Math.max(0.14,Math.min(0.86,(e.clientX-r.left)/r.width)); ss.ty=Math.max(0.18,Math.min(0.82,1-(e.clientY-r.top)/r.height));});
-        silkBox.addEventListener("pointerleave",()=>{ss.tx=0.5; ss.ty=0.5;});
-        new IntersectionObserver(([e])=>{vis=e.isIntersecting;}).observe(silkBox);
-        const lerp3=(a,b,k)=>{for(let i=0;i<3;i++)a[i]+=(b[i]-a[i])*k;};
-        function frame(now){
-          const dt=Math.min(0.05,(now-last)/1000); last=now;
-          if(vis&&!document.hidden){
-            if(!reduce) phase+=dt*0.72*ss.flow;
-            const td=root.dataset.theme==="light"?0:1, tp=PALS[curPal];
-            darkV+=(td-darkV)*0.08; lerp3(c1,tp.c1,0.08); lerp3(c2,tp.c2,0.08); lerp3(c3,tp.c3,0.08);
-            ss.mx+=(ss.tx-ss.mx)*0.1; ss.my+=(ss.ty-ss.my)*0.1;
-            gl.viewport(0,0,glC.width,glC.height);
-            gl.uniform1f(uT,phase); gl.uniform2f(uM,ss.mx,ss.my); gl.uniform1f(uD,darkV); gl.uniform1f(uP,ss.prism);
-            gl.uniform3f(u1,c1[0],c1[1],c1[2]); gl.uniform3f(u2,c2[0],c2[1],c2[2]); gl.uniform3f(u3,c3[0],c3[1],c3[2]);
-            gl.drawArrays(gl.TRIANGLES,0,6); outCtx.drawImage(glC,0,0,glC.width,glC.height);
-            silkPill.style.transform=`translate(calc(-50% + ${((ss.mx-0.5)*52).toFixed(1)}px), calc(-50% + ${((0.5-ss.my)*36).toFixed(1)}px))`;
-          }
-          if(!reduce) requestAnimationFrame(frame);
-        }
-        frame(last);
-      })();
-
-      // ---------- ACT V · ROTARY HARDWARE DIAL ----------
-      const dialItems = [
-        { tag:"PROVIDER", name:"JioFiber",      detail:"Automatic router discovery over Wi-Fi, then permanent one-time OTP registration or temporary no-OTP mode that renews itself." },
-        { tag:"PROVIDER", name:"AirFiber",      detail:"Auto-discovers AirFiber gateways on your LAN and handles multi-line registration with automatic duplicate cleanup." },
-        { tag:"PROVIDER", name:"Airtel",        detail:"Guided Xstream Fiber setup from Accounts with clear ONT voice-profile instructions and manual SIP credentials." },
-        { tag:"PROVIDER", name:"BSNL",          detail:"Guided Bharat Fibre FTTH setup using your SIP server, username, and password stored strictly on your device." },
-        { tag:"PROTOCOL", name:"Generic SIP",   detail:"Works with Asterisk, FreePBX, VoIP.ms, Grandstream, and any standard SIP server for audio and H.264 video." },
-        { tag:"ENGINE",   name:"verscall-core", detail:"Native Rust library (0.1.0) running TCP latency probes (:8080 & SIP port) and ITU-T E-model MOS scoring at 0.0% idle CPU." },
-        { tag:"SYSTEM",   name:"Telecom",       detail:"Registers as a native Android VoIP PhoneAccount with Default Dialer, Call Log Sync, Battery, and Notification shortcuts." },
-        { tag:"GATEWAY",  name:"REST :8088",    detail:"Optional local HTTP REST API with mDNS discovery (_verscall._tcp) for desktop or LAN landline companions." }
-      ];
-      const wheel = document.getElementById("dial-wheel"), dialStage = document.getElementById("dial-stage");
-      const dIdx = document.getElementById("dial-idx"), dTitle = document.getElementById("dial-title"), dDetail = document.getElementById("dial-detail");
-      const stepDeg = 360 / dialItems.length;
-      const dialEls = dialItems.map((it, i) => {
-        const el = document.createElement("span");
-        el.className = "dial-label" + (i===0?" active":"");
-        el.textContent = it.name;
-        el.style.transform = `rotate(${i*stepDeg}deg) translateY(-306px) translate(-50%, -50%)`;
-        el.addEventListener("click", () => snapDial(i));
-        wheel.appendChild(el); return el;
-      });
-      let dialRot=0, targetRot=0, dialIdx=0, dragX=null, dragStart=0, dialRaf=0;
-      function snapDial(i) {
-        const norm = ((i%dialItems.length)+dialItems.length)%dialItems.length;
-        targetRot = -norm*stepDeg;
-        while (targetRot-dialRot>180) targetRot-=360;
-        while (targetRot-dialRot<-180) targetRot+=360;
-        if (norm!==dialIdx) {
-          dialIdx=norm; const it=dialItems[norm];
-          dIdx.textContent=`${String(norm+1).padStart(2,"0")} / 08 · ${it.tag}`;
-          dTitle.textContent=it.name; dDetail.textContent=it.detail;
-          dialEls.forEach((el,j)=>el.classList.toggle("active",j===norm));
-          twinkle(document.querySelector(".dial-needle"));
-          tone(640, 0.025, 0.026);
-        }
-        cancelAnimationFrame(dialRaf);
-        const tick=()=>{ dialRot+=(targetRot-dialRot)*(reduce?1:0.16); wheel.style.transform=`rotate(${dialRot}deg)`; if(Math.abs(targetRot-dialRot)>0.08) dialRaf=requestAnimationFrame(tick); else { dialRot=targetRot; wheel.style.transform=`rotate(${dialRot}deg)`; } };
-        dialRaf=requestAnimationFrame(tick);
+      function endCall() {
+        if (callTimerId) { clearInterval(callTimerId); callTimerId = null; }
+        showSimView("dial");
       }
-      dialStage.addEventListener("pointerdown", e => { if (!e.target.closest("button")) { dragX=e.clientX; dragStart=targetRot; } });
-      addEventListener("pointermove", e => { if (dragX!==null) { targetRot=dragStart+(e.clientX-dragX)*0.28; wheel.style.transform=`rotate(${targetRot}deg)`; dialRot=targetRot; } });
-      addEventListener("pointerup", () => { if (dragX!==null) { dragX=null; snapDial(Math.round(-targetRot/stepDeg)); } });
-      dialStage.addEventListener("keydown", e => { if(e.key==="ArrowRight") snapDial(dialIdx+1); if(e.key==="ArrowLeft") snapDial(dialIdx-1); });
-      document.getElementById("dial-prev").addEventListener("click", () => snapDial(dialIdx-1));
-      document.getElementById("dial-next").addEventListener("click", () => snapDial(dialIdx+1));
+      document.getElementById("sim-call-btn").addEventListener("click", () => startCall("HD VOICE · SIMULATION"));
+      document.getElementById("sim-video-btn").addEventListener("click", () => startCall("HD VIDEO · SIMULATION"));
+      document.getElementById("sim-hangup-btn").addEventListener("click", endCall);
 
-      // ---------- Live Rust E-Model MOS Calculator ----------
-      const sLoss=document.getElementById("s-loss"), sJit=document.getElementById("s-jit"), sRtt=document.getElementById("s-rtt"), CIRC=2*Math.PI*42;
-      function updateMos(){
-        const lp=+sLoss.value, j=+sJit.value, rt=+sRtt.value;
-        document.getElementById("o-loss").textContent=`${lp.toFixed(1)}%`;
-        document.getElementById("o-jit").textContent=`${j} ms`;
-        document.getElementById("o-rtt").textContent=`${rt} ms`;
-        const loss=Math.max(0,Math.min(1,lp/100)), delay=rt/2+270+j;
-        const id=0.024*delay+(delay>=177.3?0.11*(delay-177.3):0), ie=19.8*Math.log(1+29.7*loss), r=94.2-id-ie;
-        let mos=r<0?1:r>100?4.5:1+0.035*r+7.1e-6*r*(r-60)*(100-r);
-        mos=Math.max(1,Math.min(4.5,mos));
-        document.getElementById("mos-num").textContent=mos.toFixed(2);
-        const arc=document.getElementById("mos-arc");
-        arc.style.strokeDashoffset=String(CIRC*(1-(mos-1)/3.5));
-        let lbl="Poor call quality", col="#ff453a";
-        if(mos>=3.4){ lbl=mos>=4?"Excellent call quality":"Good call quality"; col="var(--accent)"; }
-        else if(mos>=2.6){ lbl="Fair — noticeable delay"; col="#ffd60a"; }
-        arc.style.stroke=col;
-        document.getElementById("mos-lbl").textContent=lbl;
-        document.getElementById("mos-sum").textContent=`R ${Math.max(0,r).toFixed(1)} · ${Math.round(delay)} ms`;
-      }
-      [sLoss,sJit,sRtt].forEach(el=>el.addEventListener("input",updateMos)); updateMos();
-
-      // ---------- Copy SHA-256 ----------
-      document.querySelectorAll(".sha").forEach(btn => {
+      // Copy SHA-256 checksums
+      document.querySelectorAll(".sha-btn").forEach((btn) => {
         const orig = btn.textContent;
         btn.addEventListener("click", async () => {
-          try { await navigator.clipboard.writeText(btn.dataset.hash); btn.textContent = "Copied SHA-256"; }
-          catch { btn.textContent = "See SHA256SUMS.txt"; }
-          twinkle(btn); tone(760, 0.04, 0.03);
-          setTimeout(() => btn.textContent = orig, 1500);
+          try {
+            await navigator.clipboard.writeText(btn.dataset.hash);
+            btn.textContent = "Copied SHA-256";
+            setTimeout(() => { btn.textContent = orig; }, 1400);
+          } catch {}
         });
       });
     })();
