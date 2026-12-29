@@ -1,4 +1,4 @@
-<p align="center"><img src="logo.png" alt="VersCall logo" width="120"></p>
+<p align="center"><img src="assets/logo.png" alt="VersCall logo" width="120"></p>
 <h1 align="center">VersCall</h1>
 <p align="center"><b>Liquid-glass VoIP calling for Android — your fiber landline, in your pocket.</b></p>
 <p align="center">Built by <a href="https://github.com/07essi">Sanchit Sharma (@07essi)</a></p>
@@ -36,6 +36,14 @@
 3. Connect your line from Accounts — JioFiber/AirFiber auto-discovery, or Airtel, BSNL, or a manual SIP account.
 
 Full demo video with sound: [verscall-demo-user-final.mp4](verscall-demo-user-final.mp4)
+
+## Screenshots
+
+| Welcome & App Lock | Health Doctor | Native VoIP |
+| :---: | :---: | :---: |
+| <img src="assets/screenshots/01-welcome-glass-applock.png" alt="Welcome, glass themes and App Lock" width="240"> | <img src="assets/screenshots/02-doctor-overview.png" alt="Rust Health Doctor overview" width="240"> | <img src="assets/screenshots/03-system-native-voip.png" alt="System native VoIP calling" width="240"> |
+| **Accounts** | **Connect JioFiber** | **About** |
+| <img src="assets/screenshots/04-accounts.png" alt="Accounts" width="240"> | <img src="assets/screenshots/05-connect-jiofiber.png" alt="Connect JioFiber" width="240"> | <img src="assets/screenshots/07-about-07essi.png" alt="About VersCall by 07essi" width="240"> |
 
 ## Features
 - **Dialer, recents, and contacts** — smart dialling, call history filters, contact quick actions.
