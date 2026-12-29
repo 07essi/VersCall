@@ -89,4 +89,37 @@ class UiIndexTest {
         assertEquals(recFile, items[0].recordingPath)
         assertEquals(1, items[0].recordedCount)
     }
+
+    @Test
+    fun searchDialMatchesT9VariantsAndGeneratesUniqueKeys() {
+        val dupContacts = listOf(
+            ContactItem(id = 1, name = "Amit Sharma", number = "+919876543210"),
+            ContactItem(id = 1, name = "Amit Sharma", number = "+919876543210"),
+            ContactItem(id = 2, name = "Pooja Verma", number = "9123456789"),
+            ContactItem(id = 3, name = "Jio Care", number = "198"),
+        )
+        val index = ContactLookupIndex(dupContacts)
+
+        // Blank query returns all items with unique keys even when duplicates exist
+        val all = index.searchDial("", limit = 10)
+        assertEquals(4, all.size)
+        assertEquals(4, all.map { it.key }.toSet().size)
+
+        // T9 prefix match ("2648" -> "Amit")
+        val t9Hits = index.searchDial("2648", limit = 10)
+        assertEquals(2, t9Hits.size)
+        assertTrue(t9Hits.all { it.contact.name == "Amit Sharma" })
+
+        // International / trunk prefix match against locally saved number
+        val trunkHits = index.searchDial("091234", limit = 10)
+        assertEquals(1, trunkHits.size)
+        assertEquals("Pooja Verma", trunkHits[0].contact.name)
+
+        // Respects limit cap
+        assertEquals(1, index.searchDial("2648", limit = 1).size)
+
+        // Bare '+' prioritizes numbers starting with '+'
+        val plusOrdered = index.searchDial("+", limit = 4)
+        assertTrue(plusOrdered.first().contact.number.startsWith("+"))
+    }
 }

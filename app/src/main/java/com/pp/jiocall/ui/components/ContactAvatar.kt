@@ -111,8 +111,12 @@ fun ContactAvatar(
 ) {
     val context = LocalContext.current
     val uriKey = photoUri?.takeIf { it.isNotBlank() }
-    val cachedBitmap = if (uriKey != null) AvatarCache.cache.get(uriKey) else null
-    val alreadyFailed = uriKey != null && AvatarCache.isInFailureCooldown(uriKey)
+    val cachedBitmap = remember(uriKey) {
+        if (uriKey != null) AvatarCache.cache.get(uriKey) else null
+    }
+    val alreadyFailed = remember(uriKey) {
+        uriKey != null && AvatarCache.isInFailureCooldown(uriKey)
+    }
 
     val bitmapState = if (uriKey != null && cachedBitmap == null && !alreadyFailed) {
         produceState<ImageBitmap?>(initialValue = null, uriKey) {

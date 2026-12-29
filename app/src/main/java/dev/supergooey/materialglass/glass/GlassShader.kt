@@ -206,13 +206,21 @@ internal fun RuntimeShader.setGlassAppearanceUniforms(
 // geometry uniforms. `origin` re-bases each shape's scope-space center into
 // the local space of the surface the shader is evaluated over.
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-internal fun RuntimeShader.setGlassGeometryUniforms(shapes: List<GlassBounds>, origin: Offset) {
+internal fun RuntimeShader.setGlassGeometryUniforms(
+    shapes: List<GlassBounds>,
+    origin: Offset,
+    centers: FloatArray = FloatArray(MAX_GLASS_SHAPES * 2),
+    halfSizes: FloatArray = FloatArray(MAX_GLASS_SHAPES * 2),
+    radii: FloatArray = FloatArray(MAX_GLASS_SHAPES * 4),
+    tints: FloatArray = FloatArray(MAX_GLASS_SHAPES * 4),
+    merges: FloatArray = FloatArray(MAX_GLASS_SHAPES),
+) {
     val active = shapes.take(MAX_GLASS_SHAPES)
-    val centers = FloatArray(MAX_GLASS_SHAPES * 2)
-    val halfSizes = FloatArray(MAX_GLASS_SHAPES * 2)
-    val radii = FloatArray(MAX_GLASS_SHAPES * 4)
-    val tints = FloatArray(MAX_GLASS_SHAPES * 4)
-    val merges = FloatArray(MAX_GLASS_SHAPES)
+    centers.fill(0f)
+    halfSizes.fill(0f)
+    radii.fill(0f)
+    tints.fill(0f)
+    merges.fill(0f)
     active.forEachIndexed { i, b ->
         merges[i] = b.mergeRadius
         centers[i * 2] = b.center.x - origin.x
