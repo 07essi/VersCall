@@ -2,7 +2,7 @@
 <h1 align="center">VersCall</h1>
 <p align="center"><b>Liquid-glass VoIP calling for Android — your fiber landline, in your pocket.</b></p>
 <p align="center">Built by <a href="https://github.com/07essi">Sanchit Sharma (@07essi)</a></p>
-<p align="center"><a href="https://github.com/07essi/VersCall/releases"><img alt="Release" src="https://img.shields.io/github/v/release/07essi/VersCall"></a> <a href="https://github.com/07essi/VersCall/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/07essi/VersCall/total"></a> <img alt="Android" src="https://img.shields.io/badge/Android-9%2B-3DDC84"> <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Android-7F52FF"></p>
+<p align="center"><a href="https://github.com/07essi/VersCall/releases"><img alt="Release" src="https://img.shields.io/github/v/release/07essi/VersCall"></a> <a href="https://github.com/07essi/VersCall/releases"><img alt="Downloads" src="https://img.shields.io/badge/downloads-v1.0.0-2ea44f"></a> <img alt="Android" src="https://img.shields.io/badge/Android-9%2B-3DDC84"> <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Android-7F52FF"></p>
 <p align="center"><a href="https://07essi.github.io/VersCall/">Website</a> · <a href="#download--install">Download APK</a> · <a href="#features">Features</a> · <a href="#how-provisioning-works">How it works</a> · <a href="#faq">FAQ</a></p>
 <p align="center"><img src="verscall-launch-user.gif" alt="VersCall demo walkthrough" width="720"></p>
 
