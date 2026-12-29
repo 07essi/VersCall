@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VersCall — Liquid Glass VoIP &amp; HD Video Calling for Android</title>
+<meta name="description" content="VersCall v1.0.0: liquid glass VoIP and HD video calling over JioFiber, AirFiber, Airtel, BSNL, or any generic SIP provider. Direct APK downloads.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#041a18;color:#eafffa}
+.wrap{max-width:960px;margin:0 auto;padding:48px 20px 64px;text-align:center}
+img.logo{width:120px;height:120px;border-radius:28px}h1{font-size:52px;margin:18px 0 6px}
+.tag{color:#9fe8da;font-size:20px;margin:0 0 28px}.demo{max-width:360px;width:100%;border-radius:28px;border:2px solid #1d6b60}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:30px 0 8px}
+a.btn{background:#00a98f;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px}
+a.btn.alt{background:#0d3530;border:1px solid #1d6b60}.note{color:#8fc9bf;font-size:14px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:40px 0;text-align:left}
+.card{background:#082622;border:1px solid #134a42;border-radius:20px;padding:20px}
+.card h3{margin:0 0 8px}.card p{margin:0;color:#b9e6dd;line-height:1.55}
+code{background:#0d3530;padding:2px 6px;border-radius:6px}footer{color:#8fc9bf;margin-top:36px}footer a{color:#5eead4}
+</style>
+</head>
+<body>
+<div class="wrap">
+<img class="logo" src="logo.png" alt="VersCall logo">
+<h1>VersCall</h1>
+<p class="tag">Liquid Glass VoIP &amp; HD Video Calling for Android</p>
+<img class="demo" src="verscall-launch-user.gif" alt="VersCall demo walkthrough">
+<p class="note">Full demo with sound: <a href="verscall-demo-user-final.mp4" style="color:#5eead4">watch the video</a></p>
+<h2>Direct download — v1.0.0</h2>
+<div class="btns">
+<a class="btn" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a.apk">Download arm64-v8a</a>
+<a class="btn alt" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-universal.apk">Universal</a>
+<a class="btn alt" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-armeabi-v7a.apk">armeabi-v7a</a>
+<a class="btn alt" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-x86.apk">x86</a>
+</div>
+<p class="note">Most modern phones use <code>arm64-v8a</code>. Not sure? Pick <code>universal</code>. Verify downloads against <code>SHA256SUMS.txt</code> in the release.</p>
+<div class="features">
+<div class="card"><h3>JioFiber and AirFiber</h3><p>Auto router discovery on your Wi-Fi, with permanent OTP registration or temporary no-OTP mode that renews automatically.</p></div>
+<div class="card"><h3>Airtel, BSNL and generic SIP</h3><p>Works with Airtel, BSNL, and any generic SIP provider, with clean account management and live status dots.</p></div>
+<div class="card"><h3>Native Android Telecom dialer</h3><p>Registers as a native VoIP calling account with calling accounts, default dialer, and system shortcuts in one place.</p></div>
+<div class="card"><h3>Rust Health Doctor</h3><p>Native Rust diagnostics, live health score, full scan, and smart auto-reconnect with backoff recovery.</p></div>
+<div class="card"><h3>Glass themes and App Lock</h3><p>Six live liquid-glass themes with dark/light preview, plus a 4-digit App Lock for calls and contacts.</p></div>
+</div>
+<footer>VersCall v1.0.0 · Built by <a href="https://github.com/07essi">github.com/07essi</a></footer>
+</div>
+<nav><a href="https://07essi.github.io/VersCall/">Website</a> · <a href="#download">Download APK</a> · <a href="#features">Features</a> · <a href="#how">How it works</a> · <a href="#faq">FAQ</a></nav>
+<p class="note">Independent community app — not affiliated with Jio, Reliance, Airtel, BSNL, or any provider named here. Trademarks belong to their owners.</p>
+<h2>Works with JioFiber, AirFiber, Airtel, BSNL &amp; any SIP</h2>
+<table><tr><th>Provider</th><th>How you connect</th></tr>
+<tr><td>JioFiber / AirFiber</td><td>Auto router discovery, permanent OTP or temporary no-OTP mode</td></tr>
+<tr><td>Airtel</td><td>Guided account setup</td></tr>
+<tr><td>BSNL</td><td>Guided account setup</td></tr>
+<tr><td>Generic SIP</td><td>Add your own SIP account manually</td></tr></table>
+<h2 id="how">How provisioning works</h2>
+<p>Discovery finds your router and line, registration activates it (OTP permanent or no-OTP temporary), Android Telecom makes it a native calling account, and the Rust Health Doctor keeps it registered with auto-reconnect.</p>
+<h2 id="faq">FAQ</h2>
+<p><b>Official provider app?</b> No — independent community project.</p>
+<p><b>Which APK?</b> arm64-v8a for most modern phones, Universal if unsure.</p>
+<p><b>OTP needed?</b> Only for permanent JioFiber/AirFiber registration; no-OTP temporary mode renews automatically.</p>
+</body>
+</html>
