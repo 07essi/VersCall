@@ -63,4 +63,4 @@ For Airtel, BSNL, or any other SIP provider, add the account from the Accounts s
 Microphone and phone/call access for calls, contacts for dialer actions, notifications for incoming calls, and local-network access to discover your router.
 
 ## License
-See the license file in this repository. Provider names describe compatibility only; trademarks belong to their owners.
+VersCall is released under the MIT License — see [LICENSE](LICENSE). Provider names describe compatibility only; trademarks belong to their owners.
