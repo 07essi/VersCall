@@ -34,11 +34,12 @@
   .btn:hover{text-decoration:none;transform:translateY(-2px);filter:brightness(1.07)}
   .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#03211a;box-shadow:0 14px 34px rgba(46,230,168,.35)}
   .btn-ghost{background:var(--card);border:1px solid var(--card-brd);color:var(--text);backdrop-filter:blur(10px)}
+  img,video{max-width:100%}
   .demo{padding:36px 20px 10px;text-align:center}
-  .phone{max-width:860px;margin:0 auto;padding:14px;border-radius:34px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid var(--card-brd);box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.15);backdrop-filter:blur(14px)}
-  .phone img{width:100%;display:block;border-radius:24px}
+  .phone{width:100%;max-width:880px;margin:0 auto;padding:14px;border-radius:34px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid var(--card-brd);box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.15);backdrop-filter:blur(14px)}
+  .phone img{width:100%;max-width:100%;height:auto;display:block;border-radius:24px}
   .demo p{color:var(--muted);margin-top:16px}
-  .demo video{width:100%;max-width:860px;border-radius:24px;margin-top:18px;border:1px solid var(--card-brd);background:#000}
+  .demo video{display:block;width:100%;max-width:880px;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:24px;margin:18px auto 0;border:1px solid var(--card-brd);background:#000}
   section{padding:64px 0 8px}
   .sec-head{text-align:center;margin-bottom:34px}
   .sec-head h2{font-size:clamp(1.8rem,4.5vw,2.5rem);font-weight:900}
@@ -119,7 +120,7 @@
 <div class="demo wrap" id="demo">
   <div class="phone"><img src="verscall-launch-user.gif" alt="VersCall demo walkthrough"></div>
   <p>Fresh install to first call — glass themes, App Lock, providers, doctor and native Telecom.</p>
-  <video controls preload="none" poster="logo.png">
+  <video controls preload="metadata" poster="verscall-launch-user.gif">
     <source src="verscall-demo-user-final.mp4" type="video/mp4">
   </video>
 </div>
