@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VersCall — Your Fiber Landline, Reimagined in Liquid Glass</title>
-  <meta name="description" content="VersCall (com.vers.call v1.0.0) brings JioFiber, AirFiber, Airtel, BSNL, and any SIP line to Android with PJSIP HD calling, native Rust diagnostics, and Android Telecom integration." />
-  <meta name="theme-color" content="#000000" id="meta-theme-color" />
+  <title>VersCall — Your Fiber Landline, Alive in Liquid Glass</title>
+  <meta name="description" content="Try VersCall live in your browser. Interactive liquid-glass dialer with real DTMF tones, JioFiber/AirFiber/Airtel/BSNL/SIP support, native Rust diagnostics, and Android Telecom integration." />
+  <meta name="theme-color" content="#040406" id="meta-theme-color" />
   <link rel="canonical" href="https://07essi.github.io/VersCall/" />
   <link rel="icon" href="logo.png" type="image/png" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="VersCall" />
-  <meta property="og:title" content="VersCall — Reimagined in Liquid Glass" />
-  <meta property="og:description" content="JioFiber, AirFiber, Airtel, BSNL &amp; any SIP line on Android. Native PJSIP, compiled Rust core, Android Telecom, and six living glass tints." />
+  <meta property="og:title" content="VersCall — Alive in Liquid Glass" />
+  <meta property="og:description" content="Press real liquid-glass keys, hear real DTMF tones, simulate an HD PJSIP call, spin the hardware stack dial, and download VersCall v1.0.0." />
   <meta property="og:url" content="https://07essi.github.io/VersCall/" />
   <meta property="og:image" content="https://07essi.github.io/VersCall/logo.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="VersCall — Reimagined in Liquid Glass" />
+  <meta name="twitter:title" content="VersCall — Alive in Liquid Glass" />
   <meta name="twitter:description" content="com.vers.call v1.0.0 · JioFiber, AirFiber, Airtel, BSNL &amp; any SIP · MIT open source." />
   <meta name="twitter:image" content="https://07essi.github.io/VersCall/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
 
   <script>
     (() => {
@@ -32,926 +32,1028 @@
         if (["emerald","blue","purple","coral","pink","teal"].includes(p)) d.dataset.palette = p;
       } catch {}
       const mc = document.getElementById("meta-theme-color");
-      if (mc) mc.content = d.dataset.theme === "light" ? "#fbfbfd" : "#000000";
+      if (mc) mc.content = d.dataset.theme === "light" ? "#f6f6f9" : "#040406";
     })();
   </script>
 
   <style>
     /* =====================================================================
-       VERSCALL — OPTICAL LIQUID GLASS
-       Pure obsidian / porcelain canvas, razor-thin specular glass,
-       monolithic typography, zero noise, zero dot-grids.
+       VERSCALL v1.0.0 — LIVING LIQUID GLASS EXPERIENCE
+       Live interactive DTMF dialer + floating chrome Pulse orb +
+       scroll-scrubbed 3D glass stage + fanned card deck + rotary dial
        ===================================================================== */
     :root {
       color-scheme: dark;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --ease-spring: cubic-bezier(0.32, 1.32, 0.58, 1);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
 
-      --canvas: #000000;
-      --surface: rgba(24, 24, 28, 0.62);
-      --surface-solid: #111114;
-      --surface-subtle: rgba(255, 255, 255, 0.045);
-      --glass: rgba(255, 255, 255, 0.075);
-      --glass-strong: rgba(255, 255, 255, 0.12);
-      --rim-top: rgba(255, 255, 255, 0.28);
-      --rim-side: rgba(255, 255, 255, 0.11);
-      --rim-bot: rgba(255, 255, 255, 0.06);
-      --hairline: rgba(255, 255, 255, 0.10);
-      --ink: #f5f5f7;
-      --ink-2: #a1a1a6;
-      --ink-3: #6e6e73;
-      --cta-bg: #f5f5f7;
-      --cta-fg: #000000;
-      --shadow-float: 0 32px 80px rgba(0, 0, 0, 0.65);
+      --canvas: #040406;
+      --elev: rgba(20, 20, 26, 0.66);
+      --elev-solid: #101014;
+      --glass: rgba(255, 255, 255, 0.068);
+      --glass-hi: rgba(255, 255, 255, 0.13);
+      --rim-t: rgba(255, 255, 255, 0.30);
+      --rim-s: rgba(255, 255, 255, 0.11);
+      --rim-b: rgba(255, 255, 255, 0.06);
+      --hair: rgba(255, 255, 255, 0.10);
+      --ink: #f5f5f8;
+      --ink-2: #a0a0aa;
+      --ink-3: #6c6c75;
+      --cta-bg: #f5f5f8;
+      --cta-fg: #040406;
+      --shadow: 0 36px 90px rgba(0, 0, 0, 0.68);
 
-      /* Accent jewel tints (subtle, surgical — never swamps the canvas!) */
       --accent: #34d399;
-      --accent-2: #38bdf8;
-      --accent-glow: rgba(52, 211, 153, 0.34);
-      --accent-glow-2: rgba(56, 189, 248, 0.24);
-      --wrap: 1120px;
+      --accent-2: #22d3ee;
+      --accent-ink: #032116;
+      --glow-1: rgba(52, 211, 153, 0.36);
+      --glow-2: rgba(34, 211, 238, 0.24);
+      --wrap: 1180px;
     }
 
     :root[data-theme="light"] {
       color-scheme: light;
-      --canvas: #fbfbfd;
-      --surface: rgba(255, 255, 255, 0.72);
-      --surface-solid: #ffffff;
-      --surface-subtle: rgba(0, 0, 0, 0.03);
-      --glass: rgba(255, 255, 255, 0.66);
-      --glass-strong: rgba(255, 255, 255, 0.82);
-      --rim-top: rgba(255, 255, 255, 0.96);
-      --rim-side: rgba(0, 0, 0, 0.075);
-      --rim-bot: rgba(0, 0, 0, 0.055);
-      --hairline: rgba(0, 0, 0, 0.08);
-      --ink: #1d1d1f;
-      --ink-2: #6e6e73;
-      --ink-3: #86868b;
-      --cta-bg: #1d1d1f;
+      --canvas: #f6f6f9;
+      --elev: rgba(255, 255, 255, 0.72);
+      --elev-solid: #ffffff;
+      --glass: rgba(255, 255, 255, 0.62);
+      --glass-hi: rgba(255, 255, 255, 0.88);
+      --rim-t: rgba(255, 255, 255, 0.98);
+      --rim-s: rgba(0, 0, 0, 0.08);
+      --rim-b: rgba(0, 0, 0, 0.05);
+      --hair: rgba(0, 0, 0, 0.09);
+      --ink: #111114;
+      --ink-2: #55555f;
+      --ink-3: #83838d;
+      --cta-bg: #111114;
       --cta-fg: #ffffff;
-      --shadow-float: 0 28px 72px rgba(0, 0, 0, 0.12);
+      --shadow: 0 30px 76px rgba(10, 12, 20, 0.14);
     }
 
-    :root[data-palette="emerald"] { --accent: #34d399; --accent-2: #22d3ee; --accent-glow: rgba(52,211,153,.32); --accent-glow-2: rgba(34,211,238,.22); }
-    :root[data-palette="blue"]    { --accent: #3b82f6; --accent-2: #60a5fa; --accent-glow: rgba(59,130,246,.36); --accent-glow-2: rgba(99,102,241,.24); }
-    :root[data-palette="purple"]  { --accent: #c084fc; --accent-2: #f472b6; --accent-glow: rgba(192,132,252,.34); --accent-glow-2: rgba(244,114,182,.24); }
-    :root[data-palette="coral"]   { --accent: #fb7185; --accent-2: #fbbf24; --accent-glow: rgba(251,146,60,.34); --accent-glow-2: rgba(244,63,94,.24); }
-    :root[data-palette="pink"]    { --accent: #f472b6; --accent-2: #a78bfa; --accent-glow: rgba(244,114,182,.34); --accent-glow-2: rgba(167,139,250,.24); }
-    :root[data-palette="teal"]    { --accent: #2dd4bf; --accent-2: #38bdf8; --accent-glow: rgba(45,212,191,.34); --accent-glow-2: rgba(56,189,248,.24); }
+    :root[data-palette="emerald"] { --accent:#34d399; --accent-2:#22d3ee; --accent-ink:#032116; --glow-1:rgba(52,211,153,.36); --glow-2:rgba(34,211,238,.24); }
+    :root[data-palette="blue"]    { --accent:#4da3ff; --accent-2:#818cf8; --accent-ink:#04152a; --glow-1:rgba(77,163,255,.38); --glow-2:rgba(129,140,248,.24); }
+    :root[data-palette="purple"]  { --accent:#c084fc; --accent-2:#f472b6; --accent-ink:#1c0730; --glow-1:rgba(192,132,252,.38); --glow-2:rgba(244,114,182,.26); }
+    :root[data-palette="coral"]   { --accent:#fb923c; --accent-2:#fb7185; --accent-ink:#2c0c04; --glow-1:rgba(251,146,60,.38); --glow-2:rgba(251,113,133,.26); }
+    :root[data-palette="pink"]    { --accent:#f472b6; --accent-2:#a78bfa; --accent-ink:#2b0518; --glow-1:rgba(244,114,182,.38); --glow-2:rgba(167,139,250,.26); }
+    :root[data-palette="teal"]    { --accent:#2dd4bf; --accent-2:#38bdf8; --accent-ink:#02221e; --glow-1:rgba(45,212,191,.36); --glow-2:rgba(56,189,248,.24); }
 
-    :root[data-theme="light"][data-palette="emerald"] { --accent: #059669; --accent-2: #0284c7; --accent-glow: rgba(16,185,129,.20); --accent-glow-2: rgba(14,165,233,.16); }
-    :root[data-theme="light"][data-palette="blue"]    { --accent: #2563eb; --accent-2: #4f46e5; --accent-glow: rgba(37,99,235,.18); --accent-glow-2: rgba(99,102,241,.14); }
-    :root[data-theme="light"][data-palette="purple"]  { --accent: #7c3aed; --accent-2: #db2777; --accent-glow: rgba(124,58,237,.18); --accent-glow-2: rgba(219,39,119,.14); }
-    :root[data-theme="light"][data-palette="coral"]   { --accent: #ea580c; --accent-2: #e11d48; --accent-glow: rgba(234,88,12,.18); --accent-glow-2: rgba(244,63,94,.14); }
-    :root[data-theme="light"][data-palette="pink"]    { --accent: #db2777; --accent-2: #7c3aed; --accent-glow: rgba(219,39,119,.18); --accent-glow-2: rgba(124,58,237,.14); }
-    :root[data-theme="light"][data-palette="teal"]    { --accent: #0d9488; --accent-2: #0284c7; --accent-glow: rgba(13,148,136,.18); --accent-glow-2: rgba(2,132,199,.14); }
+    :root[data-theme="light"][data-palette="emerald"] { --accent:#059669; --accent-2:#0284c7; --accent-ink:#fff; --glow-1:rgba(16,185,129,.22); --glow-2:rgba(14,165,233,.16); }
+    :root[data-theme="light"][data-palette="blue"]    { --accent:#2563eb; --accent-2:#4f46e5; --accent-ink:#fff; --glow-1:rgba(37,99,235,.22); --glow-2:rgba(99,102,241,.16); }
+    :root[data-theme="light"][data-palette="purple"]  { --accent:#7c3aed; --accent-2:#db2777; --accent-ink:#fff; --glow-1:rgba(124,58,237,.22); --glow-2:rgba(219,39,119,.16); }
+    :root[data-theme="light"][data-palette="coral"]   { --accent:#ea580c; --accent-2:#e11d48; --accent-ink:#fff; --glow-1:rgba(234,88,12,.22); --glow-2:rgba(244,63,94,.16); }
+    :root[data-theme="light"][data-palette="pink"]    { --accent:#db2777; --accent-2:#7c3aed; --accent-ink:#fff; --glow-1:rgba(219,39,119,.22); --glow-2:rgba(124,58,237,.16); }
+    :root[data-theme="light"][data-palette="teal"]    { --accent:#0d9488; --accent-2:#0284c7; --accent-ink:#fff; --glow-1:rgba(13,148,136,.22); --glow-2:rgba(2,132,199,.16); }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html {
-      scroll-behavior: smooth;
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
+    html { scroll-behavior: smooth; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
     body {
-      background: var(--canvas);
-      color: var(--ink);
-      line-height: 1.5;
-      overflow-x: hidden;
+      background: var(--canvas); color: var(--ink);
+      line-height: 1.5; overflow-x: hidden;
       transition: background 420ms var(--ease), color 420ms var(--ease);
     }
     a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
     img, video { max-width: 100%; display: block; }
-    code { font-family: var(--font-mono); font-size: 0.86em; }
+    code { font-family: var(--font-mono); font-size: 0.85em; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 999px; }
-    ::selection { background: var(--accent-glow); color: var(--ink); }
+    ::selection { background: var(--glow-1); color: var(--ink); }
 
-    .wrap { width: min(var(--wrap), calc(100% - 2.5rem)); margin-inline: auto; }
+    .wrap { width: min(var(--wrap), calc(100% - 2.4rem)); margin-inline: auto; }
 
-    /* ---------- True Optical Liquid Glass Utility ---------- */
+    /* Dynamic Pointer Spotlight Ambient Glow (subtle, alive, zero noise!) */
+    .cursor-aura {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(640px circle at var(--mx, 62%) var(--my, 38%), var(--glow-1), transparent 58%),
+        radial-gradient(560px circle at calc(100% - var(--mx, 62%)) calc(100% - var(--my, 38%)), var(--glow-2), transparent 64%);
+      opacity: 0.62;
+      transition: background 420ms var(--ease);
+    }
+    :root[data-theme="light"] .cursor-aura { opacity: 0.72; }
+
+    /* Scroll Progress Hairline */
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 2px; width: 100%; z-index: 150;
+      transform-origin: 0 50%; transform: scaleX(0);
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px var(--accent);
+      pointer-events: none;
+    }
+
+    /* Optical Glass Surface */
     .liq {
       background: var(--glass);
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
       box-shadow:
-        inset 0 1px 0 var(--rim-top),
-        inset 0 -0.5px 0 var(--rim-bot),
-        0 0 0 0.5px var(--rim-side),
-        0 14px 40px rgba(0, 0, 0, 0.22);
-      transition: background 320ms var(--ease), box-shadow 320ms var(--ease), transform 260ms var(--ease-spring);
+        inset 0 1px 0 var(--rim-t),
+        inset 0 -0.5px 0 var(--rim-b),
+        0 0 0 0.5px var(--rim-s),
+        0 18px 48px rgba(0, 0, 0, 0.24);
+      transition: background 300ms var(--ease), box-shadow 300ms var(--ease), transform 240ms var(--spring);
     }
     :root[data-theme="light"] .liq {
       box-shadow:
-        inset 0 1.5px 0 var(--rim-top),
-        inset 0 -0.5px 0 var(--rim-bot),
-        0 0 0 0.5px var(--rim-side),
-        0 12px 32px rgba(0, 0, 0, 0.06);
+        inset 0 1.5px 0 var(--rim-t),
+        inset 0 -0.5px 0 var(--rim-b),
+        0 0 0 0.5px var(--rim-s),
+        0 14px 36px rgba(0, 0, 0, 0.08);
     }
 
-    /* ---------- Floating Centered Liquid Glass Pill Header ---------- */
+    /* ---------- Floating Liquid-Glass Navbar ---------- */
     .nav-wrap {
-      position: fixed; inset-inline: 0; top: 0; z-index: 100;
-      display: flex; justify-content: center; padding: 14px 16px 0;
-      pointer-events: none;
+      position: fixed; inset-inline: 0; top: 0; z-index: 120;
+      display: flex; justify-content: center; padding: 14px 16px 0; pointer-events: none;
     }
     .nav-pill {
       pointer-events: auto;
       display: flex; align-items: center; gap: 4px;
-      height: 50px; padding: 0 6px 0 8px;
-      border-radius: 999px;
-      background: rgba(18, 18, 22, 0.60);
-      backdrop-filter: blur(30px) saturate(190%);
-      -webkit-backdrop-filter: blur(30px) saturate(190%);
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.22),
-        inset 0 -0.5px 0 rgba(255,255,255,0.06),
-        0 0 0 0.5px rgba(255,255,255,0.12),
-        0 16px 40px rgba(0,0,0,0.38);
-      transition: background 320ms var(--ease), box-shadow 320ms var(--ease);
+      height: 52px; padding: 0 6px 0 8px; border-radius: 999px;
+      background: rgba(14, 14, 18, 0.64);
+      backdrop-filter: blur(30px) saturate(190%); -webkit-backdrop-filter: blur(30px) saturate(190%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 0 0 0.5px rgba(255,255,255,0.12), 0 18px 44px rgba(0,0,0,0.42);
     }
     :root[data-theme="light"] .nav-pill {
-      background: rgba(255, 255, 255, 0.72);
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.95),
-        0 0 0 0.5px rgba(0,0,0,0.08),
-        0 12px 32px rgba(0,0,0,0.07);
+      background: rgba(255,255,255,0.74);
+      box-shadow: inset 0 1.5px 0 #fff, 0 0 0 0.5px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.08);
     }
-    .nav-brand {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 0 12px 0 4px; font-weight: 600; font-size: 14px; letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-    .nav-brand img { width: 26px; height: 26px; border-radius: 7px; }
+    .nav-brand { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 4px; font-weight: 700; font-size: 14px; letter-spacing: -0.025em; }
+    .nav-brand img { width: 28px; height: 28px; border-radius: 8px; }
     .nav-links { display: flex; align-items: center; gap: 2px; }
     .nav-links a {
-      font-size: 13px; font-weight: 500; color: var(--ink-2);
-      padding: 7px 13px; border-radius: 999px; white-space: nowrap;
+      font-size: 13px; font-weight: 500; color: var(--ink-2); padding: 7px 12px; border-radius: 999px; white-space: nowrap;
       transition: color 200ms var(--ease), background 200ms var(--ease);
     }
-    .nav-links a:hover { color: var(--ink); background: var(--surface-subtle); }
-    .nav-links a.active { color: var(--ink); background: var(--glass-strong); box-shadow: inset 0 1px 0 var(--rim-top); }
+    .nav-links a:hover { color: var(--ink); background: var(--glass); }
+    .nav-links a.active { color: var(--ink); background: var(--glass-hi); box-shadow: inset 0 1px 0 var(--rim-t); }
     .nav-actions { display: flex; align-items: center; gap: 4px; margin-left: 6px; }
     .nav-ico {
-      width: 34px; height: 34px; border-radius: 999px;
-      display: inline-flex; align-items: center; justify-content: center;
-      color: var(--ink-2);
-      transition: color 200ms var(--ease), background 200ms var(--ease);
+      width: 34px; height: 34px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      color: var(--ink-2); transition: color 200ms var(--ease), background 200ms var(--ease), transform 200ms var(--spring);
     }
-    .nav-ico:hover { color: var(--ink); background: var(--surface-subtle); }
+    .nav-ico:hover { color: var(--ink); background: var(--glass-hi); transform: scale(1.06); }
+    .nav-ico[aria-pressed="true"] { color: var(--accent); background: var(--glass-hi); }
     .nav-ico svg { width: 16px; height: 16px; }
     :root[data-theme="dark"] .t-moon { display: none; }
     :root[data-theme="light"] .t-sun { display: none; }
     .nav-cta {
-      height: 34px; padding: 0 15px; border-radius: 999px;
-      display: inline-flex; align-items: center;
-      background: var(--cta-bg); color: var(--cta-fg);
-      font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
-      white-space: nowrap;
-      transition: transform 220ms var(--ease-spring), opacity 200ms var(--ease);
+      height: 36px; padding: 0 15px; border-radius: 999px; display: inline-flex; align-items: center;
+      background: var(--cta-bg); color: var(--cta-fg); font-size: 13px; font-weight: 700; white-space: nowrap;
+      transition: transform 220ms var(--spring), opacity 200ms var(--ease);
     }
-    .nav-cta:hover { transform: scale(1.03); opacity: 0.92; }
+    .nav-cta:hover { transform: scale(1.04); opacity: 0.92; }
 
-    /* ---------- ACT I · Keynote Hero (Pure Canvas + Floating Phone) ---------- */
+    /* ---------- LIVING LIQUID-CHROME "PULSE" ORB COMPANION ---------- */
+    .pulse-dock {
+      position: fixed; right: 20px; bottom: 20px; z-index: 130;
+      display: flex; align-items: center; gap: 10px;
+      pointer-events: none;
+    }
+    .pulse-bubble {
+      pointer-events: auto;
+      max-width: 220px;
+      padding: 9px 14px; border-radius: 18px 18px 4px 18px;
+      font-size: 12.5px; font-weight: 500; line-height: 1.35;
+      color: var(--ink);
+      opacity: 0; transform: translateY(8px) scale(0.94);
+      transition: opacity 260ms var(--ease), transform 300ms var(--spring);
+    }
+    .pulse-bubble.show { opacity: 1; transform: none; }
+    .pulse-orb-btn {
+      pointer-events: auto;
+      width: 68px; height: 68px; border-radius: 50%;
+      position: relative; padding: 0;
+      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.44)) drop-shadow(0 0 22px var(--glow-1));
+      transition: transform 260ms var(--spring);
+    }
+    .pulse-orb-btn:hover { transform: scale(1.08); }
+    .pulse-orb-btn:active { transform: scale(0.92); }
+    .pulse-orb-btn canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
+
+    /* ---------- ACT I · ASYMMETRIC HERO + LIVE WORKING 3D DIALER PHONE ---------- */
     .hero {
       position: relative;
-      padding: clamp(92px, 11vh, 118px) 0 clamp(48px, 7vh, 72px);
-      text-align: center;
-      overflow: hidden;
+      min-height: 100svh;
+      padding: clamp(92px, 11vh, 116px) 0 42px;
+      display: flex; align-items: center;
+      overflow-x: clip;
     }
-    /* Subtle breathing caustic aurora pool deep behind the hero phone — zero dots! */
-    .hero-aurora {
-      position: absolute;
-      left: 50%; top: 54%;
-      width: min(1180px, 140vw);
-      height: 760px;
-      transform: translate(-50%, -42%);
-      background:
-        radial-gradient(46% 42% at 38% 46%, var(--accent-glow), transparent 72%),
-        radial-gradient(42% 40% at 64% 52%, var(--accent-glow-2), transparent 74%);
-      filter: blur(72px);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.9;
-      transition: background 600ms var(--ease);
-      animation: aurora-breathe 12s ease-in-out infinite alternate;
-    }
-    @keyframes aurora-breathe {
-      from { transform: translate(-50%, -42%) scale(0.96); }
-      to   { transform: translate(-50%, -40%) scale(1.06); }
-    }
-    .hero .wrap { position: relative; z-index: 2; }
-    .hero-kicker {
-      display: inline-flex; align-items: center; gap: 8px;
-      height: 30px; padding: 0 13px; border-radius: 999px;
-      font-size: 12px; font-weight: 500; color: var(--ink-2); letter-spacing: 0.01em;
-      margin-bottom: 22px;
-    }
-    .hero-kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-    .hero h1 {
-      font-size: clamp(3rem, 7.6vw, 5.9rem);
-      font-weight: 700;
-      letter-spacing: -0.048em;
-      line-height: 0.98;
-      margin-inline: auto;
-      max-width: 15ch;
-      text-wrap: balance;
-    }
-    .hero h1 span {
-      display: block;
-      margin-top: 0.06em;
-      background: linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      opacity: 0.72;
-    }
-    .hero-sub {
-      font-size: clamp(1.05rem, 1.8vw, 1.25rem);
-      color: var(--ink-2);
-      max-width: 48ch;
-      margin: 22px auto 30px;
-      letter-spacing: -0.012em;
-      line-height: 1.48;
-      font-weight: 400;
-    }
-    .hero-ctas {
-      display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
-      margin-bottom: 36px;
-    }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      height: 48px; padding: 0 24px; border-radius: 999px;
-      font-size: 15px; font-weight: 600; letter-spacing: -0.015em;
-      white-space: nowrap;
-      transition: transform 240ms var(--ease-spring), opacity 200ms var(--ease), background 280ms var(--ease);
-    }
-    .btn:hover { transform: translateY(-1px) scale(1.02); }
-    .btn:active { transform: scale(0.97); }
-    .btn-solid { background: var(--cta-bg); color: var(--cta-fg); }
-    .btn-solid:hover { opacity: 0.92; }
-    .btn-glass { color: var(--ink); }
-    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-
-    /* Centerpiece Interactive Phone */
-    .stage-3d {
-      perspective: 1400px;
-      display: flex; flex-direction: column; align-items: center; gap: 26px;
-    }
-    .iphone {
-      position: relative;
-      width: min(286px, 76vw);
-      padding: 9px;
-      border-radius: 48px;
-      background: linear-gradient(155deg, rgba(255,255,255,0.30) 0%, #1c1c1e 28%, #0e0e10 68%, rgba(255,255,255,0.20) 100%);
-      box-shadow:
-        0 48px 110px rgba(0, 0, 0, 0.56),
-        0 0 0 0.5px rgba(255,255,255,0.24) inset,
-        0 0 90px var(--accent-glow);
-      transform-style: preserve-3d;
-      transition: transform 260ms var(--ease), box-shadow 500ms var(--ease);
-      will-change: transform;
-    }
-    :root[data-theme="light"] .iphone {
-      background: linear-gradient(155deg, #f4f4f6 0%, #c8c8ce 36%, #e5e5ea 70%, #b8b8c0 100%);
-      box-shadow:
-        0 40px 96px rgba(0, 0, 0, 0.18),
-        0 0 0 1px rgba(255,255,255,0.85) inset,
-        0 0 70px var(--accent-glow);
-    }
-    .iphone-screen {
-      position: relative;
-      border-radius: 38px;
-      overflow: hidden;
-      background: #000;
-      aspect-ratio: 720 / 1520;
-    }
-    .iphone-screen img {
-      width: 100%; height: 100%; object-fit: cover;
-      transition: opacity 280ms var(--ease), transform 360ms var(--ease);
-    }
-    .iphone-glass-sheen {
-      position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(128deg, rgba(255,255,255,0.16) 0%, transparent 28%, transparent 72%, rgba(255,255,255,0.06) 100%);
-      mix-blend-mode: screen;
-    }
-
-    /* Floating Liquid Glass Hero Dock */
-    .hero-dock-row {
-      display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
-    }
-    .hero-dock {
-      display: inline-flex; align-items: center; gap: 2px;
-      padding: 5px; border-radius: 999px;
-    }
-    .dock-tab {
-      height: 36px; padding: 0 15px; border-radius: 999px;
-      font-size: 13px; font-weight: 500; color: var(--ink-2);
-      transition: color 220ms var(--ease), background 240ms var(--ease), box-shadow 240ms var(--ease);
-    }
-    .dock-tab:hover { color: var(--ink); }
-    .dock-tab[aria-selected="true"] {
-      color: var(--ink);
-      background: var(--glass-strong);
-      box-shadow: inset 0 1px 0 var(--rim-top), 0 4px 14px rgba(0,0,0,0.18);
-      font-weight: 600;
-    }
-    .tint-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      height: 46px; padding: 0 14px; border-radius: 999px;
-    }
-    .jewel {
-      width: 16px; height: 16px; border-radius: 50%;
-      transition: transform 220ms var(--ease-spring), box-shadow 220ms var(--ease);
-      box-shadow: inset 0 1.5px 2px rgba(255,255,255,0.45);
-    }
-    .jewel:hover { transform: scale(1.22); }
-    .jewel[aria-pressed="true"] {
-      transform: scale(1.16);
-      box-shadow: 0 0 0 2px var(--canvas), 0 0 0 3.5px var(--ink), inset 0 1px 2px rgba(255,255,255,0.45);
-    }
-
-    /* ---------- ACT II · Quiet Editorial Manifesto + Key Figures ---------- */
-    .statement {
-      padding: clamp(88px, 14vh, 148px) 0;
-      border-top: 0.5px solid var(--hairline);
-    }
-    .statement p.lead {
-      font-size: clamp(1.75rem, 3.8vw, 3.1rem);
-      font-weight: 600;
-      letter-spacing: -0.036em;
-      line-height: 1.16;
-      max-width: 24ch;
-      text-wrap: balance;
-      color: var(--ink);
-    }
-    .statement p.lead em {
-      font-style: normal;
-      color: var(--ink-2);
-    }
-    .metrics {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 28px;
-      margin-top: clamp(48px, 7vh, 72px);
-      padding-top: 32px;
-      border-top: 0.5px solid var(--hairline);
-    }
-    .metric b {
-      display: block;
-      font-size: clamp(2rem, 4vw, 3rem);
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1.05;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-    }
-    .metric span {
-      display: block; margin-top: 6px;
-      font-size: 13.5px; color: var(--ink-2);
-    }
-
-    /* ---------- Section Headers (Calm, Spacious, Keynote) ---------- */
-    .sec {
-      padding: clamp(72px, 12vh, 128px) 0;
-      border-top: 0.5px solid var(--hairline);
-    }
-    .sec-head { max-width: 680px; margin-bottom: clamp(32px, 5vh, 52px); }
-    .sec-head h2 {
-      font-size: clamp(2.15rem, 4.6vw, 3.5rem);
-      font-weight: 700;
-      letter-spacing: -0.042em;
-      line-height: 1.04;
-      text-wrap: balance;
-      margin-bottom: 14px;
-    }
-    .sec-head p {
-      font-size: clamp(1rem, 1.5vw, 1.14rem);
-      color: var(--ink-2);
-      line-height: 1.5;
-      max-width: 52ch;
-    }
-
-    /* ---------- ACT III · Cinema Film Stage ---------- */
-    .film-shell {
-      border-radius: 30px;
-      overflow: hidden;
-      background: #000;
-      box-shadow: 0 0 0 0.5px var(--rim-side), var(--shadow-float);
-      position: relative;
-    }
-    .film-shell video { width: 100%; aspect-ratio: 16 / 9; background: #000; }
-
-    /* ---------- ACT IV · Optical Liquid Glass Silk Studio ---------- */
-    .glass-split {
+    .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
-      gap: clamp(24px, 4vw, 52px);
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+      gap: clamp(32px, 5vw, 64px);
       align-items: center;
     }
-    .silk-stage {
-      position: relative;
-      aspect-ratio: 16 / 11;
-      border-radius: 34px;
-      overflow: hidden;
-      background: var(--surface-solid);
-      box-shadow: 0 0 0 0.5px var(--rim-side), var(--shadow-float);
-      cursor: grab;
-      user-select: none;
-      touch-action: none;
-    }
-    .silk-stage:active { cursor: grabbing; }
-    .silk-stage canvas { width: 100%; height: 100%; display: block; }
-    .lens-pill {
-      position: absolute;
-      left: 50%; top: 50%;
-      transform: translate(-50%, -50%);
-      height: 78px; min-width: 248px; padding: 0 28px;
-      border-radius: 999px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-      background: rgba(255, 255, 255, 0.11);
-      backdrop-filter: blur(20px) saturate(210%);
-      -webkit-backdrop-filter: blur(20px) saturate(210%);
-      box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.56),
-        inset 0 -1.5px 1px rgba(255, 255, 255, 0.16),
-        inset 1px 0 0 rgba(255, 255, 255, 0.20),
-        inset -1px 0 0 rgba(255, 255, 255, 0.20),
-        0 0 0 0.5px rgba(255, 255, 255, 0.30),
-        0 26px 64px rgba(0, 0, 0, 0.36);
-      color: #ffffff;
-      font-size: 16px; font-weight: 600; letter-spacing: -0.02em;
-      pointer-events: none;
-      white-space: nowrap;
-      will-change: transform;
-      transition: background 320ms var(--ease);
-    }
-    :root[data-theme="light"] .lens-pill {
-      background: rgba(255, 255, 255, 0.36);
-      color: #1d1d1f;
-      box-shadow:
-        inset 0 2px 1px rgba(255, 255, 255, 0.96),
-        inset 0 -1.5px 1px rgba(255, 255, 255, 0.48),
-        0 0 0 0.5px rgba(255, 255, 255, 0.85),
-        0 22px 54px rgba(0, 0, 0, 0.12);
-    }
-    .lens-pill img { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 6px 18px rgba(0,0,0,0.28); }
-    .silk-hint {
-      position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
-      font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.68);
-      letter-spacing: 0.01em; pointer-events: none;
-      text-shadow: 0 1px 12px rgba(0,0,0,0.45);
-    }
-    :root[data-theme="light"] .silk-hint { color: rgba(29,29,31,0.58); text-shadow: none; }
-
-    .glass-controls { display: flex; flex-direction: column; gap: 26px; }
-    .ctrl-label {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 13px; font-weight: 500; color: var(--ink-2); margin-bottom: 10px;
-    }
-    .ctrl-label output { font-family: var(--font-mono); color: var(--ink); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-    .swatch-row { display: flex; gap: 14px; align-items: center; }
-    .swatch-row .jewel { width: 26px; height: 26px; }
-    .mode-seg {
-      display: inline-grid; grid-template-columns: 1fr 1fr; padding: 4px;
-      border-radius: 999px; width: 100%; max-width: 240px;
-    }
-    .mode-seg button {
-      height: 36px; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--ink-2);
-      transition: background 240ms var(--ease), color 240ms var(--ease), box-shadow 240ms var(--ease);
-    }
-    .mode-seg button[aria-pressed="true"] {
-      background: var(--cta-bg); color: var(--cta-fg); font-weight: 600;
-    }
-    input[type="range"] {
-      -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
-      border-radius: 999px; background: var(--hairline); outline: none; cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
-      background: var(--ink); box-shadow: 0 2px 10px rgba(0,0,0,0.32);
-      transition: transform 180ms var(--ease-spring);
-    }
-    input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.2); }
-    input[type="range"]::-moz-range-thumb {
-      width: 18px; height: 18px; border: 0; border-radius: 50%;
-      background: var(--ink); box-shadow: 0 2px 10px rgba(0,0,0,0.32);
-    }
-
-    /* ---------- ACT V · Horizontal Momentum Screen Gallery ---------- */
-    .gal-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-    .gal-arrows { display: flex; gap: 10px; margin-bottom: clamp(32px, 5vh, 52px); }
-    .round-btn {
-      width: 44px; height: 44px; border-radius: 50%;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 18px; color: var(--ink);
-    }
-    .round-btn:hover { transform: scale(1.06); }
-    .round-btn:active { transform: scale(0.95); }
-    .gal-track {
-      display: flex; gap: 24px;
-      overflow-x: auto; scroll-snap-type: x mandatory;
-      padding: 8px calc(max(1.25rem, (100vw - var(--wrap)) / 2)) 36px;
-      scrollbar-width: none;
-    }
-    .gal-track::-webkit-scrollbar { display: none; }
-    .gal-card {
-      flex: 0 0 264px; scroll-snap-align: center;
-      display: flex; flex-direction: column; gap: 16px;
-      text-align: left;
-    }
-    .gal-phone {
-      padding: 8px; border-radius: 36px;
-      background: linear-gradient(155deg, rgba(255,255,255,0.22), #141416 40%, #0d0d10);
-      box-shadow: 0 24px 54px rgba(0,0,0,0.38);
-      transition: transform 320ms var(--ease-spring), box-shadow 320ms var(--ease);
-    }
-    :root[data-theme="light"] .gal-phone {
-      background: linear-gradient(155deg, #f2f2f5, #d0d0d6);
-      box-shadow: 0 20px 46px rgba(0,0,0,0.12);
-    }
-    .gal-card:hover .gal-phone { transform: translateY(-6px); }
-    .gal-phone img { border-radius: 28px; aspect-ratio: 720 / 1520; object-fit: cover; width: 100%; }
-    .gal-cap h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 3px; }
-    .gal-cap p { font-size: 13px; color: var(--ink-2); line-height: 1.45; }
-
-    /* ---------- ACT VI · Sculptural Keynote Bento (Dial + Rust MOS + Privacy) ---------- */
-    .bento {
-      display: grid;
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-      gap: 18px;
-    }
-    .tile {
-      border-radius: 30px;
-      background: var(--surface);
-      backdrop-filter: blur(24px) saturate(160%);
-      -webkit-backdrop-filter: blur(24px) saturate(160%);
-      box-shadow: inset 0 1px 0 var(--rim-top), 0 0 0 0.5px var(--rim-side);
-      padding: 32px;
-      overflow: hidden;
-      position: relative;
-      transition: background 360ms var(--ease), box-shadow 360ms var(--ease);
-    }
-    .tile-dial {
-      grid-row: span 2;
-      display: flex; flex-direction: column; justify-content: space-between;
-      min-height: 520px; padding-bottom: 0; cursor: grab; user-select: none; touch-action: pan-y;
-    }
-    .tile-dial:active { cursor: grabbing; }
-    .tile-k { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
-    .tile h3 { font-size: clamp(1.45rem, 2.4vw, 2rem); font-weight: 700; letter-spacing: -0.032em; line-height: 1.1; margin-bottom: 10px; }
-    .tile p.desc { font-size: 15px; color: var(--ink-2); line-height: 1.5; max-width: 44ch; }
-    .dial-viewport { position: relative; height: 260px; margin: 18px -32px 0; overflow: hidden; }
-    .dial-needle {
-      position: absolute; left: 50%; top: 18px; transform: translateX(-50%);
-      width: 2px; height: 26px; background: var(--accent); border-radius: 2px; z-index: 6;
-      box-shadow: 0 0 12px var(--accent);
-    }
-    .dial-wheel { position: absolute; left: 50%; top: 430px; width: 0; height: 0; z-index: 3; will-change: transform; }
-    .dial-face {
-      position: absolute; width: 760px; height: 760px; left: -380px; top: -380px; border-radius: 50%;
-      background: radial-gradient(circle at 50% 45%, var(--glass-strong) 0%, var(--surface-solid) 66%);
-      box-shadow: inset 0 1px 0 var(--rim-top), 0 0 0 0.5px var(--rim-side);
-    }
-    .dial-ticks { position: absolute; width: 696px; height: 696px; left: -348px; top: -348px; pointer-events: none; color: var(--ink-3); }
-    .dial-label {
-      position: absolute; left: 0; top: 0;
-      font-family: var(--font-mono); font-size: 13px; font-weight: 500;
-      color: var(--ink-3); white-space: nowrap; transform-origin: 0 0; cursor: pointer;
-      transition: color 200ms var(--ease);
-    }
-    .dial-label.active { color: var(--ink); font-weight: 600; }
-    .dial-nav {
-      position: absolute; inset: auto 24px 20px 24px; z-index: 8;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .dial-nav span { font-size: 12px; color: var(--ink-3); font-family: var(--font-mono); }
-
-    /* Rust MOS Tile */
-    .mos-row { display: flex; align-items: center; gap: 20px; margin: 18px 0 22px; }
-    .mos-ring { width: 88px; height: 88px; flex-shrink: 0; position: relative; }
-    .mos-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .mos-ring .bg { fill: none; stroke: var(--hairline); stroke-width: 6; }
-    .mos-ring .fg { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 220ms var(--ease), stroke 220ms var(--ease); }
-    .mos-val { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
-    .mos-val b { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
-    .mos-val small { font-size: 9.5px; letter-spacing: 0.1em; color: var(--ink-3); margin-top: 2px; font-family: var(--font-mono); }
-    .mini-sliders { display: flex; flex-direction: column; gap: 13px; }
-    .mini-sliders .ctrl-label { margin-bottom: 6px; font-size: 12.5px; }
-    .tile-link { display: inline-block; margin-top: 16px; font-size: 13px; color: var(--accent); font-weight: 500; }
-    .tile-link:hover { text-decoration: underline; }
-
-    /* Privacy Tile */
-    .priv-big {
-      font-size: clamp(1.9rem, 3.2vw, 2.6rem);
-      font-weight: 700; letter-spacing: -0.04em; line-height: 1.05;
-      margin: 12px 0 12px;
-      background: linear-gradient(125deg, var(--ink), var(--ink-2));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-
-    /* ---------- ACT VII · Clean Downloads & Minimal FAQ ---------- */
-    .dl-hero-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap;
-      padding: 36px 40px; border-radius: 30px;
-      background: var(--surface);
-      backdrop-filter: blur(26px) saturate(160%);
-      -webkit-backdrop-filter: blur(26px) saturate(160%);
-      box-shadow: inset 0 1px 0 var(--rim-top), 0 0 0 0.5px var(--rim-side), var(--shadow-float);
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 32px; padding: 0 14px; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; color: var(--ink-2);
       margin-bottom: 22px;
     }
-    .dl-hero-card h3 { font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 700; letter-spacing: -0.032em; }
-    .dl-hero-card .meta { font-family: var(--font-mono); font-size: 13px; color: var(--accent); margin-top: 6px; }
-    .dl-hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .dl-table { width: 100%; border-top: 0.5px solid var(--hairline); }
-    .dl-row {
-      display: grid; grid-template-columns: minmax(140px, 1fr) minmax(110px, 0.7fr) minmax(180px, 1.3fr) auto auto;
-      gap: 16px; align-items: center;
-      padding: 18px 4px;
-      border-bottom: 0.5px solid var(--hairline);
+    .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: pulse-dot 2s infinite; }
+    @keyframes pulse-dot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.65; } }
+    .hero h1 {
+      font-size: clamp(3rem, 6.2vw, 5.4rem);
+      font-weight: 800; letter-spacing: -0.05em; line-height: 0.96;
+      text-wrap: balance; margin-bottom: 20px;
     }
-    .dl-row b { font-family: var(--font-mono); font-size: 14.5px; font-weight: 600; }
+    .hero h1 .grad {
+      display: block;
+      background: linear-gradient(115deg, var(--accent) 0%, var(--accent-2) 55%, var(--ink) 115%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-sub {
+      font-size: clamp(1.02rem, 1.5vw, 1.18rem); color: var(--ink-2);
+      max-width: 46ch; line-height: 1.55; margin-bottom: 26px;
+    }
+    .hero-try-hint {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      margin-bottom: 24px;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 50px; padding: 0 24px; border-radius: 999px;
+      font-size: 14.5px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap;
+      transition: transform 240ms var(--spring), opacity 200ms var(--ease), box-shadow 240ms var(--ease);
+      will-change: transform;
+    }
+    .btn:active { transform: scale(0.95) !important; }
+    .btn-solid { background: var(--cta-bg); color: var(--cta-fg); box-shadow: 0 12px 32px rgba(0,0,0,0.28); }
+    .btn-glass { color: var(--ink); }
+    .btn svg { width: 16px; height: 16px; }
+    .hero-swatches { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; }
+    .hero-swatches span { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 2px; }
+    .jewel {
+      width: 18px; height: 18px; border-radius: 50%;
+      box-shadow: inset 0 1.5px 2px rgba(255,255,255,0.45);
+      transition: transform 220ms var(--spring), box-shadow 220ms var(--ease);
+    }
+    .jewel:hover { transform: scale(1.24); }
+    .jewel[aria-pressed="true"] {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--ink);
+    }
+
+    /* ---------- LIVE WORKING INTERACTIVE 3D VERSCALL PHONE ---------- */
+    .phone-stage {
+      perspective: 1400px;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      position: relative;
+    }
+    .phone-glow {
+      position: absolute; inset: 12% 10%;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow-1) 0%, var(--glow-2) 44%, transparent 72%);
+      filter: blur(56px); pointer-events: none; z-index: 0;
+      transition: background 500ms var(--ease);
+    }
+    .live-phone {
+      position: relative; z-index: 2;
+      width: min(334px, 88vw);
+      height: 646px;
+      padding: 10px;
+      border-radius: 50px;
+      background: linear-gradient(150deg, rgba(255,255,255,0.34) 0%, #1c1c22 26%, #0b0b0f 68%, rgba(255,255,255,0.22) 100%);
+      box-shadow:
+        0 48px 120px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255,255,255,0.38),
+        0 0 70px var(--glow-1);
+      transform-style: preserve-3d;
+      transition: transform 240ms var(--ease), box-shadow 480ms var(--ease);
+      will-change: transform;
+    }
+    :root[data-theme="light"] .live-phone {
+      background: linear-gradient(150deg, #ffffff 0%, #c8cbd2 34%, #e8e8ee 68%, #b6b9c2 100%);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.18), inset 0 1px 0 #fff, 0 0 60px var(--glow-1);
+    }
+    .phone-os {
+      width: 100%; height: 100%;
+      border-radius: 40px;
+      overflow: hidden;
+      position: relative;
+      display: flex; flex-direction: column;
+      background: radial-gradient(circle at 18% 12%, var(--glow-1), transparent 52%),
+                  radial-gradient(circle at 86% 88%, var(--glow-2), transparent 54%),
+                  #09090d;
+      color: #f5f5f8;
+      transition: background 400ms var(--ease), color 400ms var(--ease);
+    }
+    :root[data-theme="light"] .phone-os {
+      background: radial-gradient(circle at 18% 12%, var(--glow-1), transparent 52%),
+                  radial-gradient(circle at 86% 88%, var(--glow-2), transparent 54%),
+                  #f4f5f8;
+      color: #121216;
+    }
+    .os-status {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 20px 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      flex-shrink: 0;
+    }
+    .os-island {
+      width: 82px; height: 22px; border-radius: 999px; background: #000;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+    .os-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 16px 8px; font-size: 12px; flex-shrink: 0;
+    }
+    .os-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+    }
+    :root[data-theme="light"] .os-chip { background: rgba(0,0,0,0.07); }
+    .os-chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .os-body {
+      flex: 1; min-height: 0; padding: 6px 16px 10px;
+      display: flex; flex-direction: column;
+      position: relative;
+    }
+    .os-pane { display: none; flex: 1; flex-direction: column; min-height: 0; }
+    .os-pane.on { display: flex; animation: pane-in 260ms var(--ease); }
+    @keyframes pane-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+    /* Dialer Pane */
+    .dial-display {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; min-height: 76px;
+    }
+    .dial-match { font-size: 11px; color: var(--accent); font-family: var(--font-mono); min-height: 16px; margin-bottom: 4px; }
+    .dial-num {
+      font-size: 32px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+      min-height: 40px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .dial-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 14px;
+    }
+    .dkey {
+      height: 58px; border-radius: 999px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.09);
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 12px rgba(0,0,0,0.16);
+      transition: transform 140ms var(--spring), background 140ms var(--ease), border-radius 140ms var(--spring);
+      user-select: none;
+    }
+    :root[data-theme="light"] .dkey {
+      background: rgba(255,255,255,0.72);
+      box-shadow: inset 0 1.5px 0 #fff, 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .dkey:hover { background: rgba(255,255,255,0.16); }
+    :root[data-theme="light"] .dkey:hover { background: #fff; }
+    .dkey:active, .dkey.pressed { transform: scale(1.08); border-radius: 18px; background: var(--accent); color: var(--accent-ink); }
+    .dkey b { font-size: 22px; font-weight: 600; line-height: 1; }
+    .dkey small { font-size: 9px; letter-spacing: 0.14em; opacity: 0.6; font-family: var(--font-mono); margin-top: 2px; }
+    .dial-call-row { display: grid; grid-template-columns: 52px 1fr 52px; gap: 10px; align-items: center; margin-bottom: 6px; }
+    .call-go {
+      height: 56px; border-radius: 999px;
+      background: var(--accent); color: var(--accent-ink);
+      font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 10px 26px var(--glow-1), inset 0 1.5px 0 rgba(255,255,255,0.42);
+      transition: transform 180ms var(--spring), border-radius 180ms var(--spring);
+    }
+    .call-go:hover { transform: scale(1.03); }
+    .call-go:active { transform: scale(0.95); border-radius: 20px; }
+    .call-aux {
+      height: 52px; width: 52px; border-radius: 50%;
+      background: rgba(255,255,255,0.10); display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 160ms var(--spring), background 160ms var(--ease);
+    }
+    :root[data-theme="light"] .call-aux { background: rgba(0,0,0,0.06); }
+    .call-aux:active { transform: scale(0.9); }
+
+    /* Live Call Overlay inside Phone */
+    .call-overlay {
+      position: absolute; inset: 0; z-index: 20;
+      display: none; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 48px 20px 28px;
+      background: radial-gradient(circle at 50% 30%, var(--glow-1), transparent 65%), #07070c;
+      color: #f5f5f8;
+    }
+    .call-overlay.on { display: flex; animation: pane-in 260ms var(--ease); }
+    .call-orb {
+      width: 96px; height: 96px; border-radius: 50%;
+      background: linear-gradient(145deg, var(--accent), var(--accent-2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; font-weight: 800; color: var(--accent-ink);
+      box-shadow: 0 0 0 0 var(--glow-1);
+      animation: call-ring 1.6s infinite;
+    }
+    @keyframes call-ring {
+      0%   { box-shadow: 0 0 0 0 var(--glow-1), 0 0 36px var(--glow-1); }
+      70%  { box-shadow: 0 0 0 28px transparent, 0 0 36px var(--glow-1); }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    .call-wave { display: flex; align-items: center; gap: 4px; height: 34px; margin: 12px 0; }
+    .call-wave i {
+      width: 4px; height: 8px; border-radius: 4px; background: var(--accent);
+      animation: wave 0.9s ease-in-out infinite alternate;
+    }
+    .call-wave i:nth-child(2) { animation-delay: 0.12s; }
+    .call-wave i:nth-child(3) { animation-delay: 0.24s; }
+    .call-wave i:nth-child(4) { animation-delay: 0.36s; }
+    .call-wave i:nth-child(5) { animation-delay: 0.18s; }
+    .call-wave i:nth-child(6) { animation-delay: 0.08s; }
+    @keyframes wave { from { height: 6px; opacity: 0.45; } to { height: 30px; opacity: 1; } }
+    .call-ctrls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; max-width: 240px; }
+    .cc-btn {
+      height: 54px; border-radius: 50%; background: rgba(255,255,255,0.12);
+      color: #fff; font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .cc-btn[aria-pressed="true"] { background: #fff; color: #000; }
+    .hangup-btn {
+      width: 68px; height: 68px; border-radius: 50%; background: #ff3b30; color: #fff;
+      font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 30px rgba(255,59,48,0.45);
+      transition: transform 180ms var(--spring);
+    }
+    .hangup-btn:hover { transform: scale(1.08); }
+
+    /* Recents, Glass, Doctor Panes inside Phone */
+    .rec-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; }
+    .rec-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 18px;
+      background: rgba(255,255,255,0.08); text-align: left;
+      transition: background 180ms var(--ease), transform 180ms var(--spring);
+    }
+    :root[data-theme="light"] .rec-item { background: rgba(255,255,255,0.72); }
+    .rec-item:hover { background: rgba(255,255,255,0.16); transform: translateX(3px); }
+    .rec-item b { font-size: 13.5px; display: block; }
+    .rec-item small { font-size: 11px; opacity: 0.65; font-family: var(--font-mono); }
+
+    .doc-card {
+      padding: 16px; border-radius: 22px; background: rgba(255,255,255,0.08);
+      display: flex; align-items: center; gap: 14px; margin-bottom: 10px;
+    }
+    :root[data-theme="light"] .doc-card { background: rgba(255,255,255,0.78); }
+    .doc-score {
+      width: 62px; height: 62px; border-radius: 50%; flex-shrink: 0;
+      border: 4px solid var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 18px; line-height: 1;
+      box-shadow: 0 0 18px var(--glow-1);
+    }
+    .doc-score small { font-size: 8px; letter-spacing: 0.08em; opacity: 0.7; }
+    .probe-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .probe-tile { padding: 12px; border-radius: 18px; background: rgba(255,255,255,0.07); font-family: var(--font-mono); }
+    :root[data-theme="light"] .probe-tile { background: rgba(255,255,255,0.72); }
+    .probe-tile small { font-size: 9.5px; opacity: 0.6; display: block; }
+    .probe-tile b { font-size: 16px; color: var(--accent); }
+
+    .os-glass-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .os-pal-card {
+      padding: 12px 6px; border-radius: 18px; background: rgba(255,255,255,0.08);
+      display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 600;
+    }
+    :root[data-theme="light"] .os-pal-card { background: rgba(255,255,255,0.78); }
+    .os-pal-card i { width: 28px; height: 28px; border-radius: 50%; display: block; }
+    .os-pal-card[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent) inset; }
+
+    /* Bottom Floating Glass Nav inside Phone */
+    .os-nav {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      margin: 4px 12px 12px; padding: 5px; border-radius: 999px;
+      background: rgba(255,255,255,0.10); backdrop-filter: blur(22px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+      flex-shrink: 0;
+    }
+    :root[data-theme="light"] .os-nav { background: rgba(255,255,255,0.82); box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
+    .os-tab {
+      height: 44px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      opacity: 0.72; transition: all 220ms var(--spring);
+    }
+    .os-tab[aria-selected="true"] { opacity: 1; background: var(--accent); color: var(--accent-ink); border-radius: 18px; }
+    .phone-caption { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
+
+    /* ---------- SCROLL-VELOCITY KINETIC MARQUEE ---------- */
+    .kinetic-strip {
+      border-block: 0.5px solid var(--hair);
+      padding: 20px 0; overflow: hidden;
+      background: rgba(255,255,255,0.015);
+    }
+    .kinetic-track {
+      display: flex; gap: 52px; width: max-content; will-change: transform;
+      font-size: clamp(1.3rem, 2.4vw, 2rem); font-weight: 800; letter-spacing: -0.04em;
+      color: var(--ink-3);
+    }
+    .kinetic-track span { display: inline-flex; align-items: center; gap: 18px; white-space: nowrap; }
+    .kinetic-track i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+    /* ---------- ACT II · STICKY SCROLL-SCRUBBED 3D STORY ---------- */
+    .story-outer { position: relative; height: 340vh; }
+    .story-sticky {
+      position: sticky; top: 0; height: 100svh;
+      display: flex; align-items: center; overflow: hidden;
+    }
+    .story-giant-bg {
+      position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+      font-size: clamp(6rem, 18vw, 16rem); font-weight: 800; letter-spacing: -0.06em;
+      white-space: nowrap; color: rgba(255,255,255,0.032); pointer-events: none; user-select: none;
+      will-change: transform;
+    }
+    :root[data-theme="light"] .story-giant-bg { color: rgba(0,0,0,0.035); }
+    .story-grid {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 0.95fr);
+      gap: clamp(28px, 5vw, 72px); align-items: center; position: relative; z-index: 2;
+    }
+    .story-num { font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 14px; }
+    .story-title { font-size: clamp(2.2rem, 4.8vw, 3.8rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; margin-bottom: 16px; transition: opacity 280ms var(--ease); }
+    .story-desc { font-size: clamp(1rem, 1.5vw, 1.15rem); color: var(--ink-2); max-width: 44ch; line-height: 1.55; margin-bottom: 24px; }
+    .story-dots { display: flex; gap: 8px; }
+    .story-dots i { width: 28px; height: 4px; border-radius: 999px; background: var(--hair); transition: all 300ms var(--ease); }
+    .story-dots i.on { width: 52px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+
+    .story-stage {
+      display: flex; align-items: center; justify-content: center; perspective: 1200px;
+    }
+    .story-orb-card {
+      width: min(400px, 84vw); aspect-ratio: 1 / 1; border-radius: 44px;
+      position: relative; overflow: hidden;
+      background: radial-gradient(circle at 30% 20%, var(--glow-1), transparent 58%),
+                  radial-gradient(circle at 76% 80%, var(--glow-2), transparent 60%),
+                  var(--elev);
+      box-shadow: inset 0 1.5px 0 var(--rim-t), 0 0 0 0.5px var(--rim-s), var(--shadow);
+      display: flex; align-items: center; justify-content: center;
+      transform-style: preserve-3d; will-change: transform;
+    }
+    .story-orb-card img {
+      width: 58%; height: 84%; object-fit: cover; border-radius: 26px;
+      box-shadow: 0 28px 64px rgba(0,0,0,0.55);
+      transition: opacity 260ms var(--ease), transform 380ms var(--ease);
+    }
+
+    /* ---------- ACT III · FANNED 3D PHOTO DECK (10 REAL PORTRAIT SCREENS) ---------- */
+    .sec { padding: clamp(72px, 11vh, 120px) 0; border-top: 0.5px solid var(--hair); }
+    .sec-head { max-width: 660px; margin-bottom: 36px; }
+    .sec-head h2 { font-size: clamp(2.15rem, 4.6vw, 3.6rem); font-weight: 800; letter-spacing: -0.044em; line-height: 1.03; margin-bottom: 12px; }
+    .sec-head p { color: var(--ink-2); font-size: 1.05rem; }
+
+    .deck-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .deck-stage {
+      position: relative; width: 100%; height: 536px;
+      perspective: 1400px; overflow: hidden; touch-action: pan-y; cursor: grab;
+    }
+    .deck-stage:active { cursor: grabbing; }
+    .deck-card {
+      position: absolute; left: 50%; top: 50%;
+      width: 224px; padding: 7px; border-radius: 34px;
+      background: linear-gradient(155deg, rgba(255,255,255,0.28), #141418 42%, #0a0a0d);
+      box-shadow: 0 28px 66px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.22);
+      transform-origin: center bottom;
+      transition: transform 480ms var(--spring), opacity 320ms var(--ease), filter 320ms var(--ease);
+      will-change: transform, opacity;
+      cursor: pointer;
+    }
+    :root[data-theme="light"] .deck-card { background: linear-gradient(155deg, #fff, #d2d4dc); box-shadow: 0 22px 54px rgba(0,0,0,0.16); }
+    .deck-card img { border-radius: 27px; aspect-ratio: 720 / 1520; width: 100%; object-fit: cover; pointer-events: none; }
+    .deck-bar {
+      display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 12px; flex-wrap: wrap; text-align: center;
+    }
+    .deck-meta { min-width: 260px; }
+    .deck-meta b { font-size: 17px; display: block; letter-spacing: -0.02em; }
+    .deck-meta span { font-size: 13px; color: var(--ink-2); }
+    .round-btn {
+      width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 18px; color: var(--ink);
+    }
+    .round-btn:hover { transform: scale(1.09); }
+    .round-btn:active { transform: scale(0.92); }
+
+    /* ---------- ACT IV · SILK GLASS PLAYGROUND + FILM ---------- */
+    .silk-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.75fr); gap: 28px; align-items: center; }
+    .silk-box {
+      position: relative; aspect-ratio: 16 / 10; border-radius: 34px; overflow: hidden;
+      background: var(--elev-solid);
+      box-shadow: inset 0 1px 0 var(--rim-t), 0 0 0 0.5px var(--rim-s), var(--shadow);
+      cursor: grab; touch-action: none; user-select: none;
+    }
+    .silk-box canvas { width: 100%; height: 100%; display: block; }
+    .silk-pill {
+      position: absolute; left: 50%; top: 50%;
+      height: 76px; min-width: 242px; padding: 0 26px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      background: rgba(10, 12, 18, 0.34);
+      backdrop-filter: blur(22px) saturate(210%); -webkit-backdrop-filter: blur(22px) saturate(210%);
+      box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.58), inset 0 -1px 1px rgba(255,255,255,0.18), 0 26px 64px rgba(0,0,0,0.38);
+      color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,0.42); font-weight: 700; font-size: 16px; pointer-events: none; will-change: transform;
+    }
+    :root[data-theme="light"] .silk-pill { background: rgba(255,255,255,0.56); color: #111; text-shadow: none; box-shadow: inset 0 2px 1px #fff, 0 22px 54px rgba(0,0,0,0.14); }
+    .silk-pill img { width: 32px; height: 32px; border-radius: 9px; }
+    .silk-ctrls { display: flex; flex-direction: column; gap: 22px; }
+    .ctrl-l { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
+    .ctrl-l output { font-family: var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 999px; background: var(--hair); cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--glow-1); }
+    input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--accent); }
+
+    .film-wrap { margin-top: 32px; border-radius: 30px; overflow: hidden; background: #000; box-shadow: 0 0 0 0.5px var(--rim-s), var(--shadow); }
+    .film-wrap video { width: 100%; aspect-ratio: 16 / 9; }
+
+    /* ---------- ACT V · ROTARY HARDWARE DIAL + MOS BENTO ---------- */
+    .bento { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; }
+    .tile {
+      border-radius: 30px; background: var(--elev); backdrop-filter: blur(22px);
+      box-shadow: inset 0 1px 0 var(--rim-t), 0 0 0 0.5px var(--rim-s);
+      padding: 32px; position: relative; overflow: hidden;
+    }
+    .tile-dial { grid-row: span 2; display: flex; flex-direction: column; justify-content: space-between; min-height: 490px; padding-bottom: 0; cursor: grab; user-select: none; }
+    .tile-k { font-family: var(--font-mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.09em; margin-bottom: 8px; }
+    .tile h3 { font-size: clamp(1.45rem, 2.5vw, 2.1rem); font-weight: 800; letter-spacing: -0.035em; margin-bottom: 8px; }
+    .tile p.d { font-size: 14.5px; color: var(--ink-2); max-width: 44ch; }
+    .dial-vp { position: relative; height: 260px; margin: 16px -32px 0; overflow: hidden; }
+    .dial-needle { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); width: 2px; height: 28px; background: var(--accent); border-radius: 2px; z-index: 6; box-shadow: 0 0 14px var(--accent); }
+    .dial-wheel { position: absolute; left: 50%; top: 430px; width: 0; height: 0; z-index: 3; will-change: transform; }
+    .dial-face { position: absolute; width: 760px; height: 760px; left: -380px; top: -380px; border-radius: 50%; background: radial-gradient(circle at 50% 44%, var(--glass-hi), var(--elev-solid) 66%); box-shadow: inset 0 1px 0 var(--rim-t), 0 0 0 0.5px var(--rim-s); }
+    .dial-ticks { position: absolute; width: 696px; height: 696px; left: -348px; top: -348px; pointer-events: none; color: var(--ink-3); }
+    .dial-label { position: absolute; left: 0; top: 0; font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); white-space: nowrap; transform-origin: 0 0; cursor: pointer; transition: color 200ms var(--ease); }
+    .dial-label.active { color: var(--accent); font-weight: 700; }
+    .dial-nav { position: absolute; inset: auto 24px 20px 24px; z-index: 8; display: flex; justify-content: space-between; align-items: center; }
+    .mos-row { display: flex; align-items: center; gap: 18px; margin: 16px 0 20px; }
+    .mos-ring { width: 88px; height: 88px; flex-shrink: 0; position: relative; }
+    .mos-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .mos-ring .bg { fill: none; stroke: var(--hair); stroke-width: 6; }
+    .mos-ring .fg { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 220ms var(--ease), stroke 220ms var(--ease); }
+    .mos-val { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+    .mos-val b { font-size: 22px; font-weight: 800; line-height: 1; }
+    .mos-val small { font-size: 9px; letter-spacing: 0.1em; color: var(--ink-3); font-family: var(--font-mono); }
+
+    /* ---------- ACT VI · DOWNLOADS + FAQ + FOOTER ---------- */
+    .dl-hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+      padding: 34px 38px; border-radius: 30px; background: var(--elev);
+      box-shadow: inset 0 1px 0 var(--rim-t), 0 0 0 0.5px var(--rim-s), var(--shadow);
+      margin-bottom: 18px;
+    }
+    .dl-hero h3 { font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 800; letter-spacing: -0.03em; }
+    .dl-hero .m { font-family: var(--font-mono); font-size: 13px; color: var(--accent); margin-top: 4px; }
+    .dl-table { border-top: 0.5px solid var(--hair); }
+    .dl-row { display: grid; grid-template-columns: minmax(140px,1fr) minmax(100px,.7fr) minmax(180px,1.3fr) auto auto; gap: 16px; align-items: center; padding: 17px 4px; border-bottom: 0.5px solid var(--hair); }
+    .dl-row b { font-family: var(--font-mono); font-size: 14px; }
     .dl-row .sz { font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); }
-    .dl-row .note { font-size: 13.5px; color: var(--ink-2); }
-    .sha-pill {
-      font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2);
-      padding: 7px 12px; border-radius: 999px;
-      background: var(--surface-subtle);
-      transition: color 200ms var(--ease), background 200ms var(--ease);
-    }
-    .sha-pill:hover { color: var(--ink); background: var(--glass-strong); }
-    .dl-sm {
-      height: 36px; padding: 0 16px; border-radius: 999px;
-      display: inline-flex; align-items: center;
-      font-size: 13px; font-weight: 600; color: var(--ink);
-      background: var(--glass-strong);
-      box-shadow: inset 0 1px 0 var(--rim-top);
-      transition: transform 200ms var(--ease-spring), background 200ms var(--ease);
-    }
-    .dl-sm:hover { transform: scale(1.04); }
-    .dl-verify { margin-top: 18px; font-size: 13px; color: var(--ink-2); }
-    .dl-verify a { color: var(--accent); }
-    .dl-verify a:hover { text-decoration: underline; }
+    .dl-row .n { font-size: 13.5px; color: var(--ink-2); }
+    .sha { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); padding: 7px 12px; border-radius: 999px; background: var(--glass); }
+    .sha:hover { color: var(--ink); background: var(--glass-hi); }
+    .dl-sm { height: 36px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; background: var(--glass-hi); box-shadow: inset 0 1px 0 var(--rim-t); transition: transform 200ms var(--spring); }
+    .dl-sm:hover { transform: scale(1.05); }
 
-    /* Minimal Hairline FAQ */
-    .faq { border-top: 0.5px solid var(--hairline); max-width: 780px; }
-    .faq details { border-bottom: 0.5px solid var(--hairline); }
-    .faq summary {
-      list-style: none; cursor: pointer; padding: 20px 0;
-      font-size: 16px; font-weight: 500; letter-spacing: -0.015em;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
+    .faq { border-top: 0.5px solid var(--hair); max-width: 780px; }
+    .faq details { border-bottom: 0.5px solid var(--hair); }
+    .faq summary { list-style: none; cursor: pointer; padding: 19px 0; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; gap: 16px; }
     .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: "+"; color: var(--ink-3); font-size: 20px; font-weight: 300; transition: transform 240ms var(--ease); }
-    .faq details[open] summary::after { content: "−"; color: var(--ink); }
-    .faq .ans { padding: 0 0 20px; font-size: 15px; color: var(--ink-2); line-height: 1.55; max-width: 64ch; }
+    .faq summary::after { content: "+"; color: var(--ink-3); font-size: 20px; }
+    .faq details[open] summary::after { content: "−"; color: var(--accent); }
+    .faq .ans { padding: 0 0 19px; color: var(--ink-2); font-size: 15px; max-width: 64ch; }
 
-    /* Whisper Footer */
-    footer { padding: 48px 0 64px; border-top: 0.5px solid var(--hairline); font-size: 12.5px; color: var(--ink-3); }
-    .foot-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
-    .foot-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; font-size: 14px; }
-    .foot-brand img { width: 22px; height: 22px; border-radius: 6px; }
+    footer { padding: 48px 0 96px; border-top: 0.5px solid var(--hair); font-size: 12.5px; color: var(--ink-3); }
+    .foot-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .foot-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 14px; }
+    .foot-brand img { width: 24px; height: 24px; border-radius: 7px; }
     .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
-    .foot-links a { color: var(--ink-2); }
     .foot-links a:hover { color: var(--ink); }
-    .foot-legal { max-width: 78ch; line-height: 1.6; }
 
-    /* Lightbox */
-    dialog#lightbox {
-      margin: auto; padding: 0; border: 0; border-radius: 26px;
-      background: #0a0a0c; color: #f5f5f7; max-width: min(92vw, 480px);
-      box-shadow: 0 0 0 0.5px rgba(255,255,255,0.2), 0 40px 100px rgba(0,0,0,0.78);
-    }
-    dialog#lightbox::backdrop { background: rgba(0,0,0,0.80); backdrop-filter: blur(18px); }
+    dialog#lightbox { margin: auto; padding: 0; border: 0; border-radius: 26px; background: #0a0a0c; color: #fff; max-width: min(92vw, 480px); box-shadow: 0 40px 100px rgba(0,0,0,0.8); }
+    dialog#lightbox::backdrop { background: rgba(0,0,0,0.82); backdrop-filter: blur(18px); }
     dialog#lightbox img { width: 100%; max-height: 78vh; object-fit: contain; background: #000; }
-    .lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 18px; font-size: 14px; }
-    .lb-bar button { padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.14); font-size: 13px; font-weight: 600; }
+    .lb-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; font-size: 14px; }
+    .lb-bar button { padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.16); font-size: 13px; font-weight: 600; }
 
-    /* Scroll reveal */
-    .reveal { opacity: 0; transform: translateY(12px); transition: opacity 380ms var(--ease), transform 380ms var(--ease); }
-    .reveal.in { opacity: 1; transform: none; }
-
-    @media (max-width: 960px) {
-      .glass-split, .bento { grid-template-columns: 1fr; }
-      .tile-dial { min-height: 460px; }
-      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 980px) {
+      .hero-grid, .story-grid, .silk-grid, .bento { grid-template-columns: 1fr; }
+      .story-outer { height: auto; }
+      .story-sticky { position: relative; height: auto; padding: 72px 0; }
+      .story-orb-card { width: min(320px, 84vw); }
+      .tile-dial { min-height: 450px; }
       .dl-row { grid-template-columns: 1fr auto; gap: 8px 14px; }
-      .dl-row .note { grid-column: 1 / -1; order: 3; }
-      .dl-row .sha-pill { order: 4; justify-self: start; }
+      .dl-row .n { grid-column: 1 / -1; order: 3; }
+      .dl-row .sha { order: 4; justify-self: start; }
       .dl-row .dl-sm { order: 2; }
     }
     @media (max-width: 720px) {
       .nav-links { display: none; }
       .nav-pill { width: calc(100% - 8px); justify-content: space-between; }
-      .dl-hero-card { padding: 26px; }
-      .hero-dock-row { gap: 10px; }
-      .dock-tab { padding: 0 11px; font-size: 12.5px; }
+      .deck-stage { height: 440px; }
+      .deck-card { width: 192px; }
+      .pulse-bubble { display: none; }
+      .pulse-orb-btn { width: 58px; height: 58px; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
-      .reveal { opacity: 1 !important; transform: none !important; }
     }
   </style>
 </head>
 <body>
-  <!-- Floating Ultra-Clear Liquid Glass Navigation Pill -->
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+  <div class="cursor-aura" id="cursor-aura" aria-hidden="true"></div>
+
+  <!-- Floating Liquid Glass Navbar -->
   <div class="nav-wrap">
     <nav class="nav-pill" aria-label="Primary navigation">
       <a class="nav-brand" href="#top"><img src="logo.png" alt="" />VersCall</a>
       <div class="nav-links">
-        <a href="#overview" data-sec="overview">Overview</a>
+        <a href="#story" data-sec="story">Story</a>
+        <a href="#screens" data-sec="screens">Deck</a>
         <a href="#glass" data-sec="glass">Glass</a>
-        <a href="#screens" data-sec="screens">Screens</a>
         <a href="#core" data-sec="core">Core</a>
         <a href="#downloads" data-sec="downloads">Download</a>
       </div>
       <div class="nav-actions">
-        <button class="nav-ico" id="theme-toggle" type="button" aria-label="Toggle light or dark mode" title="Light / Dark">
-          <svg class="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          <svg class="t-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <button class="nav-ico" id="sound-toggle" type="button" aria-pressed="true" aria-label="Toggle UI and dial tones" title="Sound On / Off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
         </button>
-        <a class="nav-ico" href="https://github.com/07essi/VersCall" aria-label="GitHub repository" title="GitHub">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-        </a>
+        <button class="nav-ico" id="theme-toggle" type="button" aria-label="Switch theme" title="Light / Dark">
+          <svg class="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="t-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <a class="nav-cta" href="#downloads">Get APK</a>
       </div>
     </nav>
   </div>
 
+  <!-- Living Liquid-Chrome Companion Orb ("Pulse") -->
+  <div class="pulse-dock" aria-live="polite">
+    <div class="pulse-bubble liq" id="pulse-bubble">Tap a key on the phone!</div>
+    <button class="pulse-orb-btn" id="pulse-orb-btn" type="button" aria-label="VersCall Pulse interactive orb">
+      <canvas id="pulse-canvas" width="136" height="136"></canvas>
+    </button>
+  </div>
+
   <main id="top">
-    <!-- ACT I · Keynote Hero -->
+    <!-- ACT I · ASYMMETRIC HERO WITH LIVE WORKING DTMF PHONE -->
     <section class="hero">
-      <div class="hero-aurora" aria-hidden="true"></div>
-      <div class="wrap">
-        <a class="hero-kicker liq" href="https://github.com/07essi/VersCall/releases/tag/v1.0.0">
-          <i></i>VersCall 1.0 · com.vers.call
-        </a>
-        <h1>
-          Your fiber landline.
-          <span>In liquid glass.</span>
-        </h1>
-        <p class="hero-sub">
-          JioFiber, AirFiber, Airtel, BSNL, and any SIP line on Android — rebuilt with PJSIP HD calling, a native Rust diagnostic core, and Android Telecom integration.
-        </p>
-        <div class="hero-ctas">
-          <a class="btn btn-solid" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download APK
+      <div class="wrap hero-grid">
+        <div>
+          <a class="eyebrow liq" href="https://github.com/07essi/VersCall/releases/tag/v1.0.0">
+            <i></i>v1.0.0 · com.vers.call · 183 tests green
           </a>
-          <button class="btn btn-glass liq" id="watch-film-btn" type="button">
-            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-            Watch the film
-          </button>
+          <h1>
+            Dial the future.
+            <span class="grad">In liquid glass.</span>
+          </h1>
+          <p class="hero-sub">
+            JioFiber, AirFiber, Airtel, BSNL, or any SIP line on Android — powered by PJSIP HD calling, native Rust diagnostics, and Android Telecom.
+          </p>
+          <div class="hero-try-hint">→ Try the live phone: press digits, hit Call, hear real DTMF &amp; ringback.</div>
+          <div class="hero-ctas">
+            <a class="btn btn-solid mag" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              arm64-v8a · 65.9 MiB
+            </a>
+            <a class="btn btn-glass liq mag" href="#film">Watch 1:12 film ▶</a>
+          </div>
+          <div class="hero-swatches liq" role="group" aria-label="Live glass tint">
+            <span>Tint</span>
+            <button class="jewel" type="button" data-pal="emerald" style="background:#34d399" aria-label="Emerald" aria-pressed="true"></button>
+            <button class="jewel" type="button" data-pal="blue"    style="background:#4da3ff" aria-label="Blue"    aria-pressed="false"></button>
+            <button class="jewel" type="button" data-pal="purple"  style="background:#c084fc" aria-label="Purple"  aria-pressed="false"></button>
+            <button class="jewel" type="button" data-pal="coral"   style="background:#fb923c" aria-label="Coral"   aria-pressed="false"></button>
+            <button class="jewel" type="button" data-pal="pink"    style="background:#f472b6" aria-label="Pink"    aria-pressed="false"></button>
+            <button class="jewel" type="button" data-pal="teal"    style="background:#2dd4bf" aria-label="Teal"    aria-pressed="false"></button>
+          </div>
         </div>
 
-        <div class="stage-3d" id="stage-3d">
-          <div class="iphone" id="hero-iphone">
-            <div class="iphone-screen">
-              <img id="hero-phone-img" src="assets/screenshots/phone/03-dial-dark.png" alt="VersCall live dialer screen" />
-              <div class="iphone-glass-sheen" aria-hidden="true"></div>
+        <!-- LIVE WORKING 3D VERSCALL PHONE -->
+        <div class="phone-stage" id="phone-stage">
+          <div class="phone-glow" aria-hidden="true"></div>
+          <div class="live-phone" id="live-phone">
+            <div class="phone-os">
+              <div class="os-status">
+                <span>11:14</span>
+                <div class="os-island" aria-hidden="true"></div>
+                <span>5G · WiFi</span>
+              </div>
+              <div class="os-top">
+                <span style="font-weight:700">Hey, you</span>
+                <span class="os-chip"><i></i>JioFiber · HD</span>
+              </div>
+
+              <div class="os-body">
+                <!-- TAB 1: LIVE WORKING DIALER -->
+                <div class="os-pane on" data-pane="dial">
+                  <div class="dial-display">
+                    <div class="dial-match" id="dial-match">Interactive PJSIP preview</div>
+                    <div class="dial-num" id="dial-num">1800</div>
+                  </div>
+                  <div class="dial-grid" id="dial-grid">
+                    <button class="dkey" type="button" data-d="1"><b>1</b><small>VM</small></button>
+                    <button class="dkey" type="button" data-d="2"><b>2</b><small>ABC</small></button>
+                    <button class="dkey" type="button" data-d="3"><b>3</b><small>DEF</small></button>
+                    <button class="dkey" type="button" data-d="4"><b>4</b><small>GHI</small></button>
+                    <button class="dkey" type="button" data-d="5"><b>5</b><small>JKL</small></button>
+                    <button class="dkey" type="button" data-d="6"><b>6</b><small>MNO</small></button>
+                    <button class="dkey" type="button" data-d="7"><b>7</b><small>PQRS</small></button>
+                    <button class="dkey" type="button" data-d="8"><b>8</b><small>TUV</small></button>
+                    <button class="dkey" type="button" data-d="9"><b>9</b><small>WXYZ</small></button>
+                    <button class="dkey" type="button" data-d="*"><b>*</b><small>&nbsp;</small></button>
+                    <button class="dkey" type="button" data-d="0"><b>0</b><small>+</small></button>
+                    <button class="dkey" type="button" data-d="#"><b>#</b><small>&nbsp;</small></button>
+                  </div>
+                  <div class="dial-call-row">
+                    <button class="call-aux" type="button" id="sim-video-btn" aria-label="Start HD video call preview" title="HD Video Call">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+                    </button>
+                    <button class="call-go" type="button" id="sim-call-btn">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+                      Call
+                    </button>
+                    <button class="call-aux" type="button" id="dial-back-btn" aria-label="Delete digit" title="Backspace">
+                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- TAB 2: RECENTS (LIVE LOG) -->
+                <div class="os-pane" data-pane="recents">
+                  <div style="font-size:12px;opacity:.65;margin:6px 0 10px;font-family:var(--font-mono)">Tap any row to call back</div>
+                  <div class="rec-list" id="rec-list"></div>
+                </div>
+
+                <!-- TAB 3: LIVE GLASS SWITCHER -->
+                <div class="os-pane" data-pane="glass">
+                  <div style="font-size:14px;font-weight:700;margin-top:6px">Choose your Glass</div>
+                  <div style="font-size:11.5px;opacity:.68">Themes this phone &amp; entire page live.</div>
+                  <div class="os-glass-grid">
+                    <button class="os-pal-card" type="button" data-pal="emerald" aria-pressed="true"><i style="background:#34d399"></i>Green</button>
+                    <button class="os-pal-card" type="button" data-pal="blue"    aria-pressed="false"><i style="background:#4da3ff"></i>Blue</button>
+                    <button class="os-pal-card" type="button" data-pal="purple"  aria-pressed="false"><i style="background:#c084fc"></i>Purple</button>
+                    <button class="os-pal-card" type="button" data-pal="coral"   aria-pressed="false"><i style="background:#fb923c"></i>Coral</button>
+                    <button class="os-pal-card" type="button" data-pal="pink"    aria-pressed="false"><i style="background:#f472b6"></i>Pink</button>
+                    <button class="os-pal-card" type="button" data-pal="teal"    aria-pressed="false"><i style="background:#2dd4bf"></i>Teal</button>
+                  </div>
+                  <button class="call-go" type="button" id="os-mode-btn" style="width:100%;height:46px;font-size:13.5px;margin-top:6px">Toggle Light / Dark</button>
+                </div>
+
+                <!-- TAB 4: LIVE RUST DOCTOR -->
+                <div class="os-pane" data-pane="doctor">
+                  <div class="doc-card" style="margin-top:8px">
+                    <div class="doc-score" id="os-doc-score">100<small>HEALTH</small></div>
+                    <div>
+                      <b style="font-size:14px;display:block">All systems healthy</b>
+                      <small style="opacity:.68;font-family:var(--font-mono);font-size:10.5px">verscall-core 0.1.0</small>
+                    </div>
+                  </div>
+                  <div class="probe-row">
+                    <div class="probe-tile"><small>ONT HTTP :8080</small><b id="os-ont-ms">2 ms</b></div>
+                    <div class="probe-tile"><small>SIP PORT :5060</small><b id="os-sip-ms">4 ms</b></div>
+                  </div>
+                  <div class="probe-row">
+                    <div class="probe-tile"><small>E-MODEL MOS</small><b id="os-mos-val">4.28</b></div>
+                    <div class="probe-tile"><small>IDLE CPU</small><b>0.0%</b></div>
+                  </div>
+                  <button class="call-go" type="button" id="os-scan-btn" style="width:100%;height:46px;font-size:13.5px;margin-top:auto">Run Rust Full Scan</button>
+                </div>
+              </div>
+
+              <!-- SIMULATED ACTIVE CALL OVERLAY -->
+              <div class="call-overlay" id="call-overlay">
+                <div style="text-align:center">
+                  <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);letter-spacing:0.08em" id="call-mode-lbl">HD VOICE · PJSIP</div>
+                  <div style="font-size:26px;font-weight:700;margin-top:4px" id="call-target">1800</div>
+                  <div style="font-family:var(--font-mono);font-size:13px;opacity:.75;margin-top:2px" id="call-status">Calling…</div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center">
+                  <div class="call-orb" id="call-orb">V</div>
+                  <div class="call-wave" id="call-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <div style="font-family:var(--font-mono);font-size:10.5px;opacity:.65" id="call-mos-live">MOS 4.28 · 0.0% loss</div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:20px;width:100%">
+                  <div class="call-ctrls">
+                    <button class="cc-btn" type="button" data-cc="mute" aria-pressed="false">Mute</button>
+                    <button class="cc-btn" type="button" data-cc="spk" aria-pressed="false">Speaker</button>
+                    <button class="cc-btn" type="button" data-cc="rec" aria-pressed="false">Record</button>
+                  </div>
+                  <button class="hangup-btn" type="button" id="call-hangup" aria-label="End call">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Bottom Expressive Glass Nav inside Phone -->
+              <div class="os-nav" role="tablist" aria-label="Live phone tabs">
+                <button class="os-tab" type="button" role="tab" data-ostab="dial" aria-selected="true">Dial</button>
+                <button class="os-tab" type="button" role="tab" data-ostab="recents" aria-selected="false">Recents</button>
+                <button class="os-tab" type="button" role="tab" data-ostab="glass" aria-selected="false">Glass</button>
+                <button class="os-tab" type="button" role="tab" data-ostab="doctor" aria-selected="false">Doctor</button>
+              </div>
             </div>
           </div>
+          <span class="phone-caption">Live browser simulation · No call leaves your device</span>
+        </div>
+      </div>
+    </section>
 
-          <div class="hero-dock-row">
-            <div class="hero-dock liq" role="tablist" aria-label="Preview app screens">
-              <button class="dock-tab" type="button" role="tab" data-view="dial" aria-selected="true">Dial</button>
-              <button class="dock-tab" type="button" role="tab" data-view="welcome" aria-selected="false">Glass</button>
-              <button class="dock-tab" type="button" role="tab" data-view="accounts" aria-selected="false">Accounts</button>
-              <button class="dock-tab" type="button" role="tab" data-view="doctor" aria-selected="false">Doctor</button>
-              <button class="dock-tab" type="button" role="tab" data-view="system" aria-selected="false">System</button>
-            </div>
-            <div class="tint-pill liq" role="group" aria-label="Accent tint">
-              <button class="jewel" type="button" data-pal="emerald" style="background:#34d399" aria-label="Emerald" aria-pressed="true"></button>
-              <button class="jewel" type="button" data-pal="blue"    style="background:#3b82f6" aria-label="Blue"    aria-pressed="false"></button>
-              <button class="jewel" type="button" data-pal="purple"  style="background:#c084fc" aria-label="Purple"  aria-pressed="false"></button>
-              <button class="jewel" type="button" data-pal="coral"   style="background:#fb7185" aria-label="Coral"   aria-pressed="false"></button>
-              <button class="jewel" type="button" data-pal="pink"    style="background:#f472b6" aria-label="Pink"    aria-pressed="false"></button>
-              <button class="jewel" type="button" data-pal="teal"    style="background:#2dd4bf" aria-label="Teal"    aria-pressed="false"></button>
+    <!-- SCROLL-VELOCITY KINETIC MARQUEE -->
+    <div class="kinetic-strip" aria-hidden="true">
+      <div class="kinetic-track" id="kinetic-track">
+        <span><i></i>JIOFIBER</span><span><i></i>AIRFIBER</span><span><i></i>AIRTEL XSTREAM</span><span><i></i>BSNL BHARAT FIBRE</span>
+        <span><i></i>GENERIC SIP</span><span><i></i>PJSIP HD</span><span><i></i>RUST 0.1.0</span><span><i></i>ANDROID TELECOM</span>
+        <span><i></i>JIOFIBER</span><span><i></i>AIRFIBER</span><span><i></i>AIRTEL XSTREAM</span><span><i></i>BSNL BHARAT FIBRE</span>
+        <span><i></i>GENERIC SIP</span><span><i></i>PJSIP HD</span><span><i></i>RUST 0.1.0</span><span><i></i>ANDROID TELECOM</span>
+      </div>
+    </div>
+
+    <!-- ACT II · STICKY SCROLL-SCRUBBED STORY STAGE -->
+    <section class="story-outer" id="story">
+      <div class="story-sticky">
+        <div class="story-giant-bg" id="story-giant">VERSCALL · PJSIP · RUST · LIQUID GLASS · ANDROID</div>
+        <div class="wrap story-grid">
+          <div>
+            <div class="story-num" id="story-num">01 / 04 · CALLING</div>
+            <h2 class="story-title" id="story-title">Real PJSIP HD voice &amp; H.264 video.</h2>
+            <p class="story-desc" id="story-desc">Direct LAN discovery for JioFiber &amp; AirFiber, guided setup for Airtel &amp; BSNL, plus generic SIP/PBX — running through libpjsua2.so with native Android Telecom integration.</p>
+            <div class="story-dots" id="story-dots"><i class="on"></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="story-stage">
+            <div class="story-orb-card" id="story-card">
+              <img id="story-img" src="assets/screenshots/phone/03-dial-dark.png" alt="VersCall chapter preview" />
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ACT II · Quiet Statement & Key Figures -->
-    <section class="statement" id="overview">
-      <div class="wrap reveal">
-        <p class="lead">
-          Native PJSIP voice and H.264 video. A compiled Rust diagnostic core. Android Telecom integration. <em>Everything runs directly on your device, with zero cloud servers.</em>
-        </p>
-        <div class="metrics">
-          <div class="metric"><b>183</b><span>Passing JVM unit tests</span></div>
-          <div class="metric"><b>0.1.0</b><span>Native Rust core</span></div>
-          <div class="metric"><b>6</b><span>Live glass palettes</span></div>
-          <div class="metric"><b>28–36</b><span>Android API support</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ACT III · Launch Film -->
-    <section class="sec" id="film">
-      <div class="wrap reveal">
+    <!-- ACT III · FANNED 3D CARD DECK (10 REAL PORTRAIT SCREENS) -->
+    <section class="sec" id="screens">
+      <div class="wrap">
         <div class="sec-head">
-          <h2>See it in motion.</h2>
-          <p>72 seconds of VersCall running live on Android — onboarding, liquid glass, HD calling, and diagnostics.</p>
+          <h2>Flick through all ten screens.</h2>
+          <p>Real Android captures with personal numbers, router IPs, serials, and MAC addresses blurred. Drag sideways, tap any card, or click the active phone to zoom.</p>
         </div>
-        <div class="film-shell">
-          <video id="launch-video" controls playsinline preload="metadata" poster="verscall-launch-user.gif?v=2">
+        <div class="deck-wrap">
+          <div class="deck-stage" id="deck-stage" aria-label="Interactive fanned screenshot deck"></div>
+          <div class="deck-bar">
+            <button class="round-btn liq" id="deck-prev" type="button" aria-label="Previous screen">←</button>
+            <div class="deck-meta">
+              <b id="deck-title">Welcome, Glass &amp; App Lock</b>
+              <span id="deck-desc">1 / 10 · Six live palettes &amp; salted SHA-256 PIN.</span>
+            </div>
+            <button class="round-btn liq" id="deck-next" type="button" aria-label="Next screen">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT IV · FLOWING SILK GLASS PLAYGROUND + FILM -->
+    <section class="sec" id="glass">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Bend the light, not just the theme.</h2>
+          <p>Drag across the optical silk field to pull the floating crystal pill through flowing chromatic caustics.</p>
+        </div>
+        <div class="silk-grid">
+          <div class="silk-box" id="silk-box">
+            <canvas id="silk-canvas"></canvas>
+            <div class="silk-pill" id="silk-pill"><img src="logo.png" alt="" /><span>VersCall Glass</span></div>
+          </div>
+          <div class="silk-ctrls">
+            <div>
+              <div class="ctrl-l"><label for="g-flow">Flow speed</label><output id="og-flow">1.0×</output></div>
+              <input id="g-flow" type="range" min="0.2" max="2.4" step="0.1" value="1.0" />
+            </div>
+            <div>
+              <div class="ctrl-l"><label for="g-frost">Glass frost</label><output id="og-frost">22 px</output></div>
+              <input id="g-frost" type="range" min="4" max="42" step="1" value="22" />
+            </div>
+            <div>
+              <div class="ctrl-l"><label for="g-prism">Prism sheen</label><output id="og-prism">72%</output></div>
+              <input id="g-prism" type="range" min="0" max="100" step="1" value="72" />
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:6px">
+              <button class="btn btn-glass liq" type="button" id="silk-mode-btn" style="height:44px;font-size:13.5px">Light / Dark</button>
+              <a class="btn btn-solid" href="#downloads" style="height:44px;font-size:13.5px">Get APK</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="film-wrap" id="film">
+          <video controls playsinline preload="metadata" poster="verscall-launch-user.gif?v=2">
             <source src="verscall-demo-user-final.mp4?v=2" type="video/mp4" />
           </video>
         </div>
       </div>
     </section>
 
-    <!-- ACT IV · Optical Liquid Glass Silk Studio -->
-    <section class="sec" id="glass">
-      <div class="wrap">
-        <div class="sec-head reveal">
-          <h2>Liquid glass, tuned live.</h2>
-          <p>Six living tints crafted for both obsidian dark and daylight porcelain. Drag the glass lens across the silk light field.</p>
-        </div>
-
-        <div class="glass-split reveal">
-          <div class="silk-stage" id="silk-stage" aria-label="Interactive liquid glass silk canvas">
-            <canvas id="silk-canvas"></canvas>
-            <div class="lens-pill" id="lens-pill">
-              <img src="logo.png" alt="" />
-              <span>VersCall Glass</span>
-            </div>
-            <span class="silk-hint">Drag to bend the light</span>
-          </div>
-
-          <div class="glass-controls">
-            <div>
-              <div class="ctrl-label"><span>Appearance</span></div>
-              <div class="mode-seg liq" role="group" aria-label="Appearance mode">
-                <button type="button" data-mode="dark" aria-pressed="true">Dark</button>
-                <button type="button" data-mode="light" aria-pressed="false">Light</button>
-              </div>
-            </div>
-
-            <div>
-              <div class="ctrl-label"><span>Tint</span><output id="pal-name">Emerald</output></div>
-              <div class="swatch-row" role="group" aria-label="Glass tint palette">
-                <button class="jewel" type="button" data-pal="emerald" style="background:#34d399" aria-label="Emerald" aria-pressed="true"></button>
-                <button class="jewel" type="button" data-pal="blue"    style="background:#3b82f6" aria-label="Blue"    aria-pressed="false"></button>
-                <button class="jewel" type="button" data-pal="purple"  style="background:#c084fc" aria-label="Purple"  aria-pressed="false"></button>
-                <button class="jewel" type="button" data-pal="coral"   style="background:#fb7185" aria-label="Coral"   aria-pressed="false"></button>
-                <button class="jewel" type="button" data-pal="pink"    style="background:#f472b6" aria-label="Pink"    aria-pressed="false"></button>
-                <button class="jewel" type="button" data-pal="teal"    style="background:#2dd4bf" aria-label="Teal"    aria-pressed="false"></button>
-              </div>
-            </div>
-
-            <div>
-              <div class="ctrl-label"><label for="g-flow">Flow intensity</label><output id="og-flow">1.0×</output></div>
-              <input id="g-flow" type="range" min="0.2" max="2.0" step="0.1" value="1.0" />
-            </div>
-            <div>
-              <div class="ctrl-label"><label for="g-frost">Glass frost</label><output id="og-frost">20 px</output></div>
-              <input id="g-frost" type="range" min="4" max="40" step="1" value="20" />
-            </div>
-            <div>
-              <div class="ctrl-label"><label for="g-prism">Prism sheen</label><output id="og-prism">65%</output></div>
-              <input id="g-prism" type="range" min="0" max="100" step="1" value="65" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ACT V · Horizontal Portrait Screens Gallery -->
-    <section class="sec" id="screens" style="overflow:hidden">
-      <div class="wrap">
-        <div class="gal-head reveal">
-          <div class="sec-head" style="margin-bottom:24px">
-            <h2>Every screen, in portrait.</h2>
-            <p>Ten real captures from Android with personal numbers, router IPs, serials, and MAC addresses blurred. Tap any screen to inspect.</p>
-          </div>
-          <div class="gal-arrows">
-            <button class="round-btn liq" id="gal-prev" type="button" aria-label="Scroll left">←</button>
-            <button class="round-btn liq" id="gal-next" type="button" aria-label="Scroll right">→</button>
-          </div>
-        </div>
-      </div>
-      <div class="gal-track" id="gal-track" aria-label="VersCall app screenshots"></div>
-    </section>
-
-    <!-- ACT VI · Keynote Bento: Hardware Stack Dial + Rust MOS + Privacy -->
+    <!-- ACT V · ROTARY HARDWARE DIAL + LIVE RUST MOS BENTO -->
     <section class="sec" id="core">
       <div class="wrap">
-        <div class="sec-head reveal">
-          <h2>Built like hardware underneath.</h2>
-          <p>Broad fiber compatibility, real-time call quality math compiled in Rust, and strict local-only storage.</p>
+        <div class="sec-head">
+          <h2>Hardware feel. Rust precision.</h2>
+          <p>Spin the stack dial or push packet loss, jitter, and RTT against the exact ITU-T E-model formula from <code>native/verscall-rust/src/lib.rs</code>.</p>
         </div>
-
-        <div class="bento reveal">
-          <div class="tile tile-dial" id="dial-stage" tabindex="0" aria-label="Interactive provider and stack dial">
+        <div class="bento">
+          <div class="tile tile-dial" id="dial-stage" tabindex="0" aria-label="Rotary provider stack dial">
             <div>
               <div class="tile-k" id="dial-idx">01 / 08 · PROVIDER</div>
               <h3 id="dial-title">JioFiber</h3>
-              <p class="desc" id="dial-detail">Automatic router discovery over Wi-Fi, then permanent one-time OTP registration or temporary no-OTP mode that renews itself.</p>
+              <p class="d" id="dial-detail">Automatic router discovery over Wi-Fi, then permanent one-time OTP registration or temporary no-OTP mode that renews itself.</p>
             </div>
-            <div class="dial-viewport">
+            <div class="dial-vp">
               <div class="dial-needle" aria-hidden="true"></div>
               <div class="dial-wheel" id="dial-wheel">
                 <div class="dial-face" aria-hidden="true"></div>
@@ -961,14 +1063,14 @@
               </div>
               <div class="dial-nav">
                 <button class="round-btn liq" id="dial-prev" type="button" aria-label="Previous item">←</button>
-                <span>Drag · Click · Arrows</span>
+                <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-3)">Drag · Click · Arrows</span>
                 <button class="round-btn liq" id="dial-next" type="button" aria-label="Next item">→</button>
               </div>
             </div>
           </div>
 
           <div class="tile">
-            <div class="tile-k">RUST CORE · ITU-T E-MODEL</div>
+            <div class="tile-k">RUST CORE · CALCULATE_MOS()</div>
             <h3>Live call quality.</h3>
             <div class="mos-row">
               <div class="mos-ring">
@@ -979,84 +1081,54 @@
                 <div class="mos-val"><b id="mos-num">3.83</b><small>MOS</small></div>
               </div>
               <div>
-                <div style="font-size:16px;font-weight:600;margin-bottom:3px" id="mos-lbl">Good call quality</div>
-                <div style="font-size:13px;color:var(--ink-2)" id="mos-sum">R-factor 75.1 · 288 ms delay</div>
+                <div style="font-weight:700;font-size:16px" id="mos-lbl">Good call quality</div>
+                <div style="font-size:12.5px;color:var(--ink-2);font-family:var(--font-mono)" id="mos-sum">R 75.1 · 288 ms</div>
               </div>
             </div>
-            <div class="mini-sliders">
-              <div>
-                <div class="ctrl-label"><label for="s-loss">Packet loss</label><output id="o-loss">0.0%</output></div>
-                <input id="s-loss" type="range" min="0" max="15" step="0.5" value="0" />
-              </div>
-              <div>
-                <div class="ctrl-label"><label for="s-jit">Jitter</label><output id="o-jit">6 ms</output></div>
-                <input id="s-jit" type="range" min="0" max="120" step="1" value="6" />
-              </div>
-              <div>
-                <div class="ctrl-label"><label for="s-rtt">Round-trip time</label><output id="o-rtt">24 ms</output></div>
-                <input id="s-rtt" type="range" min="4" max="320" step="2" value="24" />
-              </div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div><div class="ctrl-l"><label for="s-loss">Packet loss</label><output id="o-loss">0.0%</output></div><input id="s-loss" type="range" min="0" max="15" step="0.5" value="0" /></div>
+              <div><div class="ctrl-l"><label for="s-jit">Jitter</label><output id="o-jit">6 ms</output></div><input id="s-jit" type="range" min="0" max="120" step="1" value="6" /></div>
+              <div><div class="ctrl-l"><label for="s-rtt">RTT</label><output id="o-rtt">24 ms</output></div><input id="s-rtt" type="range" min="4" max="320" step="2" value="24" /></div>
             </div>
-            <a class="tile-link" href="https://github.com/07essi/VersCall/blob/main/native/verscall-rust/src/lib.rs">Read native/verscall-rust/src/lib.rs ↗</a>
           </div>
 
           <div class="tile">
-            <div class="tile-k">PRIVACY &amp; ARCHITECTURE</div>
-            <div class="priv-big">Local by design.</div>
-            <p class="desc">Salted SHA-256 4-digit App Lock, <code>allowBackup="false"</code>, optional local REST API (<code>:8088</code> + mDNS), and zero SIP credentials sent to any VersCall server.</p>
+            <div class="tile-k">LOCAL BY DESIGN</div>
+            <h3>Zero cloud servers.</h3>
+            <p class="d">Salted SHA-256 4-digit App Lock, <code>allowBackup="false"</code>, 183 passing unit tests, and an optional local HTTP REST API (<code>:8088</code> + mDNS).</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ACT VII · Clean Downloads & FAQ -->
+    <!-- ACT VI · DOWNLOADS & FAQ -->
     <section class="sec" id="downloads">
-      <div class="wrap reveal">
+      <div class="wrap">
         <div class="sec-head">
-          <h2>Download VersCall.</h2>
-          <p>v1.0.0 · <code>com.vers.call</code> · CI-built debug APKs from clean source (<a href="https://github.com/07essi/VersCall/actions/runs/52565496974" style="color:var(--accent)">Run #52565496974</a>).</p>
+          <h2>Download v1.0.0.</h2>
+          <p><code>com.vers.call</code> · CI-built debug APKs (<a href="https://github.com/07essi/VersCall/actions/runs/52565496974" style="color:var(--accent)">Run #52565496974</a>). Click any hash to copy.</p>
         </div>
-
-        <div class="dl-hero-card">
+        <div class="dl-hero">
           <div>
             <h3>arm64-v8a</h3>
-            <div class="meta">65.9 MiB · Recommended for modern Android phones</div>
+            <div class="m">65.9 MiB · Recommended for modern Android phones</div>
           </div>
-          <div class="dl-hero-actions">
-            <button class="sha-pill" type="button" data-hash="c68a5fd165fd843f9d374094b9b94b72accd6ecb0d71f47a7efd4407d68773c3">SHA-256: c68a5fd1…73c3</button>
-            <a class="btn btn-solid" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">Download APK</a>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <button class="sha" type="button" data-hash="c68a5fd165fd843f9d374094b9b94b72accd6ecb0d71f47a7efd4407d68773c3">SHA-256: c68a5fd1…73c3</button>
+            <a class="btn btn-solid mag" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-arm64-v8a-debug.apk">Download APK</a>
           </div>
         </div>
-
         <div class="dl-table">
-          <div class="dl-row">
-            <b>universal</b>
-            <span class="sz">74.9 MiB</span>
-            <span class="note">arm64-v8a, armeabi-v7a &amp; x86</span>
-            <button class="sha-pill" type="button" data-hash="e99c472916043ecd54ab254433bd8255277bd1805e966fb62ac9c7e7c3c9fdc4">e99c4729…fdc4</button>
-            <a class="dl-sm" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-universal-debug.apk">Get APK</a>
-          </div>
-          <div class="dl-row">
-            <b>armeabi-v7a</b>
-            <span class="sz">65.3 MiB</span>
-            <span class="note">Older 32-bit Android phones</span>
-            <button class="sha-pill" type="button" data-hash="9dbcbc8e82e8d01831fb0362e9658161f2794d73683f2c87b8cfbc556bd09bb2">9dbcbc8e…9bb2</button>
-            <a class="dl-sm" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-armeabi-v7a-debug.apk">Get APK</a>
-          </div>
-          <div class="dl-row">
-            <b>x86</b>
-            <span class="sz">66.3 MiB</span>
-            <span class="note">Emulators &amp; x86 devices</span>
-            <button class="sha-pill" type="button" data-hash="a417fe73f27a9013a48d2bf110fa7bcaa6b0d9e66c92c592914caf8fcab932a7">a417fe73…32a7</button>
-            <a class="dl-sm" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-x86-debug.apk">Get APK</a>
-          </div>
+          <div class="dl-row"><b>universal</b><span class="sz">74.9 MiB</span><span class="n">arm64-v8a, armeabi-v7a &amp; x86</span><button class="sha" type="button" data-hash="e99c472916043ecd54ab254433bd8255277bd1805e966fb62ac9c7e7c3c9fdc4">e99c4729…fdc4</button><a class="dl-sm" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-universal-debug.apk">Get APK</a></div>
+          <div class="dl-row"><b>armeabi-v7a</b><span class="sz">65.3 MiB</span><span class="n">Older 32-bit Android phones</span><button class="sha" type="button" data-hash="9dbcbc8e82e8d01831fb0362e9658161f2794d73683f2c87b8cfbc556bd09bb2">9dbcbc8e…9bb2</button><a class="dl-sm" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-armeabi-v7a-debug.apk">Get APK</a></div>
+          <div class="dl-row"><b>x86</b><span class="sz">66.3 MiB</span><span class="n">Emulators &amp; x86 devices</span><button class="sha" type="button" data-hash="a417fe73f27a9013a48d2bf110fa7bcaa6b0d9e66c92c592914caf8fcab932a7">a417fe73…32a7</button><a class="dl-sm" href="https://github.com/07essi/VersCall/releases/download/v1.0.0/VersCall-v1.0.0-x86-debug.apk">Get APK</a></div>
         </div>
-        <p class="dl-verify">Verify with <a href="https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> · <a href="https://github.com/07essi/VersCall/releases">GitHub Releases</a> · <a href="https://github.com/07essi/VersCall/blob/main/CHANGELOG.md">CHANGELOG.md</a></p>
+        <p style="margin-top:16px;font-size:13px;color:var(--ink-2)">Verify with <a href="https://github.com/07essi/VersCall/releases/download/v1.0.0/SHA256SUMS.txt" style="color:var(--accent)">SHA256SUMS.txt</a> · <a href="https://github.com/07essi/VersCall/releases" style="color:var(--accent)">GitHub Releases</a> · <a href="https://github.com/07essi/VersCall/blob/main/CHANGELOG.md" style="color:var(--accent)">CHANGELOG.md</a></p>
       </div>
     </section>
 
     <section class="sec" id="faq">
-      <div class="wrap reveal">
+      <div class="wrap">
         <div class="sec-head"><h2>Questions.</h2></div>
         <div class="faq">
           <details><summary>Is VersCall an official Jio, Airtel, or BSNL app?</summary><div class="ans">No. VersCall is an independent open-source project and is not affiliated with, endorsed by, or sponsored by any telecom provider.</div></details>
@@ -1080,7 +1152,7 @@
           <a href="https://github.com/07essi">@07essi</a>
         </div>
       </div>
-      <p class="foot-legal">Created &amp; maintained by Sanchit Sharma (@07essi). VersCall is an independent open-source project not affiliated with Jio, Reliance, Airtel, BSNL, or any provider named here. All trademarks belong to their respective owners. Use only with lines and accounts you own or are authorised to use.</p>
+      <p style="max-width:78ch">Created &amp; maintained by Sanchit Sharma (@07essi). Independent open-source project — not affiliated with Jio, Reliance, Airtel, BSNL, or any provider named here. All trademarks belong to their respective owners.</p>
     </div>
   </footer>
 
@@ -1089,420 +1161,671 @@
     <div class="lb-bar"><span id="lb-cap"></span><button id="lb-close" type="button">Close</button></div>
   </dialog>
 
+  <svg id="twinkle" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" style="position:fixed;pointer-events:none;z-index:200;visibility:hidden;color:var(--accent)">
+    <path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12 6.2-.6 11.4-5.8 12-12z"/>
+  </svg>
+
   <script>
     (() => {
       const root = document.documentElement;
       const metaColor = document.getElementById("meta-theme-color");
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+      const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
       const PALS = {
-        emerald: { name: "Emerald", c1: [0.06, 0.72, 0.51], c2: [0.08, 0.65, 0.90], c3: [0.02, 0.44, 0.38] },
-        blue:    { name: "Blue",    c1: [0.16, 0.48, 0.98], c2: [0.38, 0.65, 0.99], c3: [0.30, 0.28, 0.90] },
-        purple:  { name: "Purple",  c1: [0.68, 0.36, 0.98], c2: [0.95, 0.42, 0.70], c3: [0.36, 0.22, 0.88] },
-        coral:   { name: "Coral",   c1: [0.98, 0.46, 0.26], c2: [0.96, 0.26, 0.42], c3: [0.98, 0.72, 0.24] },
-        pink:    { name: "Pink",    c1: [0.96, 0.38, 0.66], c2: [0.66, 0.52, 0.98], c3: [0.92, 0.24, 0.46] },
-        teal:    { name: "Teal",    c1: [0.14, 0.82, 0.74], c2: [0.22, 0.68, 0.98], c3: [0.04, 0.52, 0.58] }
+        emerald: { name:"Emerald", hex:"#34d399", c1:[0.06,0.72,0.51], c2:[0.08,0.65,0.90], c3:[0.02,0.44,0.38] },
+        blue:    { name:"Blue",    hex:"#4da3ff", c1:[0.16,0.48,0.98], c2:[0.38,0.65,0.99], c3:[0.30,0.28,0.90] },
+        purple:  { name:"Purple",  hex:"#c084fc", c1:[0.68,0.36,0.98], c2:[0.95,0.42,0.70], c3:[0.36,0.22,0.88] },
+        coral:   { name:"Coral",   hex:"#fb923c", c1:[0.98,0.46,0.26], c2:[0.96,0.26,0.42], c3:[0.98,0.72,0.24] },
+        pink:    { name:"Pink",    hex:"#f472b6", c1:[0.96,0.38,0.66], c2:[0.66,0.52,0.98], c3:[0.92,0.24,0.46] },
+        teal:    { name:"Teal",    hex:"#2dd4bf", c1:[0.14,0.82,0.74], c2:[0.22,0.68,0.98], c3:[0.04,0.52,0.58] }
       };
 
-      // ---------- Theme & Palette Sync ----------
+      // ---------- Twinkle Burst ----------
+      const twinkleEl = document.getElementById("twinkle");
+      function twinkle(el) {
+        if (reduce || !el || !twinkleEl) return;
+        const r = el.getBoundingClientRect();
+        twinkleEl.style.left = `${r.left + r.width/2 - 13}px`;
+        twinkleEl.style.top = `${r.top + r.height/2 - 13}px`;
+        twinkleEl.style.visibility = "visible";
+        const a = twinkleEl.animate?.([
+          { transform:"scale(0) rotate(-30deg)", opacity:0.95 },
+          { transform:"scale(1.25) rotate(18deg)", opacity:1, offset:0.35 },
+          { transform:"scale(0) rotate(82deg)", opacity:0 }
+        ], { duration: 500, easing: EASE });
+        if (a) a.onfinish = () => { twinkleEl.style.visibility = "hidden"; };
+        else twinkleEl.style.visibility = "hidden";
+      }
+
+      // ---------- Real WebAudio Synthesizer (DTMF Q.23 + Ringback + Foley) ----------
+      let soundOn = true, audioCtx = null;
+      try { const saved = localStorage.getItem("verscall-sound"); if (saved === "0") soundOn = false; } catch {}
+      const soundBtn = document.getElementById("sound-toggle");
+      soundBtn.setAttribute("aria-pressed", String(soundOn));
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundBtn.setAttribute("aria-pressed", String(soundOn));
+        try { localStorage.setItem("verscall-sound", soundOn ? "1" : "0"); } catch {}
+        if (soundOn) tone(740, 0.06, 0.04);
+      });
+      function ensureAudio() {
+        if (!soundOn || reduce) return null;
+        try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); return audioCtx; } catch { return null; }
+      }
+      function tone(freq, dur = 0.04, vol = 0.035) {
+        const ctx = ensureAudio(); if (!ctx) return;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + dur);
+      }
+      const DTMF = {
+        "1":[697,1209],"2":[697,1336],"3":[697,1477],
+        "4":[770,1209],"5":[770,1336],"6":[770,1477],
+        "7":[852,1209],"8":[852,1336],"9":[852,1477],
+        "*":[941,1209],"0":[941,1336],"#":[941,1477]
+      };
+      function playDTMF(d) {
+        const f = DTMF[d]; const ctx = ensureAudio(); if (!f || !ctx) return;
+        const t = ctx.currentTime;
+        f.forEach(hz => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sine"; o.frequency.value = hz;
+          g.gain.setValueAtTime(0.032, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 0.14);
+        });
+      }
+      function playRing() {
+        const ctx = ensureAudio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        [440, 480].forEach(hz => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sine"; o.frequency.value = hz;
+          g.gain.setValueAtTime(0.024, t);
+          g.gain.setValueAtTime(0.024, t + 0.55);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 0.68);
+        });
+      }
+
+      // ---------- Theme & Palette ----------
       let curPal = PALS[root.dataset.palette] ? root.dataset.palette : "emerald";
       const palBtns = [...document.querySelectorAll("[data-pal]")];
-      const modeBtns = [...document.querySelectorAll("[data-mode]")];
-      const palName = document.getElementById("pal-name");
-
-      const heroViews = {
-        dial:     () => root.dataset.theme === "light" ? "assets/screenshots/phone/04-dial-light.png" : "assets/screenshots/phone/03-dial-dark.png",
-        welcome:  () => "assets/screenshots/phone/01-welcome-glass.png",
-        accounts: () => "assets/screenshots/phone/06-accounts.png",
-        doctor:   () => "assets/screenshots/phone/08-doctor.png",
-        system:   () => "assets/screenshots/phone/09-system-voip.png"
-      };
-      let curHeroView = "dial";
-      const heroPhoneImg = document.getElementById("hero-phone-img");
-
-      function updateHeroPhone(view, instant = false) {
-        curHeroView = view;
-        const src = heroViews[view]();
-        if (heroPhoneImg.getAttribute("src") !== src) {
-          if (instant) {
-            heroPhoneImg.src = src;
-            heroPhoneImg.style.opacity = "1";
-            heroPhoneImg.style.transform = "";
-          } else {
-            heroPhoneImg.style.opacity = "0.2";
-            heroPhoneImg.style.transform = "scale(0.98)";
-            setTimeout(() => {
-              heroPhoneImg.src = src;
-              heroPhoneImg.style.opacity = "1";
-              heroPhoneImg.style.transform = "";
-            }, 120);
-          }
-        }
-        document.querySelectorAll(".dock-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === view)));
-      }
-      document.querySelectorAll(".dock-tab").forEach(b => b.addEventListener("click", () => updateHeroPhone(b.dataset.view)));
-
-      function setTheme(t, instant = false) {
+      function setTheme(t) {
         root.dataset.theme = t;
         try { localStorage.setItem("verscall-theme", t); } catch {}
-        if (metaColor) metaColor.content = t === "light" ? "#fbfbfd" : "#000000";
-        modeBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === t)));
-        if (curHeroView === "dial") updateHeroPhone("dial", instant);
+        if (metaColor) metaColor.content = t === "light" ? "#f6f6f9" : "#040406";
+        tone(t === "dark" ? 420 : 660, 0.04, 0.03);
       }
-      setTheme(root.dataset.theme === "light" ? "light" : "dark", true);
       document.getElementById("theme-toggle").addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
-      modeBtns.forEach(b => b.addEventListener("click", () => setTheme(b.dataset.mode)));
+      document.getElementById("silk-mode-btn").addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+      document.getElementById("os-mode-btn").addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
 
-      function setPalette(p) {
+      function setPalette(p, el = null) {
         if (!PALS[p]) return;
-        curPal = p;
-        root.dataset.palette = p;
+        curPal = p; root.dataset.palette = p;
         try { localStorage.setItem("verscall-palette", p); } catch {}
         palBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pal === p)));
-        if (palName) palName.textContent = PALS[p].name;
+        tone(580, 0.04, 0.028);
+        if (el) { twinkle(el); pulseSay(`${PALS[p].name} glass applied!`); }
       }
+      palBtns.forEach(b => b.addEventListener("click", () => setPalette(b.dataset.pal, b)));
       setPalette(curPal);
-      palBtns.forEach(b => b.addEventListener("click", () => setPalette(b.dataset.pal)));
 
-      // Watch film CTA
-      document.getElementById("watch-film-btn").addEventListener("click", () => {
-        document.getElementById("film").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-        const v = document.getElementById("launch-video");
-        setTimeout(() => v.play?.().catch(() => {}), 500);
+      // ---------- Pointer Aura & Magnetic Buttons ----------
+      const aura = document.getElementById("cursor-aura");
+      let pointerX = window.innerWidth * 0.6, pointerY = window.innerHeight * 0.4;
+      window.addEventListener("pointermove", e => {
+        pointerX = e.clientX; pointerY = e.clientY;
+        aura.style.setProperty("--mx", `${(e.clientX / window.innerWidth * 100).toFixed(1)}%`);
+        aura.style.setProperty("--my", `${(e.clientY / window.innerHeight * 100).toFixed(1)}%`);
+      }, { passive: true });
+      if (!reduce) {
+        document.querySelectorAll(".mag").forEach(btn => {
+          btn.addEventListener("pointermove", e => {
+            const r = btn.getBoundingClientRect();
+            const dx = (e.clientX - (r.left + r.width/2)) * 0.22;
+            const dy = (e.clientY - (r.top + r.height/2)) * 0.28;
+            btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+          });
+          btn.addEventListener("pointerleave", () => { btn.style.transform = ""; });
+        });
+      }
+
+      // ---------- Living Liquid-Chrome "Pulse" Orb Companion ----------
+      const pulseCanvas = document.getElementById("pulse-canvas");
+      const pCtx = pulseCanvas.getContext("2d");
+      const pulseBubble = document.getElementById("pulse-bubble");
+      const pulseBtn = document.getElementById("pulse-orb-btn");
+      let bubbleTimer = 0, pulseMood = "idle", blinkT = 0, bounce = 0;
+      const orbQuips = [
+        "Press digits on the phone — real DTMF!",
+        "Try switching Glass tints live.",
+        "Scroll down to spin the hardware dial.",
+        "Rust core checks TCP & MOS locally.",
+        "183/183 JVM tests passing."
+      ];
+      let quipIdx = 0;
+      function pulseSay(msg, ms = 2600) {
+        pulseBubble.textContent = msg;
+        pulseBubble.classList.add("show");
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => pulseBubble.classList.remove("show"), ms);
+      }
+      setTimeout(() => pulseSay("Tap a key on the phone!"), 900);
+      pulseBtn.addEventListener("click", () => {
+        bounce = 1.0;
+        twinkle(pulseBtn);
+        tone(680, 0.08, 0.04);
+        pulseSay(orbQuips[quipIdx++ % orbQuips.length], 2800);
       });
 
-      // Deterministic Scroll-Spy
+      function drawPulse(now) {
+        const w = 136, h = 136, cx = 68, cy = 68, r = 56;
+        pCtx.clearRect(0, 0, w, h);
+        const pal = PALS[curPal];
+        const b = Math.sin(now * 0.003) * 2.5 - bounce * 6;
+        bounce *= 0.88;
+
+        // Metallic chrome-glass sphere shaded with active tint rim
+        const grad = pCtx.createRadialGradient(cx - 18, cy - 22 + b, 6, cx, cy + b, r);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.28, root.dataset.theme === "light" ? "#e5e9f0" : "#cfd5e2");
+        grad.addColorStop(0.62, root.dataset.theme === "light" ? "#9aa3b2" : "#3b4052");
+        grad.addColorStop(0.88, pal.hex);
+        grad.addColorStop(1, "#12131a");
+        pCtx.save();
+        pCtx.beginPath();
+        pCtx.arc(cx, cy + b, r, 0, Math.PI * 2);
+        pCtx.fillStyle = grad;
+        pCtx.fill();
+
+        // Crisp top specular highlight
+        pCtx.beginPath();
+        pCtx.ellipse(cx - 18, cy - 26 + b, 19, 10, -0.5, 0, Math.PI * 2);
+        pCtx.fillStyle = "rgba(255,255,255,0.58)";
+        pCtx.fill();
+
+        // Cursor-tracking expressive eyes
+        const rect = pulseBtn.getBoundingClientRect();
+        const ang = Math.atan2(pointerY - (rect.top + rect.height/2), pointerX - (rect.left + rect.width/2));
+        const dist = Math.min(1, Math.hypot(pointerX - (rect.left + rect.width/2), pointerY - (rect.top + rect.height/2)) / 260);
+        const ex = Math.cos(ang) * 9 * dist;
+        const ey = Math.sin(ang) * 7 * dist;
+
+        blinkT = (now % 4200 > 4060) ? 0.14 : 1;
+        const eyeH = 12 * blinkT;
+        pCtx.fillStyle = "#0b0b10";
+        [-15, 15].forEach(ox => {
+          pCtx.beginPath();
+          pCtx.ellipse(cx + ox + ex, cy + ey + b, 7, Math.max(1.8, eyeH), 0, 0, Math.PI * 2);
+          pCtx.fill();
+          if (blinkT > 0.5) {
+            pCtx.beginPath();
+            pCtx.arc(cx + ox + ex + 2, cy + ey - 4 + b, 2.3, 0, Math.PI * 2);
+            pCtx.fillStyle = "#fff";
+            pCtx.fill();
+            pCtx.fillStyle = "#0b0b10";
+          }
+        });
+
+        // Smile or live call waveform mouth
+        pCtx.strokeStyle = "#0b0b10";
+        pCtx.lineWidth = 3.2;
+        pCtx.lineCap = "round";
+        pCtx.beginPath();
+        if (pulseMood === "call") {
+          for (let i = -14; i <= 14; i += 2) {
+            const y = cy + 20 + b + Math.sin(i * 0.45 + now * 0.025) * 4.5;
+            if (i === -14) pCtx.moveTo(cx + i + ex * 0.6, y); else pCtx.lineTo(cx + i + ex * 0.6, y);
+          }
+        } else {
+          pCtx.arc(cx + ex * 0.6, cy + 12 + ey * 0.5 + b, 11, 0.2, Math.PI - 0.2);
+        }
+        pCtx.stroke();
+        pCtx.restore();
+
+        if (!reduce) requestAnimationFrame(drawPulse);
+      }
+      requestAnimationFrame(drawPulse);
+
+      // ---------- LIVE WORKING 3D VERSCALL PHONE ----------
+      const livePhone = document.getElementById("live-phone");
+      const phoneStage = document.getElementById("phone-stage");
+      if (!reduce && phoneStage && livePhone) {
+        phoneStage.addEventListener("pointermove", e => {
+          if (e.target.closest("button")) return;
+          const r = livePhone.getBoundingClientRect();
+          const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width/2)) / 240));
+          const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height/2)) / 300));
+          livePhone.style.transform = `rotateY(${dx * 8}deg) rotateX(${-dy * 6}deg)`;
+        });
+        phoneStage.addEventListener("pointerleave", () => { livePhone.style.transform = ""; });
+      }
+
+      // Tabs
+      document.querySelectorAll(".os-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.ostab;
+          document.querySelectorAll(".os-tab").forEach(t => t.setAttribute("aria-selected", String(t === tab)));
+          document.querySelectorAll(".os-pane").forEach(p => p.classList.toggle("on", p.dataset.pane === target));
+          tone(520, 0.03, 0.025);
+        });
+      });
+
+      // Dialer Logic
+      const dialNumEl = document.getElementById("dial-num");
+      const dialMatchEl = document.getElementById("dial-match");
+      let dialed = "1800";
+      const contacts = { "1800": "VersCall HD Test Line", "198": "Provider Helpline", "100": "Demo Extension", "0": "Voicemail Box" };
+      const recents = [
+        { num: "1800-HD", name: "VersCall HD Test Line", meta: "HD Opus · 2m ago" },
+        { num: "Ext 104", name: "Studio SIP Desk", meta: "H.264 Video · 18m ago" },
+        { num: "JioFiber", name: "LAN Router :5060", meta: "Auto-registered" }
+      ];
+      function renderDial() {
+        dialNumEl.textContent = dialed || " ";
+        dialMatchEl.textContent = contacts[dialed] || (dialed.length ? `Ready via PJSIP · ${dialed.length} digits` : "Interactive PJSIP preview");
+      }
+      function renderRecents() {
+        const list = document.getElementById("rec-list");
+        list.innerHTML = recents.map(r => `<button class="rec-item" type="button" data-dial="${r.num}"><div><b>${r.name}</b><small>${r.meta}</small></div><span style="color:var(--accent);font-weight:700">Call</span></button>`).join("");
+        list.querySelectorAll("[data-dial]").forEach(btn => btn.addEventListener("click", () => {
+          startCall(btn.dataset.dial, "HD VOICE · PJSIP");
+        }));
+      }
+      renderRecents();
+      renderDial();
+
+      document.querySelectorAll(".dkey").forEach(k => {
+        k.addEventListener("click", () => {
+          const d = k.dataset.d;
+          if (dialed.length >= 14) dialed = dialed.slice(1);
+          dialed += d;
+          renderDial();
+          playDTMF(d);
+          k.classList.add("pressed");
+          setTimeout(() => k.classList.remove("pressed"), 140);
+          bounce = 0.45;
+        });
+      });
+      document.getElementById("dial-back-btn").addEventListener("click", () => {
+        dialed = dialed.slice(0, -1); renderDial(); tone(320, 0.03, 0.025);
+      });
+
+      // Simulated Active Call
+      const callOverlay = document.getElementById("call-overlay");
+      const callTarget = document.getElementById("call-target");
+      const callStatus = document.getElementById("call-status");
+      const callModeLbl = document.getElementById("call-mode-lbl");
+      const callOrb = document.getElementById("call-orb");
+      const callMosLive = document.getElementById("call-mos-live");
+      let callTimers = [], callSec = 0, callInt = 0;
+
+      function clearCall() {
+        callTimers.forEach(clearTimeout); callTimers = [];
+        clearInterval(callInt); callSec = 0;
+        pulseMood = "idle";
+      }
+      function startCall(target, mode) {
+        clearCall();
+        const num = (target || "1800").trim();
+        recents.unshift({ num, name: contacts[num] || num, meta: `${mode.includes("VIDEO") ? "H.264" : "HD Voice"} · just now` });
+        if (recents.length > 6) recents.pop();
+        renderRecents();
+        callTarget.textContent = num;
+        callModeLbl.textContent = mode;
+        callOrb.textContent = (contacts[num] || num)[0].toUpperCase();
+        callStatus.textContent = "Calling…";
+        callOverlay.classList.add("on");
+        pulseMood = "call";
+        pulseSay(`Simulating ${mode.includes("VIDEO") ? "H.264 video" : "HD voice"} call!`);
+        bounce = 0.9;
+        playRing();
+        callTimers.push(setTimeout(() => { callStatus.textContent = "Ringing…"; playRing(); }, 950));
+        callTimers.push(setTimeout(() => {
+          callStatus.textContent = "00:00 · Connected";
+          tone(880, 0.09, 0.035);
+          callInt = setInterval(() => {
+            callSec++;
+            const mm = String(Math.floor(callSec / 60)).padStart(2, "0");
+            const ss = String(callSec % 60).padStart(2, "0");
+            callStatus.textContent = `${mm}:${ss} · Connected`;
+            callMosLive.textContent = `MOS ${(4.18 + Math.sin(callSec) * 0.14).toFixed(2)} · 0.0% loss`;
+          }, 1000);
+        }, 2150));
+      }
+      document.getElementById("sim-call-btn").addEventListener("click", () => startCall(dialed, "HD VOICE · PJSIP"));
+      document.getElementById("sim-video-btn").addEventListener("click", () => startCall(dialed, "H.264 VIDEO · PJSIP"));
+      document.getElementById("call-hangup").addEventListener("click", () => {
+        clearCall(); callOverlay.classList.remove("on"); tone(340, 0.08, 0.03);
+      });
+      document.querySelectorAll("[data-cc]").forEach(b => b.addEventListener("click", () => {
+        const next = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", String(next));
+        tone(next ? 620 : 420, 0.03, 0.02);
+      }));
+
+      // Live Rust Full Scan inside Phone Doctor Tab
+      document.getElementById("os-scan-btn").addEventListener("click", e => {
+        const sc = document.getElementById("os-doc-score");
+        const ont = document.getElementById("os-ont-ms");
+        const sip = document.getElementById("os-sip-ms");
+        const mv = document.getElementById("os-mos-val");
+        ont.textContent = "…"; sip.textContent = "…"; mv.textContent = "…";
+        sc.innerHTML = `–<small>SCAN</small>`;
+        twinkle(e.currentTarget); tone(560, 0.04, 0.025);
+        setTimeout(() => { ont.textContent = `${1 + Math.floor(Math.random()*3)} ms`; }, 260);
+        setTimeout(() => { sip.textContent = `${3 + Math.floor(Math.random()*4)} ms`; }, 480);
+        setTimeout(() => {
+          mv.textContent = (4.15 + Math.random()*0.2).toFixed(2);
+          sc.innerHTML = `100<small>HEALTH</small>`;
+          tone(780, 0.07, 0.03);
+        }, 720);
+      });
+
+      // ---------- SCROLL CHOREOGRAPHY (Progress + Velocity Marquee + Sticky 3D Chapters) ----------
+      const progressBar = document.getElementById("progress-bar");
+      const kTrack = document.getElementById("kinetic-track");
+      const storyOuter = document.getElementById("story");
+      const storyGiant = document.getElementById("story-giant");
+      const storyNum = document.getElementById("story-num");
+      const storyTitle = document.getElementById("story-title");
+      const storyDesc = document.getElementById("story-desc");
+      const storyImg = document.getElementById("story-img");
+      const storyCard = document.getElementById("story-card");
+      const storyDots = [...document.querySelectorAll("#story-dots i")];
       const navAnchors = [...document.querySelectorAll(".nav-links a[data-sec]")];
       const secEls = navAnchors.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
-      let spyTick = false;
-      function updateSpy() {
-        spyTick = false;
+
+      const chapters = [
+        { k:"01 / 04 · CALLING",   t:"Real PJSIP HD voice & H.264 video.", d:"Direct LAN discovery for JioFiber & AirFiber, guided setup for Airtel & BSNL, plus generic SIP/PBX — through libpjsua2.so with native Android Telecom.", img:"assets/screenshots/phone/03-dial-dark.png" },
+        { k:"02 / 04 · RUST CORE", t:"Diagnostics compiled in Rust.", d:"verscall-core 0.1.0 runs TCP latency probes (:8080 & SIP port) and exact ITU-T E-model MOS scoring at 0.0% idle CPU.", img:"assets/screenshots/phone/08-doctor.png" },
+        { k:"03 / 04 · GLASS",     t:"Six living glass palettes.", d:"Switch Green, Blue, Purple, Coral, Pink, or Teal plus light or dark polarity without dropping an active SIP registration.", img:"assets/screenshots/phone/01-welcome-glass.png" },
+        { k:"04 / 04 · TELECOM",   t:"Native Android integration.", d:"PhoneAccount registration, Call Log Sync, Battery & Permission shortcuts, salted SHA-256 App Lock, and local REST API (:8088 + mDNS).", img:"assets/screenshots/phone/09-system-voip.png" }
+      ];
+      let lastScroll = window.scrollY, marqX = 0, vel = 0, lastCh = -1;
+
+      function tickScroll() {
         const y = window.scrollY;
-        if (y < 260) { navAnchors.forEach(a => a.classList.remove("active")); return; }
-        const probe = y + window.innerHeight * 0.36;
-        let hit = "";
-        for (const el of secEls) if (probe >= el.offsetTop) hit = el.id;
-        navAnchors.forEach(a => a.classList.toggle("active", a.dataset.sec === hit));
-      }
-      window.addEventListener("scroll", () => { if (!spyTick) { spyTick = true; requestAnimationFrame(updateSpy); } }, { passive: true });
-      updateSpy();
+        const maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        progressBar.style.transform = `scaleX(${(y / maxY).toFixed(4)})`;
 
-      // Subtle 3D Tilt on Centerpiece iPhone
-      const stage3d = document.getElementById("stage-3d");
-      const heroIphone = document.getElementById("hero-iphone");
-      if (!reduce && stage3d && heroIphone) {
-        stage3d.addEventListener("pointermove", e => {
-          const r = heroIphone.getBoundingClientRect();
-          const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 260));
-          const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 320));
-          heroIphone.style.transform = `rotateY(${dx * 9}deg) rotateX(${-dy * 7}deg)`;
+        // Velocity marquee
+        const dy = y - lastScroll; lastScroll = y;
+        vel += (dy * 0.18 - vel) * 0.1;
+        if (!reduce) {
+          marqX = (marqX - 0.65 - Math.abs(vel) * 0.45);
+          const half = kTrack.scrollWidth / 2;
+          if (half > 0 && -marqX >= half) marqX += half;
+          const sk = Math.max(-8, Math.min(8, vel * -0.45));
+          kTrack.style.transform = `translate3d(${marqX.toFixed(1)}px, 0, 0) skewX(${sk.toFixed(2)}deg)`;
+        }
+
+        // Scroll-spy
+        if (y < 260) navAnchors.forEach(a => a.classList.remove("active"));
+        else {
+          const probe = y + window.innerHeight * 0.36;
+          let hit = "";
+          for (const el of secEls) if (probe >= el.offsetTop) hit = el.id;
+          navAnchors.forEach(a => a.classList.toggle("active", a.dataset.sec === hit));
+        }
+
+        // Sticky Story Scrub
+        const rect = storyOuter.getBoundingClientRect();
+        const total = Math.max(1, rect.height - window.innerHeight);
+        const p = Math.max(0, Math.min(1, -rect.top / total));
+        storyGiant.style.transform = `translate3d(${(-p * 38).toFixed(2)}%, -50%, 0)`;
+        storyCard.style.transform = `rotateY(${((p - 0.5) * 26).toFixed(2)}deg) rotateX(${(Math.sin(p * Math.PI * 2) * 8).toFixed(2)}deg)`;
+        const ch = Math.min(3, Math.floor(p * 4));
+        if (ch !== lastCh) {
+          const isInit = lastCh === -1;
+          lastCh = ch;
+          const c = chapters[ch];
+          storyNum.textContent = c.k;
+          storyTitle.textContent = c.t;
+          storyDesc.textContent = c.d;
+          if (isInit) {
+            storyImg.src = c.img;
+            storyImg.style.opacity = "1";
+          } else {
+            storyImg.style.opacity = "0.35";
+            setTimeout(() => { storyImg.src = c.img; storyImg.style.opacity = "1"; }, 90);
+          }
+          storyDots.forEach((d, i) => d.classList.toggle("on", i === ch));
+        }
+        requestAnimationFrame(tickScroll);
+      }
+      requestAnimationFrame(tickScroll);
+
+      // ---------- ACT III · FANNED 3D CARD DECK (10 REAL SCREENS) ----------
+      const screens = [
+        { src:"assets/screenshots/phone/01-welcome-glass.png",    title:"Welcome, Glass & App Lock",     desc:"Six live palettes & salted SHA-256 PIN." },
+        { src:"assets/screenshots/phone/02-providers-popup.png",  title:"Inline Provider Setup",         desc:"JioFiber, AirFiber, Airtel, BSNL & SIP." },
+        { src:"assets/screenshots/phone/03-dial-dark.png",        title:"Dialer (Dark Glass)",           desc:"SmartDial, paste detection & HD video." },
+        { src:"assets/screenshots/phone/04-dial-light.png",       title:"Dialer (Light Glass)",          desc:"Daylight porcelain with instant toggle." },
+        { src:"assets/screenshots/phone/05-recents.png",          title:"Recents & Filters",             desc:"All, Missed, Recorded & call-log sync." },
+        { src:"assets/screenshots/phone/06-accounts.png",         title:"Accounts & Deduplication",      desc:"Live status dot & multi-provider cards." },
+        { src:"assets/screenshots/phone/07-connect-jiofiber.png", title:"Connect JioFiber / AirFiber",   desc:"LAN scan, OTP or auto-renew no-OTP." },
+        { src:"assets/screenshots/phone/08-doctor.png",           title:"Rust Health Doctor",            desc:"TCP probes, health ring & auto-reconnect." },
+        { src:"assets/screenshots/phone/09-system-voip.png",      title:"Native VoIP & REST Gateway",    desc:"PhoneAccount, App Lock & :8088 + mDNS." },
+        { src:"assets/screenshots/phone/10-about-07essi.png",     title:"System Shortcuts & About",      desc:"Default Dialer, Battery & Glass Studio." }
+      ];
+      const deckStage = document.getElementById("deck-stage");
+      const deckTitle = document.getElementById("deck-title");
+      const deckDesc = document.getElementById("deck-desc");
+      const lb = document.getElementById("lightbox");
+      let deckIdx = 0, dDragX = null;
+      const deckCards = screens.map((sc, i) => {
+        const el = document.createElement("div");
+        el.className = "deck-card";
+        el.innerHTML = `<img src="${sc.src}" alt="${sc.title}" loading="lazy" />`;
+        el.addEventListener("click", () => {
+          if (i === deckIdx) {
+            document.getElementById("lb-img").src = sc.src;
+            document.getElementById("lb-img").alt = sc.title;
+            document.getElementById("lb-cap").textContent = sc.title;
+            lb.showModal();
+          } else setDeck(i);
         });
-        stage3d.addEventListener("pointerleave", () => { heroIphone.style.transform = ""; });
+        deckStage.appendChild(el);
+        return el;
+      });
+      function setDeck(i) {
+        deckIdx = ((i % screens.length) + screens.length) % screens.length;
+        const sc = screens[deckIdx];
+        deckTitle.textContent = sc.title;
+        deckDesc.textContent = `${deckIdx + 1} / ${screens.length} · ${sc.desc}`;
+        deckCards.forEach((card, j) => {
+          let off = j - deckIdx;
+          if (off > screens.length / 2) off -= screens.length;
+          if (off < -screens.length / 2) off += screens.length;
+          const abs = Math.abs(off);
+          const x = off * 116;
+          const y = abs * abs * 10;
+          const rot = off * 8;
+          const scale = Math.max(0.72, 1 - abs * 0.09);
+          card.style.zIndex = String(20 - abs);
+          card.style.opacity = abs > 3 ? "0" : String(Math.max(0.32, 1 - abs * 0.22));
+          card.style.filter = abs === 0 ? "none" : `brightness(${Math.max(0.55, 1 - abs * 0.16)})`;
+          card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${-abs * 80}px) rotate(${rot}deg) scale(${scale})`;
+        });
+        tone(460 + deckIdx * 20, 0.024, 0.022);
       }
+      setDeck(0);
+      document.getElementById("deck-prev").addEventListener("click", () => setDeck(deckIdx - 1));
+      document.getElementById("deck-next").addEventListener("click", () => setDeck(deckIdx + 1));
+      deckStage.addEventListener("pointerdown", e => { dDragX = e.clientX; });
+      deckStage.addEventListener("pointerup", e => {
+        if (dDragX === null) return;
+        const dx = e.clientX - dDragX; dDragX = null;
+        if (Math.abs(dx) > 40) setDeck(deckIdx + (dx < 0 ? 1 : -1));
+      });
+      document.getElementById("lb-close").addEventListener("click", () => lb.close());
+      lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
 
-      // ---------- Optical Liquid Glass Silk Canvas (Offscreen WebGL → 2D blit for universal compositing) ----------
-      const silkStage = document.getElementById("silk-stage");
+      // ---------- ACT IV · SILK GLASS CANVAS (Offscreen WebGL → 2D blit) ----------
+      const silkBox = document.getElementById("silk-box");
       const silkCanvas = document.getElementById("silk-canvas");
-      const lensPill = document.getElementById("lens-pill");
-      const gFlow = document.getElementById("g-flow");
-      const gFrost = document.getElementById("g-frost");
-      const gPrism = document.getElementById("g-prism");
-
-      const silkState = { flow: 1.0, frost: 20, prism: 0.65, mx: 0.5, my: 0.5, tx: 0.5, ty: 0.5 };
-      function syncSilkUI() {
-        document.getElementById("og-flow").textContent = `${silkState.flow.toFixed(1)}×`;
-        document.getElementById("og-frost").textContent = `${silkState.frost} px`;
-        document.getElementById("og-prism").textContent = `${Math.round(silkState.prism * 100)}%`;
-        lensPill.style.backdropFilter = `blur(${silkState.frost}px) saturate(210%)`;
-        lensPill.style.webkitBackdropFilter = `blur(${silkState.frost}px) saturate(210%)`;
+      const silkPill = document.getElementById("silk-pill");
+      const gFlow = document.getElementById("g-flow"), gFrost = document.getElementById("g-frost"), gPrism = document.getElementById("g-prism");
+      const ss = { flow:1.0, frost:22, prism:0.72, mx:0.5, my:0.5, tx:0.5, ty:0.5 };
+      function syncSilk() {
+        document.getElementById("og-flow").textContent = `${ss.flow.toFixed(1)}×`;
+        document.getElementById("og-frost").textContent = `${ss.frost} px`;
+        document.getElementById("og-prism").textContent = `${Math.round(ss.prism*100)}%`;
+        silkPill.style.backdropFilter = `blur(${ss.frost}px) saturate(210%)`;
+        silkPill.style.webkitBackdropFilter = `blur(${ss.frost}px) saturate(210%)`;
       }
-      gFlow.addEventListener("input", () => { silkState.flow = +gFlow.value; syncSilkUI(); });
-      gFrost.addEventListener("input", () => { silkState.frost = +gFrost.value; syncSilkUI(); });
-      gPrism.addEventListener("input", () => { silkState.prism = +gPrism.value / 100; syncSilkUI(); });
-      syncSilkUI();
+      gFlow.addEventListener("input", () => { ss.flow = +gFlow.value; syncSilk(); });
+      gFrost.addEventListener("input", () => { ss.frost = +gFrost.value; syncSilk(); });
+      gPrism.addEventListener("input", () => { ss.prism = +gPrism.value / 100; syncSilk(); });
+      syncSilk();
 
       (function mountSilk() {
         const outCtx = silkCanvas.getContext("2d");
-        const glCanvas = document.createElement("canvas");
-        const gl = glCanvas.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: "low-power" });
+        const glC = document.createElement("canvas");
+        const gl = glC.getContext("webgl", { alpha:false, antialias:false, preserveDrawingBuffer:true, powerPreference:"low-power" });
         if (!gl || !outCtx) return;
-
-        const vs = `attribute vec2 a_pos; varying vec2 v_uv; void main(){ v_uv = a_pos * 0.5 + 0.5; gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+        const vs = `attribute vec2 a_pos; varying vec2 v_uv; void main(){ v_uv=a_pos*0.5+0.5; gl_Position=vec4(a_pos,0.0,1.0); }`;
         const fs = `
-          precision mediump float;
-          varying vec2 v_uv;
-          uniform float u_time;
-          uniform vec2 u_mouse;
-          uniform float u_dark;
-          uniform float u_prism;
-          uniform vec3 u_c1;
-          uniform vec3 u_c2;
-          uniform vec3 u_c3;
-
+          precision mediump float; varying vec2 v_uv;
+          uniform float u_time, u_dark, u_prism; uniform vec2 u_mouse; uniform vec3 u_c1, u_c2, u_c3;
           void main() {
-            vec2 p = v_uv - 0.5;
-            p.x *= 1.45;
+            vec2 p = v_uv - 0.5; p.x *= 1.5;
             vec2 m = (u_mouse - 0.5) * vec2(0.55, 0.42);
-            float t = u_time;
-
             vec2 w = p - m * 0.45;
-            for (int i = 1; i <= 3; i++) {
-              float fi = float(i);
-              w += vec2(
-                sin(w.y * 2.1 * fi + t * (0.65 + fi * 0.14)),
-                cos(w.x * 1.9 * fi - t * (0.52 + fi * 0.12))
-              ) * (0.36 / fi);
-            }
-
-            float f1 = 0.5 + 0.5 * sin(w.x * 2.6 + w.y * 1.9 + t * 0.4);
-            float f2 = 0.5 + 0.5 * cos(w.x * 2.1 - w.y * 2.8 - t * 0.35);
-            float fold = pow(max(0.0, 0.5 + 0.5 * sin(length(w - m * 0.25) * 4.8 - t * 0.7)), 3.2);
-
-            // Base obsidian (dark) or gallery pearl (light)
-            vec3 darkBase = vec3(0.02, 0.024, 0.032);
-            vec3 lightBase = vec3(0.96, 0.965, 0.98);
-            vec3 col = mix(lightBase, darkBase, u_dark);
-
-            vec3 silk = mix(u_c1, u_c2, smoothstep(0.12, 0.88, f1));
-            silk = mix(silk, u_c3, smoothstep(0.22, 0.90, f2) * 0.52);
-
-            // Flowing luminous silk bands
-            float amt = mix(0.46, 0.86, u_dark);
-            col = mix(col, mix(silk, vec3(1.0), 0.16 * (1.0 - u_dark)), smoothstep(0.12, 0.90, f1 * 0.68 + fold * 0.55) * amt);
-
-            // Specular pearlescent caustic highlight crest
-            float spec = pow(fold, 2.0) * (0.42 + 0.88 * u_prism);
-            vec3 prismTint = vec3(
-              0.5 + 0.5 * sin(w.x * 3.0 + 0.0),
-              0.5 + 0.5 * sin(w.x * 3.0 + 2.1),
-              0.5 + 0.5 * sin(w.x * 3.0 + 4.2)
-            );
-            vec3 crest = mix(vec3(1.0), prismTint, 0.45 * u_prism);
-            col += crest * spec * mix(0.28, 0.52, u_dark);
-
-            // Soft vignette keeping the floating glass lens luminous at center
+            for (int i=1;i<=3;i++){ float fi=float(i); w += vec2(sin(w.y*2.1*fi+u_time*(0.65+fi*0.14)), cos(w.x*1.9*fi-u_time*(0.52+fi*0.12)))*(0.36/fi); }
+            float f1 = 0.5+0.5*sin(w.x*2.6+w.y*1.9+u_time*0.4);
+            float f2 = 0.5+0.5*cos(w.x*2.1-w.y*2.8-u_time*0.35);
+            float fold = pow(max(0.0, 0.5+0.5*sin(length(w-m*0.25)*4.8-u_time*0.7)), 3.0);
+            vec3 base = mix(vec3(0.955,0.96,0.975), vec3(0.02,0.022,0.03), u_dark);
+            vec3 silk = mix(mix(u_c1,u_c2,smoothstep(0.12,0.88,f1)), u_c3, smoothstep(0.22,0.9,f2)*0.52);
+            vec3 col = mix(base, mix(silk, vec3(1.0), 0.16*(1.0-u_dark)), smoothstep(0.12,0.9,f1*0.68+fold*0.55)*mix(0.48,0.88,u_dark));
+            vec3 pr = vec3(0.5+0.5*sin(w.x*3.0), 0.5+0.5*sin(w.x*3.0+2.1), 0.5+0.5*sin(w.x*3.0+4.2));
+            col += mix(vec3(1.0), pr, 0.48*u_prism) * pow(fold, 2.0) * (0.42+0.88*u_prism) * mix(0.3,0.56,u_dark);
             float vig = 1.0 - smoothstep(0.35, 1.35, length(p));
-            col = mix(mix(lightBase, darkBase, u_dark), col, 0.42 + 0.58 * vig);
-            gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+            gl_FragColor = vec4(clamp(mix(base, col, 0.42+0.58*vig), 0.0, 1.0), 1.0);
+          }`;
+        const cmp=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return gl.getShaderParameter(sh,gl.COMPILE_STATUS)?sh:null;};
+        const v=cmp(gl.VERTEX_SHADER,vs), f=cmp(gl.FRAGMENT_SHADER,fs); if(!v||!f) return;
+        const pr=gl.createProgram(); gl.attachShader(pr,v); gl.attachShader(pr,f); gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return;
+        gl.useProgram(pr);
+        const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+        const loc=gl.getAttribLocation(pr,"a_pos"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+        const uT=gl.getUniformLocation(pr,"u_time"), uM=gl.getUniformLocation(pr,"u_mouse"), uD=gl.getUniformLocation(pr,"u_dark"), uP=gl.getUniformLocation(pr,"u_prism");
+        const u1=gl.getUniformLocation(pr,"u_c1"), u2=gl.getUniformLocation(pr,"u_c2"), u3=gl.getUniformLocation(pr,"u_c3");
+        let darkV = root.dataset.theme==="light"?0:1, c1=[...PALS[curPal].c1], c2=[...PALS[curPal].c2], c3=[...PALS[curPal].c3], vis=true, phase=1.8, last=performance.now();
+        const resize=()=>{const r=silkBox.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2), w=Math.max(300,Math.round(r.width*dpr)), h=Math.max(200,Math.round(r.height*dpr)); silkCanvas.width=glC.width=w; silkCanvas.height=glC.height=h;};
+        resize(); addEventListener("resize",resize);
+        silkBox.addEventListener("pointermove",e=>{const r=silkBox.getBoundingClientRect(); ss.tx=Math.max(0.14,Math.min(0.86,(e.clientX-r.left)/r.width)); ss.ty=Math.max(0.18,Math.min(0.82,1-(e.clientY-r.top)/r.height));});
+        silkBox.addEventListener("pointerleave",()=>{ss.tx=0.5; ss.ty=0.5;});
+        new IntersectionObserver(([e])=>{vis=e.isIntersecting;}).observe(silkBox);
+        const lerp3=(a,b,k)=>{for(let i=0;i<3;i++)a[i]+=(b[i]-a[i])*k;};
+        function frame(now){
+          const dt=Math.min(0.05,(now-last)/1000); last=now;
+          if(vis&&!document.hidden){
+            if(!reduce) phase+=dt*0.72*ss.flow;
+            const td=root.dataset.theme==="light"?0:1, tp=PALS[curPal];
+            darkV+=(td-darkV)*0.08; lerp3(c1,tp.c1,0.08); lerp3(c2,tp.c2,0.08); lerp3(c3,tp.c3,0.08);
+            ss.mx+=(ss.tx-ss.mx)*0.1; ss.my+=(ss.ty-ss.my)*0.1;
+            gl.viewport(0,0,glC.width,glC.height);
+            gl.uniform1f(uT,phase); gl.uniform2f(uM,ss.mx,ss.my); gl.uniform1f(uD,darkV); gl.uniform1f(uP,ss.prism);
+            gl.uniform3f(u1,c1[0],c1[1],c1[2]); gl.uniform3f(u2,c2[0],c2[1],c2[2]); gl.uniform3f(u3,c3[0],c3[1],c3[2]);
+            gl.drawArrays(gl.TRIANGLES,0,6); outCtx.drawImage(glC,0,0,glC.width,glC.height);
+            silkPill.style.transform=`translate(calc(-50% + ${((ss.mx-0.5)*52).toFixed(1)}px), calc(-50% + ${((0.5-ss.my)*36).toFixed(1)}px))`;
           }
-        `;
-        const comp = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null; };
-        const vsh = comp(gl.VERTEX_SHADER, vs), fsh = comp(gl.FRAGMENT_SHADER, fs);
-        if (!vsh || !fsh) return;
-        const prog = gl.createProgram(); gl.attachShader(prog, vsh); gl.attachShader(prog, fsh); gl.linkProgram(prog);
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-        gl.useProgram(prog);
-
-        const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
-        const loc = gl.getAttribLocation(prog, "a_pos");
-        gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-        const uTime = gl.getUniformLocation(prog, "u_time");
-        const uMouse = gl.getUniformLocation(prog, "u_mouse");
-        const uDark = gl.getUniformLocation(prog, "u_dark");
-        const uPrism = gl.getUniformLocation(prog, "u_prism");
-        const uC1 = gl.getUniformLocation(prog, "u_c1");
-        const uC2 = gl.getUniformLocation(prog, "u_c2");
-        const uC3 = gl.getUniformLocation(prog, "u_c3");
-
-        let darkV = root.dataset.theme === "light" ? 0 : 1;
-        const p0 = PALS[curPal];
-        let c1 = [...p0.c1], c2 = [...p0.c2], c3 = [...p0.c3];
-        let visible = true, phase = 1.6, last = performance.now();
-
-        function resize() {
-          const r = silkStage.getBoundingClientRect();
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const w = Math.max(320, Math.round(r.width * dpr));
-          const h = Math.max(220, Math.round(r.height * dpr));
-          silkCanvas.width = w; silkCanvas.height = h;
-          glCanvas.width = w; glCanvas.height = h;
-        }
-        resize();
-        window.addEventListener("resize", resize);
-
-        silkStage.addEventListener("pointermove", e => {
-          const r = silkStage.getBoundingClientRect();
-          silkState.tx = Math.max(0.14, Math.min(0.86, (e.clientX - r.left) / r.width));
-          silkState.ty = Math.max(0.18, Math.min(0.82, 1 - (e.clientY - r.top) / r.height));
-        });
-        silkStage.addEventListener("pointerleave", () => { silkState.tx = 0.5; silkState.ty = 0.5; });
-        new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(silkStage);
-
-        const lerp3 = (a, b, k) => { for (let i = 0; i < 3; i++) a[i] += (b[i] - a[i]) * k; };
-        function frame(now) {
-          const dt = Math.min(0.05, (now - last) / 1000); last = now;
-          if (visible && !document.hidden) {
-            if (!reduce) phase += dt * 0.72 * silkState.flow;
-            const td = root.dataset.theme === "light" ? 0 : 1;
-            const tp = PALS[curPal];
-            darkV += (td - darkV) * 0.08;
-            lerp3(c1, tp.c1, 0.08); lerp3(c2, tp.c2, 0.08); lerp3(c3, tp.c3, 0.08);
-            silkState.mx += (silkState.tx - silkState.mx) * 0.10;
-            silkState.my += (silkState.ty - silkState.my) * 0.10;
-
-            const W = glCanvas.width, H = glCanvas.height;
-            gl.viewport(0, 0, W, H);
-            gl.uniform1f(uTime, phase);
-            gl.uniform2f(uMouse, silkState.mx, silkState.my);
-            gl.uniform1f(uDark, darkV);
-            gl.uniform1f(uPrism, silkState.prism);
-            gl.uniform3f(uC1, c1[0], c1[1], c1[2]);
-            gl.uniform3f(uC2, c2[0], c2[1], c2[2]);
-            gl.uniform3f(uC3, c3[0], c3[1], c3[2]);
-            gl.drawArrays(gl.TRIANGLES, 0, 6);
-            outCtx.drawImage(glCanvas, 0, 0, W, H);
-
-            // Draggable glass pill floats smoothly over the refracting aurora
-            const px = (silkState.mx - 0.5) * 44;
-            const py = (0.5 - silkState.my) * 32;
-            lensPill.style.transform = `translate(calc(-50% + ${px.toFixed(1)}px), calc(-50% + ${py.toFixed(1)}px))`;
-          }
-          if (!reduce) requestAnimationFrame(frame);
+          if(!reduce) requestAnimationFrame(frame);
         }
         frame(last);
       })();
 
-      // ---------- Horizontal Screens Gallery ----------
-      const screens = [
-        { src: "assets/screenshots/phone/01-welcome-glass.png",    title: "Welcome & App Lock",     desc: "Six palettes, refraction toggle, and 4-digit SHA-256 PIN." },
-        { src: "assets/screenshots/phone/02-providers-popup.png",  title: "Provider Picker",        desc: "JioFiber, AirFiber, Airtel, BSNL, or any SIP inline." },
-        { src: "assets/screenshots/phone/03-dial-dark.png",        title: "Dialer (Dark)",          desc: "SmartDial, clipboard paste, and HD video calling." },
-        { src: "assets/screenshots/phone/04-dial-light.png",       title: "Dialer (Light)",         desc: "Daylight porcelain surfaces with instant switching." },
-        { src: "assets/screenshots/phone/05-recents.png",          title: "Recents",                desc: "All, Missed, and Recorded filters with system sync." },
-        { src: "assets/screenshots/phone/06-accounts.png",         title: "Accounts",               desc: "Live status dots and automatic duplicate cleanup." },
-        { src: "assets/screenshots/phone/07-connect-jiofiber.png", title: "JioFiber Setup",         desc: "LAN discovery, OTP permanent, or auto-renew no-OTP." },
-        { src: "assets/screenshots/phone/08-doctor.png",           title: "Health Doctor",          desc: "Rust TCP probes, live health ring, and auto-reconnect." },
-        { src: "assets/screenshots/phone/09-system-voip.png",      title: "System & Gateway",       desc: "PhoneAccount, call log sync, and REST API :8088." },
-        { src: "assets/screenshots/phone/10-about-07essi.png",     title: "Shortcuts & About",      desc: "Default Dialer, Battery, Perms, and Glass Studio." }
-      ];
-      const track = document.getElementById("gal-track");
-      const lb = document.getElementById("lightbox");
-      screens.forEach(sc => {
-        const card = document.createElement("button");
-        card.type = "button"; card.className = "gal-card";
-        card.innerHTML = `<div class="gal-phone"><img src="${sc.src}" alt="${sc.title}" loading="lazy" /></div><div class="gal-cap"><h3>${sc.title}</h3><p>${sc.desc}</p></div>`;
-        card.addEventListener("click", () => {
-          document.getElementById("lb-img").src = sc.src;
-          document.getElementById("lb-img").alt = sc.title;
-          document.getElementById("lb-cap").textContent = sc.title;
-          lb.showModal();
-        });
-        track.appendChild(card);
-      });
-      document.getElementById("gal-prev").addEventListener("click", () => track.scrollBy({ left: -300, behavior: "smooth" }));
-      document.getElementById("gal-next").addEventListener("click", () => track.scrollBy({ left: 300, behavior: "smooth" }));
-      document.getElementById("lb-close").addEventListener("click", () => lb.close());
-      lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
-
-      // ---------- Rotary Stack Dial inside Bento ----------
+      // ---------- ACT V · ROTARY HARDWARE DIAL ----------
       const dialItems = [
-        { tag: "PROVIDER", name: "JioFiber",      detail: "Automatic router discovery over Wi-Fi, then permanent one-time OTP registration or temporary no-OTP mode that renews itself." },
-        { tag: "PROVIDER", name: "AirFiber",      detail: "Auto-discovers AirFiber gateways on your LAN and handles multi-line registration with automatic duplicate cleanup." },
-        { tag: "PROVIDER", name: "Airtel",        detail: "Guided Xstream Fiber setup from Accounts with clear ONT voice-profile instructions and manual SIP credentials." },
-        { tag: "PROVIDER", name: "BSNL",          detail: "Guided Bharat Fibre FTTH setup using your SIP server, username, and password stored strictly on your device." },
-        { tag: "PROTOCOL", name: "Generic SIP",   detail: "Works with Asterisk, FreePBX, VoIP.ms, Grandstream, and any standard SIP server for audio and H.264 video." },
-        { tag: "ENGINE",   name: "verscall-core", detail: "Native Rust library (0.1.0) running TCP latency probes (:8080 & SIP port) and ITU-T E-model MOS scoring at 0.0% idle CPU." },
-        { tag: "SYSTEM",   name: "Telecom",       detail: "Registers as a native Android VoIP PhoneAccount with Default Dialer, Call Log Sync, Battery, and Notification shortcuts." },
-        { tag: "GATEWAY",  name: "REST :8088",    detail: "Optional local HTTP REST API with mDNS discovery (_verscall._tcp) for desktop or LAN landline companions." }
+        { tag:"PROVIDER", name:"JioFiber",      detail:"Automatic router discovery over Wi-Fi, then permanent one-time OTP registration or temporary no-OTP mode that renews itself." },
+        { tag:"PROVIDER", name:"AirFiber",      detail:"Auto-discovers AirFiber gateways on your LAN and handles multi-line registration with automatic duplicate cleanup." },
+        { tag:"PROVIDER", name:"Airtel",        detail:"Guided Xstream Fiber setup from Accounts with clear ONT voice-profile instructions and manual SIP credentials." },
+        { tag:"PROVIDER", name:"BSNL",          detail:"Guided Bharat Fibre FTTH setup using your SIP server, username, and password stored strictly on your device." },
+        { tag:"PROTOCOL", name:"Generic SIP",   detail:"Works with Asterisk, FreePBX, VoIP.ms, Grandstream, and any standard SIP server for audio and H.264 video." },
+        { tag:"ENGINE",   name:"verscall-core", detail:"Native Rust library (0.1.0) running TCP latency probes (:8080 & SIP port) and ITU-T E-model MOS scoring at 0.0% idle CPU." },
+        { tag:"SYSTEM",   name:"Telecom",       detail:"Registers as a native Android VoIP PhoneAccount with Default Dialer, Call Log Sync, Battery, and Notification shortcuts." },
+        { tag:"GATEWAY",  name:"REST :8088",    detail:"Optional local HTTP REST API with mDNS discovery (_verscall._tcp) for desktop or LAN landline companions." }
       ];
-      const wheel = document.getElementById("dial-wheel");
-      const dialStage = document.getElementById("dial-stage");
-      const dIdx = document.getElementById("dial-idx");
-      const dTitle = document.getElementById("dial-title");
-      const dDetail = document.getElementById("dial-detail");
+      const wheel = document.getElementById("dial-wheel"), dialStage = document.getElementById("dial-stage");
+      const dIdx = document.getElementById("dial-idx"), dTitle = document.getElementById("dial-title"), dDetail = document.getElementById("dial-detail");
       const stepDeg = 360 / dialItems.length;
       const dialEls = dialItems.map((it, i) => {
         const el = document.createElement("span");
-        el.className = "dial-label" + (i === 0 ? " active" : "");
+        el.className = "dial-label" + (i===0?" active":"");
         el.textContent = it.name;
-        el.style.transform = `rotate(${i * stepDeg}deg) translateY(-306px) translate(-50%, -50%)`;
+        el.style.transform = `rotate(${i*stepDeg}deg) translateY(-306px) translate(-50%, -50%)`;
         el.addEventListener("click", () => snapDial(i));
-        wheel.appendChild(el);
-        return el;
+        wheel.appendChild(el); return el;
       });
-      let dialRot = 0, targetRot = 0, dialIdx = 0, dragX = null, dragStart = 0, dialRaf = 0;
+      let dialRot=0, targetRot=0, dialIdx=0, dragX=null, dragStart=0, dialRaf=0;
       function snapDial(i) {
-        const norm = ((i % dialItems.length) + dialItems.length) % dialItems.length;
-        targetRot = -norm * stepDeg;
-        while (targetRot - dialRot > 180) targetRot -= 360;
-        while (targetRot - dialRot < -180) targetRot += 360;
-        if (norm !== dialIdx) {
-          dialIdx = norm;
-          const it = dialItems[norm];
-          dIdx.textContent = `${String(norm + 1).padStart(2, "0")} / 08 · ${it.tag}`;
-          dTitle.textContent = it.name;
-          dDetail.textContent = it.detail;
-          dTitle.animate?.([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: EASE });
-          dialEls.forEach((el, j) => el.classList.toggle("active", j === norm));
+        const norm = ((i%dialItems.length)+dialItems.length)%dialItems.length;
+        targetRot = -norm*stepDeg;
+        while (targetRot-dialRot>180) targetRot-=360;
+        while (targetRot-dialRot<-180) targetRot+=360;
+        if (norm!==dialIdx) {
+          dialIdx=norm; const it=dialItems[norm];
+          dIdx.textContent=`${String(norm+1).padStart(2,"0")} / 08 · ${it.tag}`;
+          dTitle.textContent=it.name; dDetail.textContent=it.detail;
+          dialEls.forEach((el,j)=>el.classList.toggle("active",j===norm));
+          twinkle(document.querySelector(".dial-needle"));
+          tone(640, 0.025, 0.026);
         }
         cancelAnimationFrame(dialRaf);
-        const tick = () => {
-          dialRot += (targetRot - dialRot) * (reduce ? 1 : 0.16);
-          wheel.style.transform = `rotate(${dialRot}deg)`;
-          if (Math.abs(targetRot - dialRot) > 0.08) dialRaf = requestAnimationFrame(tick);
-          else { dialRot = targetRot; wheel.style.transform = `rotate(${dialRot}deg)`; }
-        };
-        dialRaf = requestAnimationFrame(tick);
+        const tick=()=>{ dialRot+=(targetRot-dialRot)*(reduce?1:0.16); wheel.style.transform=`rotate(${dialRot}deg)`; if(Math.abs(targetRot-dialRot)>0.08) dialRaf=requestAnimationFrame(tick); else { dialRot=targetRot; wheel.style.transform=`rotate(${dialRot}deg)`; } };
+        dialRaf=requestAnimationFrame(tick);
       }
-      dialStage.addEventListener("pointerdown", e => { if (!e.target.closest("button")) { dragX = e.clientX; dragStart = targetRot; } });
-      window.addEventListener("pointermove", e => { if (dragX !== null) { targetRot = dragStart + (e.clientX - dragX) * 0.28; wheel.style.transform = `rotate(${targetRot}deg)`; dialRot = targetRot; } });
-      window.addEventListener("pointerup", () => { if (dragX !== null) { dragX = null; snapDial(Math.round(-targetRot / stepDeg)); } });
-      dialStage.addEventListener("keydown", e => { if (e.key === "ArrowRight") snapDial(dialIdx + 1); if (e.key === "ArrowLeft") snapDial(dialIdx - 1); });
-      document.getElementById("dial-prev").addEventListener("click", () => snapDial(dialIdx - 1));
-      document.getElementById("dial-next").addEventListener("click", () => snapDial(dialIdx + 1));
+      dialStage.addEventListener("pointerdown", e => { if (!e.target.closest("button")) { dragX=e.clientX; dragStart=targetRot; } });
+      addEventListener("pointermove", e => { if (dragX!==null) { targetRot=dragStart+(e.clientX-dragX)*0.28; wheel.style.transform=`rotate(${targetRot}deg)`; dialRot=targetRot; } });
+      addEventListener("pointerup", () => { if (dragX!==null) { dragX=null; snapDial(Math.round(-targetRot/stepDeg)); } });
+      dialStage.addEventListener("keydown", e => { if(e.key==="ArrowRight") snapDial(dialIdx+1); if(e.key==="ArrowLeft") snapDial(dialIdx-1); });
+      document.getElementById("dial-prev").addEventListener("click", () => snapDial(dialIdx-1));
+      document.getElementById("dial-next").addEventListener("click", () => snapDial(dialIdx+1));
 
       // ---------- Live Rust E-Model MOS Calculator ----------
-      const sLoss = document.getElementById("s-loss"), sJit = document.getElementById("s-jit"), sRtt = document.getElementById("s-rtt");
-      const CIRC = 2 * Math.PI * 42;
-      function updateMos() {
-        const lp = +sLoss.value, j = +sJit.value, rt = +sRtt.value;
-        document.getElementById("o-loss").textContent = `${lp.toFixed(1)}%`;
-        document.getElementById("o-jit").textContent = `${j} ms`;
-        document.getElementById("o-rtt").textContent = `${rt} ms`;
-        const loss = Math.max(0, Math.min(1, lp / 100));
-        const delay = rt / 2 + 270 + j;
-        const id = 0.024 * delay + (delay >= 177.3 ? 0.11 * (delay - 177.3) : 0);
-        const ie = 19.8 * Math.log(1 + 29.7 * loss);
-        const r = 94.2 - id - ie;
-        let mos = r < 0 ? 1 : r > 100 ? 4.5 : 1 + 0.035 * r + 7.1e-6 * r * (r - 60) * (100 - r);
-        mos = Math.max(1, Math.min(4.5, mos));
-        document.getElementById("mos-num").textContent = mos.toFixed(2);
-        const arc = document.getElementById("mos-arc");
-        arc.style.strokeDashoffset = String(CIRC * (1 - (mos - 1) / 3.5));
-        let lbl = "Poor call quality", col = "#ff453a";
-        if (mos >= 3.4) { lbl = mos >= 4 ? "Excellent call quality" : "Good call quality"; col = "var(--accent)"; }
-        else if (mos >= 2.6) { lbl = "Fair — noticeable delay"; col = "#ffd60a"; }
-        arc.style.stroke = col;
-        document.getElementById("mos-lbl").textContent = lbl;
-        document.getElementById("mos-sum").textContent = `R-factor ${Math.max(0, r).toFixed(1)} · ${Math.round(delay)} ms delay`;
+      const sLoss=document.getElementById("s-loss"), sJit=document.getElementById("s-jit"), sRtt=document.getElementById("s-rtt"), CIRC=2*Math.PI*42;
+      function updateMos(){
+        const lp=+sLoss.value, j=+sJit.value, rt=+sRtt.value;
+        document.getElementById("o-loss").textContent=`${lp.toFixed(1)}%`;
+        document.getElementById("o-jit").textContent=`${j} ms`;
+        document.getElementById("o-rtt").textContent=`${rt} ms`;
+        const loss=Math.max(0,Math.min(1,lp/100)), delay=rt/2+270+j;
+        const id=0.024*delay+(delay>=177.3?0.11*(delay-177.3):0), ie=19.8*Math.log(1+29.7*loss), r=94.2-id-ie;
+        let mos=r<0?1:r>100?4.5:1+0.035*r+7.1e-6*r*(r-60)*(100-r);
+        mos=Math.max(1,Math.min(4.5,mos));
+        document.getElementById("mos-num").textContent=mos.toFixed(2);
+        const arc=document.getElementById("mos-arc");
+        arc.style.strokeDashoffset=String(CIRC*(1-(mos-1)/3.5));
+        let lbl="Poor call quality", col="#ff453a";
+        if(mos>=3.4){ lbl=mos>=4?"Excellent call quality":"Good call quality"; col="var(--accent)"; }
+        else if(mos>=2.6){ lbl="Fair — noticeable delay"; col="#ffd60a"; }
+        arc.style.stroke=col;
+        document.getElementById("mos-lbl").textContent=lbl;
+        document.getElementById("mos-sum").textContent=`R ${Math.max(0,r).toFixed(1)} · ${Math.round(delay)} ms`;
       }
-      [sLoss, sJit, sRtt].forEach(el => el.addEventListener("input", updateMos));
-      updateMos();
+      [sLoss,sJit,sRtt].forEach(el=>el.addEventListener("input",updateMos)); updateMos();
 
       // ---------- Copy SHA-256 ----------
-      document.querySelectorAll(".sha-pill").forEach(btn => {
+      document.querySelectorAll(".sha").forEach(btn => {
         const orig = btn.textContent;
         btn.addEventListener("click", async () => {
           try { await navigator.clipboard.writeText(btn.dataset.hash); btn.textContent = "Copied SHA-256"; }
           catch { btn.textContent = "See SHA256SUMS.txt"; }
+          twinkle(btn); tone(760, 0.04, 0.03);
           setTimeout(() => btn.textContent = orig, 1500);
         });
       });
-
-      // ---------- Scroll Reveals ----------
-      const reveals = [...document.querySelectorAll(".reveal")];
-      if ("IntersectionObserver" in window && !reduce) {
-        const io = new IntersectionObserver(es => es.forEach(e => {
-          if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-        }), { threshold: 0.01 });
-        reveals.forEach(el => {
-          if (el.getBoundingClientRect().top < window.innerHeight * 1.15) el.classList.add("in");
-          else io.observe(el);
-        });
-      } else reveals.forEach(el => el.classList.add("in"));
     })();
   </script>
 </body>
