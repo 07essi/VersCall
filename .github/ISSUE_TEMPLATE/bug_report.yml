@@ -1,0 +1,37 @@
+name: Bug Report
+description: Report a crash, SIP registration issue, or UI bug in VersCall
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: VersCall Version & ABI
+      placeholder: "v1.0.0 (arm64-v8a)"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Android Version & Device
+      placeholder: "Android 15 / Pixel 8"
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options:
+        - JioFiber
+        - AirFiber
+        - Airtel Xstream
+        - BSNL Bharat Fibre
+        - Generic SIP / PBX
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: Describe what happened. Please redact phone numbers, router IPs, serials, and passwords!
+    validations:
+      required: true

@@ -189,3 +189,17 @@ VersCall is released under the **MIT License** — see [LICENSE](LICENSE). Provi
 - **Creator & Maintainer:** [Sanchit Sharma (@07essi)](https://github.com/07essi)
 
 Contributions, bug reports, and pull requests are welcome via [GitHub Issues](https://github.com/07essi/VersCall/issues).
+
+---
+
+## More Projects by [@07essi](https://github.com/07essi)
+
+| Project | Description | Release |
+|---|---|---|
+| [Vers-Spotify](https://github.com/07essi/Vers-Spotify) | Customized GPL-3.0 fork of BitChord (`com.music.vers`) with Rust core & Discord VR status | [v1.10.1](https://github.com/07essi/Vers-Spotify/releases/tag/v1.10.1) |
+| [MetaLens](https://github.com/07essi/MetaLens) | Android camera HUD & EXIF/XMP metadata studio for smart-glasses captures | [v1.0.0](https://github.com/07essi/MetaLens/releases/tag/v1.0.0) |
+| [VersMusic](https://github.com/07essi/VersMusic) | Spotify OAuth PKCE desktop & web player with PipeWire audio & LRCLIB lyrics | [v1.0.0](https://github.com/07essi/VersMusic/releases/tag/v1.0.0) |
+| [VersBot](https://github.com/07essi/VersBot) | Discord In-App Activity & music bot with WebSocket party sync | [v1.0.0](https://github.com/07essi/VersBot/releases/tag/v1.0.0) |
+| [discord-rpc-suite](https://github.com/07essi/discord-rpc-suite) | Zero-dependency Node.js Discord Rich Presence web studio & CLI | [v1.0.0](https://github.com/07essi/discord-rpc-suite/releases/tag/v1.0.0) |
+| [jio-pc-dialer](https://github.com/07essi/jio-pc-dialer) | Linux C++/Qt & Python JioFiber LAN SIP landline dialer | [v1.0.0](https://github.com/07essi/jio-pc-dialer/releases/tag/v1.0.0) |
+| [chess-mcp](https://github.com/07essi/chess-mcp) | MCP server & Chrome/Brave MV3 extension for Chess.com & Lichess | [v1.0.0](https://github.com/07essi/chess-mcp/releases/tag/v1.0.0) |
