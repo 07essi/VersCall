@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/verscall-banner-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/verscall-banner-light.svg">
-    <img src="assets/verscall-banner-light.svg" alt="VersCall v1.0.3 — Zero-lag VoIP & HD video calling for Android powered by Rust" width="100%">
+    <img src="assets/verscall-banner-light.svg" alt="VersCall v1.0.4 — Zero-lag VoIP & HD video calling for Android powered by Rust" width="100%">
   </picture>
 </p>
 
@@ -30,12 +30,13 @@
 
 ---
 
-## What's New in v1.0.3
+## What's New in v1.0.4
 
-- **Fixed long-number dialer lag:** Removed the O(N) `libphonenumber` linear scan fallback inside `ContactLookupIndex.resolveContact()` that triggered on digit `6+` for unsaved numbers. Lookups are now strictly **O(1)** via native Rust exact + 7-digit suffix hash maps.
-- **Native Rust Core `verscall-core 0.2.0`:** Split into clean modular crates (`phone.rs`, `contact_index.rs`, `dialplan.rs`, `diagnostics.rs`) cross-compiled for `arm64-v8a` (`383K`), `armeabi-v7a` (`281K`), and `x86` (`417K`) — zero extra crates beyond `std` and `jni`.
-- **Reorganized 4-Tab Doctor & Settings Hub:** Clean separation into **`Doctor` · `Calls` · `Network` · `App`**, live `ON_RESUME` permission status rows (`Music/JioCall`, Battery exemption, Android 14+ Lock-screen alerts), valid codec presets, Rust MAC identity card, and `48.dp` accessible touch targets with WCAG AA contrast.
-- **Critical `SettingsScreen` Persistence Fix:** Replaced `AppSettings(...)` with `settings.copy(...)` so toggling or saving never wipes `profileName`, Glass Studio preferences, App Lock PIN, Gateway, Telecom, or `onboardingDone`.
+- **No All files access (`MANAGE_EXTERNAL_STORAGE` removed):** Android 10+ call recordings save directly to `Music/JioCall` via Scoped Storage `MediaStore`, and the startup All-files permission dialog is gone (`WRITE_EXTERNAL_STORAGE maxSdkVersion=29`, `READ_EXTERNAL_STORAGE maxSdkVersion=32`).
+- **`GlassScope` Caching & Nav Bar Fix:** Static dot-grid backdrops stay cached across animations while automatically refreshing once when glass elements attach/detach or lack a `contentLayer` — fixing a blank floating nav bar after returning from `Accounts`.
+- **Unified Theme & WCAG Contrast:** Replaced hardcoded olive-green colors in `SearchBar`, `Recents`, and `Contacts` with active palette roles, raised card/keypad opacity to stop dot bleed-through, switched `onPrimary` to exact WCAG contrast comparison, and updated `GlassStudioSheet` (`skipPartiallyExpanded = true`, matching theme surface).
+- **`Doctor & Settings` Polish & SIP Log Privacy:** Removed duplicate quick-hub row, split inline save banners per card, hid dead `Manage` button on Android 10+ `Recording Folder`, lowered PJSIP log level (`5 → 3`), and redacted auth headers & SIP numbers.
+- **Built on `v1.0.3`:** Modular `verscall-core 0.2.0` Rust O(1) dialer (`1.43 ms` / `10,005` contacts), 4-tab Settings hub, and `settings.copy(...)` persistence fix.
 
 <p align="center">
   <picture>
@@ -84,15 +85,15 @@ VersCall uses an honest hybrid stack: **native Rust** for all hot-path non-UI lo
 
 ## Download & Install
 
-Prebuilt APKs for **v1.0.3** are built automatically by [`.github/workflows/release.yml`](.github/workflows/release.yml) and published on [GitHub Releases](https://github.com/07essi/VersCall/releases/latest) with `SHA256SUMS.txt`.
+Prebuilt APKs for **v1.0.4** are built and published on [GitHub Releases](https://github.com/07essi/VersCall/releases/latest) with `SHA256SUMS.txt` (automated builds via [`.github/workflows/release.yml`](.github/workflows/release.yml)).
 
 <!-- DOWNLOADS_TABLE_START -->
 | Build | Size | Direct Download | SHA-256 |
 | :--- | :---: | :--- | :--- |
-| **arm64-v8a** *(recommended)* | 68.2 MiB | [VersCall-v1.0.3-arm64-v8a-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.3/VersCall-v1.0.3-arm64-v8a-debug.apk) | `55befe6d3becb0fe73035e1f586c03db29191486247b8955092aa147d5f8f4f2` |
-| **universal** *(all ABIs)* | 77.2 MiB | [VersCall-v1.0.3-universal-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.3/VersCall-v1.0.3-universal-debug.apk) | `48e7eac331357967936ca7fb07b22e8668d75abd5f418b42dbfc98eb39f3606c` |
-| **armeabi-v7a** *(32-bit)* | 67.6 MiB | [VersCall-v1.0.3-armeabi-v7a-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.3/VersCall-v1.0.3-armeabi-v7a-debug.apk) | `ac1eb2ff0d7e3dbe5fe5398873d4d150a232fbed1a4ff04bb3b141ed6fcbf985` |
-| **x86** *(emulators)* | 68.7 MiB | [VersCall-v1.0.3-x86-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.3/VersCall-v1.0.3-x86-debug.apk) | `bd191b84ddc28c978f42cbe99848a8c80cd27ba95c43f3431be2a5c2bf852645` |
+| **arm64-v8a** *(recommended)* | 66.1 MiB | [VersCall-v1.0.4-arm64-v8a-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.4/VersCall-v1.0.4-arm64-v8a-debug.apk) | `ed054634726ea737ec0e37c90e98ae5bcbdeafe826f4c9ef5d0c31c0af470a5e` |
+| **universal** *(all ABIs)* | 75.0 MiB | [VersCall-v1.0.4-universal-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.4/VersCall-v1.0.4-universal-debug.apk) | `b73e37760cab731b17d16b3c57f3a5cd1b074503b6e3e1cad1eb0fb8ca75286d` |
+| **armeabi-v7a** *(32-bit)* | 65.5 MiB | [VersCall-v1.0.4-armeabi-v7a-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.4/VersCall-v1.0.4-armeabi-v7a-debug.apk) | `587bb2f302c56ff0c97def5f212038372cfaaa67c48c44642d00168bab2d3ede` |
+| **x86** *(emulators)* | 66.5 MiB | [VersCall-v1.0.4-x86-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.4/VersCall-v1.0.4-x86-debug.apk) | `d4d6571f5b7907d0deb938c3e8cb4bd26ce4bc54e40232651e512ea99c3cfaac` |
 <!-- DOWNLOADS_TABLE_END -->
 
 ```bash
@@ -104,7 +105,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 | Field | Value |
 | :--- | :--- |
 | **Package ID (`applicationId`)** | `com.vers.call` |
-| **Version** | `1.0.3` (`versionCode = 4`) |
+| **Version** | `1.0.4` (`versionCode = 5`) |
 | **Android Support** | Android 9.0+ (`minSdk = 28`, `compileSdk`/`targetSdk = 36`) |
 | **UI Stack** | Kotlin `2.3.20` · Jetpack Compose · Material 3 Expressive · AGSL Liquid Glass |
 | **Native Cores** | `libverscall_core.so` (`verscall-core 0.2.0`, Rust) + `libpjsua2.so` (PJSIP C++) |

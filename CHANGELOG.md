@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.0.4 — 2026-12-31
+Privacy, `GlassScope` rendering fixes, unified theming & WCAG contrast, `Doctor & Settings` polish, and refreshed editorial website (`versionCode 5`).
+
+### Privacy & Permissions
+- **Removed `MANAGE_EXTERNAL_STORAGE` (All files access):** Android 10+ call recordings now save directly to `Music/JioCall` via Scoped Storage `MediaStore`, with legacy storage permissions capped (`WRITE_EXTERNAL_STORAGE maxSdkVersion=29`, `READ_EXTERNAL_STORAGE maxSdkVersion=32`). Startup All-files permission prompt removed.
+- **SIP Log Redaction (`PjsipBackend.kt`):** Lowered PJSIP log level from `5` to `3` and redacted `Authorization`, `Proxy-Authorization`, `WWW-Authenticate`, `P-Preferred-Identity`, and SIP user numbers from logcat output.
+
+### Rendering, Performance & UI Fixes
+- **Static `GlassScope` Backdrop Cache + Content Refresh (`GlassBackdrop.kt`, `GlassScope.kt`, `GlassScopeNode.kt`, `GlassElementNode.kt`):** Stopped re-recording the full dot-grid backdrop on every animation frame while automatically forcing a single refresh whenever glass elements attach/detach or lack a `contentLayer` (fixing a blank floating nav bar after returning from `Accounts`).
+- **Smoother Navigation Bar (`VersGlassKit.kt`, `MainActivity.kt`):** Removed `mutableStateOf` bounds reads from composition, tightened FAB expansion spring, snapped near-zero merge radius to `0.dp`, disabled ambient dot animation, and aligned the nav accent to `MaterialTheme.colorScheme.primary`.
+- **Unified Theme & Contrast (`Theme.kt`, `Components.kt`, `RecentsScreen.kt`, `ContactsScreen.kt`, `DialerScreen.kt`):** Replaced hardcoded olive-green colors with active `MaterialTheme.colorScheme` roles, raised card/keypad alpha (`0.97`/`0.98` and `0.96`/`0.97`) to stop dots bleeding through, bumped action buttons to `44.dp`, and switched `onPrimary` to exact WCAG contrast comparison (`#061A17` vs white).
+- **`GlassStudioSheet` & `Doctor & Settings` (`GlassStudioSheet.kt`, `HealthDoctorScreen.kt`):** Enabled full-height `skipPartiallyExpanded = true` sheet matching active surface/backdrop colors (`Contacts` label), removed duplicate quick-hub row, split inline save banners per card, hid the dead `Manage` button on Android 10+ `Recording Folder`, made `Codec order` single-line, and refreshed live permission/gateway status on `ON_RESUME`.
+
+### Website & Docs (`index.html`, `README.md`)
+- Rebuilt `index.html` as a clean daylight/dark editorial product page with subtle `MaterialGlass` top pill nav, mobile bottom dock, `Light app | Dark app` screenshot switcher, live Rust-style number formatter strip, animated `0 → 100` Health Doctor ring, filmstrip controls, and verified `v1.0.4` SHA-256 download ledger.
+- Added `.nojekyll` for direct static GitHub Pages deployment.
+
 ## v1.0.3 — 2026-12-31
 Rust Core v0.2.0, zero-lag 10-digit dialer fix, organized 4-tab Settings, and animated website update (`versionCode 4`).
 
