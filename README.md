@@ -89,10 +89,10 @@ Prebuilt APKs for **v1.0.3** are built automatically by [`.github/workflows/rele
 <!-- DOWNLOADS_TABLE_START -->
 | Build | Size | Direct Download | SHA-256 |
 | :--- | :---: | :--- | :--- |
-| **arm64-v8a** *(recommended)* | Pending CI | [GitHub Releases (latest)](https://github.com/07essi/VersCall/releases/latest) | Verified in `SHA256SUMS.txt` |
-| **universal** *(all ABIs)* | Pending CI | [GitHub Releases (latest)](https://github.com/07essi/VersCall/releases/latest) | Verified in `SHA256SUMS.txt` |
-| **armeabi-v7a** *(32-bit)* | Pending CI | [GitHub Releases (latest)](https://github.com/07essi/VersCall/releases/latest) | Verified in `SHA256SUMS.txt` |
-| **x86** *(emulators)* | Pending CI | [GitHub Releases (latest)](https://github.com/07essi/VersCall/releases/latest) | Verified in `SHA256SUMS.txt` |
+| **arm64-v8a** *(recommended)* | 68.2 MiB | [VersCall-v1.0.3-arm64-v8a-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.3/VersCall-v1.0.3-arm64-v8a-debug.apk) | `55befe6d3becb0fe73035e1f586c03db29191486247b8955092aa147d5f8f4f2` |
+| **universal** *(all ABIs)* | 77.2 MiB | [VersCall-v1.0.3-universal-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.3/VersCall-v1.0.3-universal-debug.apk) | `48e7eac331357967936ca7fb07b22e8668d75abd5f418b42dbfc98eb39f3606c` |
+| **armeabi-v7a** *(32-bit)* | 67.6 MiB | [VersCall-v1.0.3-armeabi-v7a-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.3/VersCall-v1.0.3-armeabi-v7a-debug.apk) | `ac1eb2ff0d7e3dbe5fe5398873d4d150a232fbed1a4ff04bb3b141ed6fcbf985` |
+| **x86** *(emulators)* | 68.7 MiB | [VersCall-v1.0.3-x86-debug.apk](https://github.com/07essi/VersCall/releases/download/v1.0.3/VersCall-v1.0.3-x86-debug.apk) | `bd191b84ddc28c978f42cbe99848a8c80cd27ba95c43f3431be2a5c2bf852645` |
 <!-- DOWNLOADS_TABLE_END -->
 
 ```bash
