@@ -1,182 +1,45 @@
+mod contact_index;
+mod diagnostics;
+mod dialplan;
+mod phone;
+
 use jni::objects::{JClass, JString};
-use jni::sys::{jdouble, jint, jlong, jstring};
+use jni::sys::{jboolean, jdouble, jint, jintArray, jlong, jstring, JNI_FALSE, JNI_TRUE};
 use jni::JNIEnv;
-use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
-use std::time::{Duration, Instant};
-
-/// DJB2-derived JioFiber virtual MAC & instance UUID (matches Jio Juice ONT spec).
-fn jio_identity_json(hostname: &str) -> String {
-    let mut h: u32 = 0;
-    for b in hostname.as_bytes() {
-        h = h.wrapping_mul(33).wrapping_add(*b as u32);
-    }
-    let b0 = (h & 0xFF) as u8;
-    let b1 = ((h >> 8) & 0xFF) as u8;
-    let b2 = ((h >> 16) & 0xFF) as u8;
-    let b3 = ((h >> 24) & 0xFF) as u8;
-    format!(
-        r#"{{"mac":"00:00:{:02x}:{:02x}:{:02x}:{:02x}","uuid":"00000000-0000-1000-8000-0000{:02X}{:02X}{:02X}{:02X}"}}"#,
-        b0, b1, b2, b3, b0, b1, b2, b3
-    )
-}
-
-/// Fast native TCP reachability probe returning round-trip latency in ms, or -1 if unreachable.
-fn tcp_probe_ms(host: &str, port: u16, timeout_ms: u64) -> i64 {
-    let addr_str = format!("{}:{}", host.trim(), port);
-    let addrs: Vec<SocketAddr> = match addr_str.to_socket_addrs() {
-        Ok(it) => it.collect(),
-        Err(_) => return -1,
-    };
-    let timeout = Duration::from_millis(timeout_ms.clamp(200, 10_000));
-    for addr in addrs {
-        let start = Instant::now();
-        if TcpStream::connect_timeout(&addr, timeout).is_ok() {
-            return start.elapsed().as_millis().max(1) as i64;
-        }
-    }
-    -1
-}
-
-/// Native ITU-T E-model MOS estimator (1.0 - 4.5).
-fn calculate_mos(packets: i64, lost: i64, jitter_ms: f64, rtt_ms: f64) -> f64 {
-    let total = (packets.max(0) + lost.max(0)) as f64;
-    let loss = if total == 0.0 {
-        0.0
-    } else {
-        (lost.max(0) as f64 / total).clamp(0.0, 1.0)
-    };
-    let delay = rtt_ms.max(0.0) / 2.0 + 270.0 + jitter_ms.max(0.0);
-    let id = 0.024 * delay + if delay >= 177.3 { 0.11 * (delay - 177.3) } else { 0.0 };
-    let ie = 19.8 * (1.0 + 29.7 * loss).ln();
-    let r = 94.2 - id - ie;
-    let mos = if r < 0.0 {
-        1.0
-    } else if r > 100.0 {
-        4.5
-    } else {
-        1.0 + 0.035 * r + 7.1e-6 * r * (r - 60.0) * (100.0 - r)
-    };
-    mos.clamp(1.0, 4.5)
-}
-
-/// Native capped exponential backoff calculator with deterministic hash jitter.
-fn compute_backoff_ms(attempt: i32, base_ms: i64, max_ms: i64, code: i32) -> i64 {
-    let safe_attempt = attempt.max(1) as u32;
-    let floor = match code {
-        500..=599 => base_ms.saturating_mul(2),
-        408 => base_ms,
-        _ => base_ms,
-    };
-    let exp = (safe_attempt - 1).min(6);
-    let raw = (floor.saturating_mul(1i64 << exp)).min(max_ms.max(1_000));
-    // Light ±15% deterministic variation so clients don't stampede routers.
-    let salt = ((attempt.wrapping_mul(2654435761u32 as i32) ^ code) & 0xFF) as f64 / 255.0;
-    let factor = 0.85 + salt * 0.30;
-    ((raw as f64) * factor).round().clamp(1_000.0, max_ms.max(1_000) as f64) as i64
-}
-
-fn classify_sip_error(code: i32, detail: &str, is_jio: bool) -> String {
-    let d = detail.to_lowercase();
-    let (kind, severity, fix, hint) = if matches!(code, 401 | 407) {
-        (
-            "AUTH_EXPIRED",
-            "ERROR",
-            if is_jio { "RENEW_JIO" } else { "OPEN_ACCOUNTS" },
-            if is_jio {
-                "Temporary Jio credentials expired — tap Renew Jio."
-            } else {
-                "Verify SIP username, auth ID, and password."
-            },
-        )
-    } else if code == 403 {
-        (
-            "FORBIDDEN",
-            "ERROR",
-            if is_jio { "RENEW_JIO" } else { "OPEN_ACCOUNTS" },
-            if is_jio {
-                "Router session rotated — renew Jio credentials."
-            } else {
-                "Check Caller ID or auth username."
-            },
-        )
-    } else if (500..=599).contains(&code) {
-        (
-            "SERVER_5XX",
-            "ERROR",
-            "RECONNECT",
-            "Upstream voice server busy — auto-backoff engaged.",
-        )
-    } else if code == 408 || d.contains("timeout") || d.contains("timed out") {
-        (
-            "TIMEOUT",
-            "ERROR",
-            "RECONNECT",
-            if is_jio {
-                "Check JioFiber Wi-Fi or VPN route to 192.168.29.0/24."
-            } else {
-                "Check SIP server host, port, and firewall."
-            },
-        )
-    } else if matches!(code, 488 | 415 | 606) {
-        (
-            "CODEC_MISMATCH",
-            "WARN",
-            if is_jio { "PRIORITIZE_AMR" } else { "PRIORITIZE_PCMA" },
-            if is_jio {
-                "Jio IMS requires AMR-WB / AMR octet-align=1."
-            } else {
-                "Move PCMA (G.711 A-law) to the top for Airtel/BSNL."
-            },
-        )
-    } else if d.contains("tls") || d.contains("ssl") || d.contains("cert") {
-        (
-            "TLS_ERROR",
-            "ERROR",
-            "TEST_ROUTER",
-            "TLS handshake failed — verify port 5068 or transport.",
-        )
-    } else if d.contains("dns") || d.contains("unknownhost") || d.contains("resolve") {
-        (
-            "DNS_ERROR",
-            "ERROR",
-            "RECONNECT",
-            "DNS lookup failed on current network.",
-        )
-    } else if d.contains("no remote audio") || d.contains("rx=0") {
-        (
-            "MEDIA_ONE_WAY",
-            "WARN",
-            "RECONNECT",
-            "Outbound audio is flowing but 0 inbound RTP arrived.",
-        )
-    } else {
-        (
-            "UNKNOWN",
-            "INFO",
-            "OPEN_LOGS",
-            "Inspect live SIP packets in Diagnostics.",
-        )
-    };
-    format!(
-        r#"{{"kind":"{}","severity":"{}","fix":"{}","hint":"{}"}}"#,
-        kind, severity, fix, hint
-    )
-}
 
 fn jstr(env: &mut JNIEnv, s: &JString) -> String {
     env.get_string(s).map(|v| v.into()).unwrap_or_default()
 }
 
 fn out_str(env: &mut JNIEnv, s: String) -> jstring {
-    env.new_string(s).map(|v| v.into_raw()).unwrap_or(std::ptr::null_mut())
+    env.new_string(s)
+        .map(|v| v.into_raw())
+        .unwrap_or(std::ptr::null_mut())
 }
+
+fn out_int_array(env: &mut JNIEnv, vals: &[i32]) -> jintArray {
+    match env.new_int_array(vals.len() as i32) {
+        Ok(arr) => {
+            if !vals.is_empty() {
+                let _ = env.set_int_array_region(&arr, 0, vals);
+            }
+            arr.into_raw()
+        }
+        Err(_) => std::ptr::null_mut(),
+    }
+}
+
+// ------------------------------------------------------------------ Diagnostics
 
 #[no_mangle]
 pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeVersion(
     mut env: JNIEnv,
     _cls: JClass,
 ) -> jstring {
-    out_str(&mut env, format!("verscall-core {} (rust)", env!("CARGO_PKG_VERSION")))
+    out_str(
+        &mut env,
+        format!("verscall-core {} (rust)", env!("CARGO_PKG_VERSION")),
+    )
 }
 
 #[no_mangle]
@@ -191,7 +54,7 @@ pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeTcpProbeM
     if port <= 0 || port > 65535 {
         return -1;
     }
-    tcp_probe_ms(&h, port as u16, timeout_ms.max(200) as u64)
+    diagnostics::tcp_probe_ms(&h, port as u16, timeout_ms.max(200) as u64)
 }
 
 #[no_mangle]
@@ -203,7 +66,7 @@ pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeCalculate
     jitter_ms: jdouble,
     rtt_ms: jdouble,
 ) -> jdouble {
-    calculate_mos(packets, lost, jitter_ms, rtt_ms)
+    diagnostics::calculate_mos(packets, lost, jitter_ms, rtt_ms)
 }
 
 #[no_mangle]
@@ -215,7 +78,7 @@ pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeBackoffMs
     max_ms: jlong,
     code: jint,
 ) -> jlong {
-    compute_backoff_ms(attempt, base_ms, max_ms, code)
+    diagnostics::compute_backoff_ms(attempt, base_ms, max_ms, code)
 }
 
 #[no_mangle]
@@ -227,7 +90,7 @@ pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeClassifyE
     is_jio: jint,
 ) -> jstring {
     let d = jstr(&mut env, &detail);
-    out_str(&mut env, classify_sip_error(code, &d, is_jio != 0))
+    out_str(&mut env, diagnostics::classify_sip_error_json(code, &d, is_jio != 0))
 }
 
 #[no_mangle]
@@ -237,5 +100,260 @@ pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeJioIdenti
     hostname: JString,
 ) -> jstring {
     let h = jstr(&mut env, &hostname);
-    out_str(&mut env, jio_identity_json(&h))
+    out_str(&mut env, diagnostics::jio_identity_json(&h))
+}
+
+// ------------------------------------------------------------------ Phone engine
+
+#[no_mangle]
+pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeCleanDialInput(
+    mut env: JNIEnv,
+    _cls: JClass,
+    raw: JString,
+) -> jstring {
+    let s = jstr(&mut env, &raw);
+    out_str(&mut env, phone::clean_dial_input(&s))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeLookupBucket(
+    mut env: JNIEnv,
+    _cls: JClass,
+    raw: JString,
+) -> jstring {
+    let s = jstr(&mut env, &raw);
+    out_str(&mut env, phone::lookup_bucket(&s))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeFormatDisplay(
+    mut env: JNIEnv,
+    _cls: JClass,
+    raw: JString,
+    region: JString,
+) -> jstring {
+    let s = jstr(&mut env, &raw);
+    let r = jstr(&mut env, &region);
+    out_str(&mut env, phone::format_display(&s, &r))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeFormatAsYouType(
+    mut env: JNIEnv,
+    _cls: JClass,
+    raw: JString,
+    region: JString,
+) -> jstring {
+    let s = jstr(&mut env, &raw);
+    let r = jstr(&mut env, &region);
+    out_str(&mut env, phone::format_as_you_type(&s, &r))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeSearchDigitVariants(
+    mut env: JNIEnv,
+    _cls: JClass,
+    query: JString,
+    region: JString,
+) -> jstring {
+    let q = jstr(&mut env, &query);
+    let r = jstr(&mut env, &region);
+    let variants = phone::search_digit_variants(&q, &r);
+    out_str(&mut env, variants.join("\n"))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeMatchNumbers(
+    mut env: JNIEnv,
+    _cls: JClass,
+    num_a: JString,
+    num_b: JString,
+    region: JString,
+) -> jboolean {
+    let a = jstr(&mut env, &num_a);
+    let b = jstr(&mut env, &num_b);
+    let r = jstr(&mut env, &region);
+    if phone::match_numbers(&a, &b, &r) {
+        JNI_TRUE
+    } else {
+        JNI_FALSE
+    }
+}
+
+// ------------------------------------------------------------------ Contact Index
+
+#[no_mangle]
+pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeIndexContacts(
+    mut env: JNIEnv,
+    _cls: JClass,
+    payload: JString,
+) -> jint {
+    let p = jstr(&mut env, &payload);
+    contact_index::replace_global_index(&p) as jint
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeResolveContactIndex(
+    mut env: JNIEnv,
+    _cls: JClass,
+    number: JString,
+) -> jint {
+    let n = jstr(&mut env, &number);
+    contact_index::global_resolve_index(&n)
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeSearchDialIndices(
+    mut env: JNIEnv,
+    _cls: JClass,
+    query: JString,
+    limit: jint,
+) -> jintArray {
+    let q = jstr(&mut env, &query);
+    let hits = contact_index::global_search_dial(&q, limit.max(0) as usize);
+    out_int_array(&mut env, &hits)
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeSearchContactIndices(
+    mut env: JNIEnv,
+    _cls: JClass,
+    query: JString,
+) -> jintArray {
+    let q = jstr(&mut env, &query);
+    let hits = contact_index::global_search_contacts(&q);
+    out_int_array(&mut env, &hits)
+}
+
+// ------------------------------------------------------------------ Dial Plan
+
+#[no_mangle]
+pub extern "system" fn Java_com_pp_jiocall_health_RustCoreBridge_nativeFormatDialPlan(
+    mut env: JNIEnv,
+    _cls: JClass,
+    number: JString,
+    prefix: JString,
+    plan: JString,
+) -> jstring {
+    let n = jstr(&mut env, &number);
+    let p = jstr(&mut env, &prefix);
+    let pl = jstr(&mut env, &plan);
+    match dialplan::format_number(&n, &p, &pl) {
+        Some(res) => out_str(&mut env, res),
+        None => std::ptr::null_mut(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Instant;
+
+    #[test]
+    fn phone_formatting_and_cleaning() {
+        assert_eq!(phone::format_as_you_type("9000123456", "IN"), "90001 23456");
+        assert_eq!(phone::format_display("9000123456", "IN"), "90001 23456");
+        assert_eq!(phone::format_display("+919000123456", "IN"), "+91 90001 23456");
+        assert_eq!(phone::format_as_you_type("+919000123456", "IN"), "+91 90001 23456");
+        assert_eq!(phone::format_display("198", "IN"), "198");
+        assert_eq!(phone::format_display("1 98", "IN"), "198");
+        assert_eq!(phone::format_display("*123#", "IN"), "*123#");
+        assert_eq!(phone::format_display("18008969999", "IN"), "1800 896 9999");
+        assert_eq!(phone::format_display("+14155550199", "IN"), "+1 415-555-0199");
+        assert_eq!(phone::clean_dial_input("tel:+91 (900) 012-3456"), "+919000123456");
+        assert_eq!(phone::clean_dial_input("1-800-FLOWERS"), "18003569377");
+        assert_eq!(phone::lookup_bucket("1 98"), "S:198");
+        assert_eq!(phone::lookup_bucket("+91 90001 23456"), "9000123456");
+    }
+
+    #[test]
+    fn phone_matching_semantics() {
+        assert!(phone::match_numbers("+919000123456", "09000123456", "IN"));
+        assert!(phone::match_numbers("9000123456", "+91 90001 23456", "IN"));
+        assert!(!phone::match_numbers("+19000123456", "+919000123456", "IN"));
+        assert!(!phone::match_numbers("198", "+91198", "IN"));
+        assert!(!phone::match_numbers("198", "9876543198", "IN"));
+        assert!(phone::match_numbers("sip:9876543210@ims.jio.com", "09876543210", "IN"));
+    }
+
+    #[test]
+    fn contact_index_t9_and_10k_perf() {
+        let mut pairs = Vec::with_capacity(10_005);
+        pairs.push(("Amit Sharma".to_string(), "+919876543210".to_string()));
+        pairs.push(("Amit Sharma".to_string(), "+919876543210".to_string()));
+        pairs.push(("Pooja Verma".to_string(), "9123456789".to_string()));
+        pairs.push(("Jio Care".to_string(), "198".to_string()));
+        pairs.push(("Demo User 🚀".to_string(), "+919000123456".to_string()));
+        for i in 0..10_000 {
+            pairs.push((
+                format!("Contact User {}", i),
+                format!("+9170{:08}", i),
+            ));
+        }
+
+        let idx = contact_index::ContactIndex::build(pairs);
+
+        assert_eq!(idx.resolve_index("9000123456"), Some(4));
+        assert_eq!(idx.resolve_index("09000123456"), Some(4));
+        assert_eq!(idx.resolve_index("9999999999"), None);
+        assert_eq!(idx.resolve_index("198"), Some(3));
+        assert_eq!(idx.search_dial("2648", 10), vec![0, 1, 2653]); // [0,1] T9 "Amit" first, then +917000002648
+        assert_eq!(idx.search_dial("091234", 10), vec![2]);
+        assert_eq!(idx.search_dial("9000123456", 10), vec![4]);
+        assert_eq!(idx.search_dial("+", 3).len(), 3);
+
+        let t0 = Instant::now();
+        for q in ["9", "90", "900", "9000", "90001", "900012", "9000123", "90001234", "900012345", "9000123456"] {
+            let _ = idx.search_dial(q, 30);
+            let _ = idx.resolve_index(q);
+            let _ = phone::format_as_you_type(q, "IN");
+        }
+        let elapsed = t0.elapsed();
+        println!("10-digit progressive search+resolve+format across 10,005 contacts: {:?}", elapsed);
+        assert!(elapsed.as_millis() < 50, "too slow: {:?}", elapsed);
+    }
+
+    #[test]
+    fn length_prefixed_roundtrip_unicode() {
+        let mut payload = String::new();
+        let samples = vec![
+            ("Demo \"User\"\n🚀", "+919000123456"),
+            ("Mom:Home", "09876543210"),
+        ];
+        for (n, p) in &samples {
+            payload.push_str(&format!("{}:{}{}:{}", n.len(), n, p.len(), p));
+        }
+        let decoded = contact_index::decode_length_prefixed_pairs(&payload);
+        assert_eq!(decoded.len(), 2);
+        assert_eq!(decoded[0].0, samples[0].0);
+        assert_eq!(decoded[0].1, samples[0].1);
+        assert_eq!(decoded[1].0, samples[1].0);
+    }
+
+    #[test]
+    fn dialplan_and_diagnostics() {
+        assert_eq!(
+            dialplan::format_number("09876543210", "", "<0:91>x."),
+            Some("919876543210".to_string())
+        );
+        assert_eq!(
+            dialplan::format_number("9876543210", "", "<:91>x."),
+            Some("919876543210".to_string())
+        );
+        assert_eq!(
+            dialplan::format_number("12345", "", "[2-9]xxxxxxxxx"),
+            None
+        );
+        let mos = diagnostics::calculate_mos(1000, 0, 5.0, 20.0);
+        assert!(mos > 3.0 && mos <= 4.5, "unexpected mos={}", mos);
+        let mos_zero = diagnostics::calculate_mos(0, 0, 10.0, 20.0);
+        assert!(mos_zero >= 1.0 && mos_zero < 1.05, "unexpected mos_zero={}", mos_zero);
+        let id = diagnostics::jio_identity_json("Pixel-9");
+        assert!(id.contains("\"mac\":\"00:00:"));
+        assert!(id.contains("\"uuid\":\"00000000-0000-1000-8000-0000"));
+        let err = diagnostics::classify_sip_error_json(401, "Unauthorized", true);
+        assert!(err.contains("RENEW_JIO"));
+        let backoff = diagnostics::compute_backoff_ms(2, 2000, 60000, 503);
+        assert!(backoff >= 6000 && backoff <= 10000, "backoff={}", backoff);
+    }
 }

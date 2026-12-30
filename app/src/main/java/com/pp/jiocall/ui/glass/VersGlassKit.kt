@@ -9,6 +9,44 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.Icons
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.lerp as lerpColor
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.wrapContentWidth
+import dev.supergooey.materialglass.glass.GlassCorners
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
+import kotlin.math.round
+import kotlin.math.roundToInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -151,7 +189,7 @@ fun VersAmbientBackdrop(
 ) {
     val bg by animateColorAsState(if (dark) palette.darkBg else palette.lightBg, GlassMotion.defaultEffects(), label = "bg")
     val dot by animateColorAsState(
-        (accentOverride ?: if (dark) palette.glowA else palette.seed).copy(alpha = if (dark) 0.34f else 0.24f),
+        (accentOverride ?: if (dark) palette.glowA else palette.seed).copy(alpha = if (dark) 0.42f else 0.30f),
         GlassMotion.defaultEffects(),
         label = "dot",
     )
@@ -166,7 +204,7 @@ fun VersAmbientBackdrop(
                 val w = size.width
                 val h = size.height
                 val step = 24.dp.toPx()
-                val radius = 2.0.dp.toPx()
+                val radius = 2.25.dp.toPx()
                 val cachedPoints = if (showDotGrid) dotCache.pointsFor(w, h, step) else emptyList()
                 val centerA = Offset(w * 0.14f, h * 0.12f)
                 val centerB = Offset(w * 0.88f, h * 0.86f)
@@ -366,9 +404,84 @@ data class VersNavItem(
     val alertDot: Boolean = false,
 )
 
+private fun GlassCorners.lerpCorners(target: GlassCorners, fraction: Float): GlassCorners = GlassCorners(
+    topStart = lerp(topStart, target.topStart, fraction),
+    topEnd = lerp(topEnd, target.topEnd, fraction),
+    bottomEnd = lerp(bottomEnd, target.bottomEnd, fraction),
+    bottomStart = lerp(bottomStart, target.bottomStart, fraction),
+)
+
+private object VersToolbarSpecs {
+    val SelectionLeading = spring<Float>(dampingRatio = 0.7f, stiffness = 700f)
+    val SelectionTrailing = spring<Float>(dampingRatio = 0.8f, stiffness = 300f)
+    val Shove = spring<Float>(dampingRatio = 0.45f, stiffness = 60f)
+    val ItemWeight = spring<Float>(dampingRatio = 0.8f, stiffness = 380f)
+    val TravelMergeRadius = 60.dp
+    const val ShrinkDelay = 0.35f
+    const val ContentFadeEnd = 0.20f
+    const val TintAlpha = 0.75f
+}
+
+@Stable
+private class VersToolbarSelection {
+    var rowCoords: LayoutCoordinates? = null
+    var target by mutableStateOf<Rect?>(null)
+    var color by mutableStateOf(Color.Transparent)
+    var shown by mutableStateOf(false)
+    var rightward = true
+    val left = Animatable(0f)
+    val right = Animatable(0f)
+    val items = mutableListOf<VersToolbarEntry>()
+
+    fun itemAt(x: Float, current: VersToolbarEntry?): VersToolbarEntry? =
+        items.firstOrNull { it.bounds?.let { b -> x >= b.left && x < b.right } == true } ?: current
+
+    fun boundsOf(item: LayoutCoordinates): Rect? {
+        val row = rowCoords ?: return null
+        if (!row.isAttached || !item.isAttached) return null
+        return row.localBoundingBoxOf(item, clipBounds = false)
+    }
+}
+
+private class VersToolbarEntry {
+    var bounds: Rect? = null
+    var onClick: () -> Unit = {}
+}
+
+private suspend fun PointerInputScope.versSweepSelect(
+    selection: VersToolbarSelection,
+    onTick: () -> Unit,
+) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        var current = selection.itemAt(down.position.x, null) ?: return@awaitEachGesture
+        var sweeping = false
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            if (!change.pressed) {
+                if (sweeping) change.consume()
+                break
+            }
+            val hit = selection.itemAt(change.position.x, current)
+            if (hit != null && hit !== current) {
+                sweeping = true
+                current = hit
+                hit.onClick()
+                onTick()
+            }
+            if (sweeping) change.consume()
+        }
+    }
+}
+
+private val LocalVersToolbarSelection = staticCompositionLocalOf<VersToolbarSelection?> { null }
+
 /**
- * Chunky Material 3 Expressive Floating Glass Navigation Toolbar
- * tinted with primaryContainer (75%) + bold saturated primary active pill + PressSpring squish!
+ * Real Rahkeen/MaterialGlass HorizontalFloatingToolbar port for VersCall:
+ * - Crisp at rest (mergeRadius = 0.dp), gooey 60.dp * 4t(1-t) travel merge bell mid-flight.
+ * - Dual-spring sliding selection pill (leading 700/0.7, trailing 300/0.8) with sweep-select drag.
+ * - Optional trailing glass FAB with 1.12x actor growth and k=60, ζ=0.45 neighbor shove reactor.
  */
 @Composable
 fun GlassScope.VersGlassFloatingNavBar(
@@ -378,95 +491,442 @@ fun GlassScope.VersGlassFloatingNavBar(
     accentColor: Color,
     config: VersGlassConfig,
     modifier: Modifier = Modifier,
+    showFab: Boolean = false,
+    fabIcon: ImageVector = Icons.Rounded.Call,
+    fabContentDescription: String = "Open dialpad",
+    onFabClick: () -> Unit = {},
 ) {
-    val group = remember { GlassGroup(mergeRadius = 18.dp) }
+    val group = remember { GlassGroup(mergeRadius = 0.dp) }
     val haptics = LocalHapticFeedback.current
-    val barTint = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+    val pillTint = MaterialTheme.colorScheme.primaryContainer.copy(alpha = VersToolbarSpecs.TintAlpha)
+    val fabTint = accentColor.copy(alpha = 0.88f)
     val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
-    val barHeight = 72.dp
+    val onPrimary = MaterialTheme.colorScheme.onPrimary
+    val barHeight = 68.dp
+    val fabSize = 56.dp
+    val fabGap = 8.dp
+    val appearance = config.toAppearance(minOf(barHeight, fabSize))
 
-    Row(
+    val expansion = remember { Animatable(if (showFab) 1f else 0f) }
+    val fabPress = remember { Animatable(0f) }
+    val fabShove = remember { Animatable(0f) }
+
+    LaunchedEffect(showFab) {
+        expansion.animateTo(
+            targetValue = if (showFab) 1f else 0f,
+            animationSpec = spring(
+                dampingRatio = if (showFab) Spring.DampingRatioLowBouncy else Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessVeryLow,
+                visibilityThreshold = 0.0001f,
+            ),
+        )
+    }
+
+    val fabInteraction = remember { MutableInteractionSource() }
+    val fabSquish = remember { Animatable(0f) }
+    PressSpring(
+        interactionSource = fabInteraction,
+        press = fabPress,
+        spatialSpec = GlassMotion.slowSpatial(),
+        shove = fabShove,
+        shoveSpec = VersToolbarSpecs.Shove,
+    )
+    val fabPressed by fabInteraction.collectIsPressedAsState()
+    LaunchedEffect(fabPressed) {
+        fabSquish.animateTo(if (fabPressed) 1f else 0f, GlassMotion.fastSpatial())
+    }
+
+    val selection = remember { VersToolbarSelection() }
+    LaunchedEffect(selection) {
+        snapshotFlow { selection.target }.filterNotNull().collect { target ->
+            if (!selection.shown) {
+                selection.left.snapTo(target.left)
+                selection.right.snapTo(target.right)
+                selection.shown = true
+                return@collect
+            }
+            val rightward = selection.rightward
+            launch {
+                selection.left.animateTo(
+                    target.left,
+                    if (rightward) VersToolbarSpecs.SelectionTrailing else VersToolbarSpecs.SelectionLeading,
+                )
+            }
+            launch {
+                selection.right.animateTo(
+                    target.right,
+                    if (rightward) VersToolbarSpecs.SelectionLeading else VersToolbarSpecs.SelectionTrailing,
+                )
+            }
+        }
+    }
+
+    Layout(
         modifier = modifier
             .padding(horizontal = 12.dp)
-            .widthIn(max = 460.dp)
-            .height(barHeight)
-            .glass(
-                cornerRadius = barHeight / 2f,
-                tint = barTint,
-                group = group,
-                appearance = config.toAppearance(barHeight),
-            )
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        items.forEachIndexed { index, item ->
-            val selected = index == selectedIndex
-            val interactionSource = remember { MutableInteractionSource() }
-            val press = remember { Animatable(0f) }
-            PressSpring(interactionSource, press, GlassMotion.slowSpatial())
-            val bgAlpha by animateFloatAsState(
-                targetValue = if (selected) 1f else 0f,
-                animationSpec = GlassMotion.fastEffects(),
-                label = "nav_bg",
-            )
-            val fgColor by animateColorAsState(
-                targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else onContainer,
-                animationSpec = GlassMotion.fastEffects(),
-                label = "nav_fg",
-            )
-            val pillCorner by animateDpAsState(
-                targetValue = pressCorner(
-                    height = 56.dp,
-                    rest = if (selected) 20.dp else 28.dp,
-                    press = press.value,
-                ),
-                animationSpec = GlassMotion.fastSpatial(),
-                label = "nav_corner",
-            )
-            val s = PressShape.scale(press.value)
+            .widthIn(max = 460.dp),
+        content = {
+            // Child 0: trailing FAB (placed behind pill so it emerges cleanly out of the trailing edge)
+            val e = expansion.value
+            val collapse = 1f - e
+            val shrink = ((collapse - VersToolbarSpecs.ShrinkDelay) / (1f - VersToolbarSpecs.ShrinkDelay)).coerceIn(0f, 1f)
+            val travel = (4f * e * collapse).coerceIn(0f, 1f)
+            val fabCorner = lerp(16.dp, PressShape.corner(fabSize), fabSquish.value.coerceIn(0f, 1f))
             Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .height(56.dp)
-                    .graphicsLayer { scaleX = s; scaleY = s }
-                    .clip(RoundedCornerShape(pillCorner))
-                    .background(accentColor.copy(alpha = bgAlpha))
+                    .glass(
+                        corners = GlassCorners(fabCorner),
+                        tint = fabTint,
+                        group = group,
+                        scale = 1f - shrink,
+                        appearance = appearance,
+                        mergeRadius = VersToolbarSpecs.TravelMergeRadius * travel,
+                    )
+                    .graphicsLayer {
+                        alpha = (1f - (1f - expansion.value) / VersToolbarSpecs.ContentFadeEnd).coerceIn(0f, 1f)
+                    }
+                    .then(if (showFab) Modifier else Modifier.clearAndSetSemantics {})
                     .clickable(
-                        interactionSource = interactionSource,
+                        interactionSource = fabInteraction,
                         indication = null,
+                        enabled = showFab,
+                        role = Role.Button,
                         onClick = {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onSelect(index)
+                            onFabClick()
                         },
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Box {
-                        Icon(item.icon, item.label, tint = fgColor, modifier = Modifier.size(22.dp))
-                        if (item.badgeCount > 0 || item.alertDot) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .size(8.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(Color(0xFFFF3B5C)),
+                Icon(fabIcon, fabContentDescription, tint = onPrimary, modifier = Modifier.size(24.dp))
+            }
+
+            // Child 1: main toolbar pill
+            Box(
+                modifier = Modifier
+                    .glass(
+                        cornerRadius = barHeight / 2f,
+                        tint = pillTint,
+                        group = group,
+                        appearance = appearance,
+                    )
+                    .graphicsLayer {
+                        shape = RoundedCornerShape(barHeight / 2f)
+                        clip = true
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                CompositionLocalProvider(
+                    LocalContentColor provides onContainer,
+                    LocalVersToolbarSelection provides selection,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .wrapContentWidth(Alignment.CenterHorizontally, unbounded = false)
+                            .padding(horizontal = 6.dp, vertical = 6.dp)
+                            .onPlaced { selection.rowCoords = it }
+                            .pointerInput(selection) {
+                                versSweepSelect(selection) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
+                            }
+                            .drawWithCache {
+                                onDrawBehind {
+                                    val target = selection.target
+                                    if (!selection.shown || target == null) return@onDrawBehind
+                                    val l = selection.left.value
+                                    val w = selection.right.value - l
+                                    if (w <= 0f) return@onDrawBehind
+                                    drawRoundRect(
+                                        color = selection.color,
+                                        topLeft = Offset(l, target.top),
+                                        size = Size(w, target.height),
+                                        cornerRadius = CornerRadius(target.height / 2f),
+                                    )
+                                }
+                            },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        items.forEachIndexed { index, item ->
+                            val selected = index == selectedIndex
+                            val itemWeight by animateFloatAsState(
+                                targetValue = if (selected) 1.28f else 1f,
+                                animationSpec = VersToolbarSpecs.ItemWeight,
+                                label = "tb_weight_$index",
+                            )
+                            VersToolbarItemSlot(
+                                item = item,
+                                selected = selected,
+                                selectedContainerColor = accentColor,
+                                selectedContentColor = onPrimary,
+                                contentColor = onContainer,
+                                modifier = Modifier.weight(itemWeight),
+                                onClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelect(index)
+                                },
                             )
                         }
                     }
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = item.label,
-                        color = fgColor,
-                        style = TextStyle(
-                            fontFamily = VersSansFamily,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            fontSize = 11.sp,
-                        ),
-                        maxLines = 1,
+                }
+            }
+        },
+    ) { measurables, constraints ->
+        val (fabMeasurable, pillMeasurable) = measurables
+        val e = expansion.value
+        val p = fabPress.value.coerceAtLeast(0f)
+        val s = fabShove.value // unclamped reactor for authentic release bounce!
+        val barH = barHeight.roundToPx()
+        val fabPx = fabSize.toPx()
+        val gapPx = fabGap.toPx()
+        val halfGrow = PressShape.growth(fabPx) / 2f
+
+        val maxRowW = constraints.maxWidth
+        val reservedFabW = (e.coerceAtLeast(0f) * (gapPx + fabPx)).roundToInt()
+        val basePillW = (maxRowW - reservedFabW).coerceIn(180, maxRowW)
+        val pillW = round(basePillW - s * halfGrow).toInt().coerceIn(140, maxRowW)
+
+        val pillPlaceable = pillMeasurable.measure(Constraints.fixed(pillW, barH))
+        val restRight = basePillW + e * (gapPx + fabPx)
+        val fabRight = restRight + p * halfGrow
+        val fabLeft = restRight - fabPx - p * halfGrow
+        val fabH = fabPx + p * 2f * halfGrow
+        val fabTop = (barH - fabH) / 2f
+        val l = round(fabLeft).toInt()
+        val t = round(fabTop).toInt()
+        val fabPlaceable = fabMeasurable.measure(
+            Constraints.fixed(
+                (round(fabRight).toInt() - l).coerceAtLeast(0),
+                (round(fabTop + fabH).toInt() - t).coerceAtLeast(0),
+            ),
+        )
+        val totalW = round(restRight).toInt().coerceIn(basePillW, maxRowW)
+        layout(totalW, barH) {
+            fabPlaceable.placeRelative(l, t)
+            pillPlaceable.placeRelative(0, 0)
+        }
+    }
+}
+
+@Composable
+private fun VersToolbarItemSlot(
+    item: VersNavItem,
+    selected: Boolean,
+    selectedContainerColor: Color,
+    selectedContentColor: Color,
+    contentColor: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val selection = LocalVersToolbarSelection.current
+    val coords = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    var bounds by remember { mutableStateOf<Rect?>(null) }
+    val entry = remember { VersToolbarEntry() }
+    val currentClick by rememberUpdatedState(onClick)
+    val wasSelected = remember { booleanArrayOf(false) }
+
+    DisposableEffect(selection) {
+        entry.onClick = { currentClick() }
+        selection?.items?.add(entry)
+        onDispose { selection?.items?.remove(entry) }
+    }
+
+    SideEffect {
+        if (selected && selection != null) {
+            selection.color = selectedContainerColor
+            val cur = coords[0]?.let { selection.boundsOf(it) }
+            if (!wasSelected[0] && cur != null) {
+                selection.rightward = cur.center.x > (selection.left.value + selection.right.value) / 2f
+            }
+            cur?.let { selection.target = it }
+        }
+        wasSelected[0] = selected
+    }
+
+    val coverage = if (selection == null || !selection.shown) {
+        if (selected) 1f else 0f
+    } else {
+        bounds?.let { b ->
+            val ov = minOf(b.right, selection.right.value) - maxOf(b.left, selection.left.value)
+            (ov / b.width.coerceAtLeast(1f)).coerceIn(0f, 1f)
+        } ?: 0f
+    }
+    val fgColor = lerpColor(contentColor, selectedContentColor, coverage)
+
+    Box(
+        modifier = modifier
+            .height(56.dp)
+            .onGloballyPositioned { c ->
+                coords[0] = c
+                val b = selection?.boundsOf(c) ?: return@onGloballyPositioned
+                bounds = b
+                entry.bounds = b
+                if (selected) selection.target = b
+            }
+            .clip(RoundedCornerShape(28.dp))
+            .selectable(
+                selected = selected,
+                onClick = onClick,
+                role = Role.Tab,
+                interactionSource = null,
+                indication = null,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Box {
+                Icon(item.icon, item.label, tint = fgColor, modifier = Modifier.size(21.dp))
+                if (item.badgeCount > 0 || item.alertDot) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(8.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0xFFE11D48)),
                     )
                 }
+            }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = item.label,
+                color = fgColor,
+                style = TextStyle(
+                    fontFamily = VersSansFamily,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    fontSize = 11.sp,
+                ),
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/**
+ * Connected MaterialGlass ButtonGroup ported from Rahkeen/MaterialGlass:
+ * - Outer corners full pill, inner corners 8.dp (unchecked) -> 16.dp (pressed) -> height/2 (checked).
+ * - Pressing one button grows it 1.12x and borrows width from neighbors so total width stays fixed.
+ */
+@Composable
+fun GlassScope.VersGlassButtonGroup(
+    labels: List<String>,
+    checked: List<Boolean>,
+    onCheckedChange: (index: Int, checked: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    height: Dp = 52.dp,
+    gap: Dp = 4.dp,
+    appearance: GlassAppearance = GlassAppearance(),
+) {
+    val count = labels.size
+    val group = remember { GlassGroup(mergeRadius = 0.dp) }
+    val presses = remember(count) { List(count) { Animatable(0f) } }
+    val sizedApp = appearance.sizedFor(height)
+    val restTint = MaterialTheme.colorScheme.primaryContainer.copy(alpha = VersToolbarSpecs.TintAlpha)
+    val checkedTint = MaterialTheme.colorScheme.primary.copy(alpha = 0.88f)
+    val restFg = MaterialTheme.colorScheme.onPrimaryContainer
+    val checkedFg = MaterialTheme.colorScheme.onPrimary
+
+    Layout(
+        modifier = modifier,
+        content = {
+            for (i in 0 until count) {
+                val isChecked = checked.getOrElse(i) { false }
+                val src = remember { MutableInteractionSource() }
+                PressSpring(src, presses[i], GlassMotion.slowSpatial())
+                val pressed by src.collectIsPressedAsState()
+                val squish by animateFloatAsState(if (pressed) 1f else 0f, GlassMotion.fastSpatial(), label = "bg_sq_$i")
+                val cAnim = remember { Animatable(if (isChecked) 1f else 0f) }
+                LaunchedEffect(isChecked) {
+                    cAnim.animateTo(
+                        if (isChecked) 1f else 0f,
+                        spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+                    )
+                }
+                val c = cAnim.value
+                val cc = c.coerceIn(0f, 1f)
+                val full = height / 2f
+                val inner = lerp(8.dp, full, c)
+                val leading = i == 0
+                val trailing = i == count - 1
+                val restCorners = GlassCorners(
+                    topStart = if (leading) full else inner,
+                    topEnd = if (trailing) full else inner,
+                    bottomEnd = if (trailing) full else inner,
+                    bottomStart = if (leading) full else inner,
+                )
+                val corners = restCorners.lerpCorners(GlassCorners(PressShape.corner(height)), squish)
+                Box(
+                    modifier = Modifier
+                        .glass(
+                            corners = corners,
+                            tint = lerpColor(restTint, checkedTint, cc),
+                            group = group,
+                            appearance = sizedApp,
+                        )
+                        .toggleable(
+                            value = isChecked,
+                            interactionSource = src,
+                            indication = null,
+                            role = Role.Checkbox,
+                            onValueChange = { onCheckedChange(i, it) },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = labels[i],
+                        color = lerpColor(restFg, checkedFg, cc),
+                        fontFamily = VersSansFamily,
+                        fontWeight = if (isChecked) FontWeight.Bold else FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        modifier = Modifier.wrapContentWidth(unbounded = true).padding(horizontal = 16.dp),
+                    )
+                }
+            }
+        },
+    ) { measurables, constraints ->
+        val gapPx = gap.roundToPx()
+        val totalGap = gapPx * (count - 1).coerceAtLeast(0)
+        val hPx = height.roundToPx()
+        val intrinsic = IntArray(count) { measurables[it].maxIntrinsicWidth(hPx) }
+        val fillW = (constraints.minWidth - totalGap).coerceAtLeast(0)
+        val base = if (count > 0 && fillW > intrinsic.sum()) {
+            IntArray(count) { maxOf(fillW / count, intrinsic[it]) }
+        } else intrinsic
+        val widths = base.copyOf()
+        if (count > 1) {
+            for (i in 0 until count) {
+                val t = presses[i].value.coerceAtLeast(0f)
+                if (t == 0f) continue
+                when (i) {
+                    0, count - 1 -> {
+                        val n = if (i == 0) i + 1 else i - 1
+                        val g = (t * PressShape.growth(base[i].toFloat())).roundToInt()
+                        widths[n] -= g
+                        widths[i] += g
+                    }
+                    else -> {
+                        val g = (t * PressShape.growth(base[i].toFloat()) / 2f).roundToInt()
+                        widths[i - 1] -= g
+                        widths[i + 1] -= g
+                        widths[i] += g * 2
+                    }
+                }
+            }
+        }
+        val tops = IntArray(count)
+        val placeables = measurables.mapIndexed { i, m ->
+            val w = widths[i].coerceAtLeast(0)
+            val h = hPx * PressShape.scale(presses[i].value)
+            tops[i] = ((hPx - h) / 2f).roundToInt()
+            val bottom = ((hPx + h) / 2f).roundToInt()
+            m.measure(Constraints.fixed(w, bottom - tops[i]))
+        }
+        val totalW = (placeables.sumOf { it.width } + totalGap).coerceIn(constraints.minWidth, constraints.maxWidth)
+        layout(totalW, hPx) {
+            var x = 0
+            placeables.forEachIndexed { i, p ->
+                p.placeRelative(x, tops[i])
+                x += p.width + gapPx
             }
         }
     }

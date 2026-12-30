@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -165,8 +166,9 @@ fun DialerScreen(
         contactLookup ?: ContactLookupIndex(contacts)
     }
     val dialLimit = if (number.isBlank()) 40 else 30
-    val syncMatches = remember(number, lookupIndex, dialLimit) {
-        if (lookupIndex.contacts.size <= 400 || number.isBlank()) {
+    val useSyncSearch = lookupIndex.rustSynced || lookupIndex.contacts.size <= 400 || number.isBlank()
+    val syncMatches = remember(number, lookupIndex, dialLimit, useSyncSearch) {
+        if (useSyncSearch) {
             lookupIndex.searchDial(number, limit = dialLimit)
         } else {
             null
@@ -175,14 +177,15 @@ fun DialerScreen(
     var asyncMatches by remember(lookupIndex) {
         mutableStateOf(lookupIndex.searchDial("", limit = 40))
     }
-    LaunchedEffect(number, lookupIndex, dialLimit) {
-        if (syncMatches == null) {
+    LaunchedEffect(number, lookupIndex, dialLimit, useSyncSearch) {
+        if (!useSyncSearch) {
             asyncMatches = withContext(Dispatchers.Default) {
                 lookupIndex.searchDial(number, limit = dialLimit)
             }
         }
     }
     val matchedContacts = syncMatches ?: asyncMatches
+    // O(1) lookup via Rust native hash map / Kotlin bucket index — zero libphonenumber scans!
     val exactMatch = remember(number, lookupIndex) {
         if (number.length >= 3) lookupIndex.resolveName(number) else null
     }
@@ -660,7 +663,8 @@ private fun QuickContactsPane(
                                     maxLines = 1,
                                 )
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                val callTint = if (isDark) Color(0xFF34D399) else Color(0xFF047857)
                                 MiniActionCircle(
                                     icon = Icons.Rounded.Videocam,
                                     tint = MaterialTheme.colorScheme.primary,
@@ -670,8 +674,8 @@ private fun QuickContactsPane(
                                 )
                                 MiniActionCircle(
                                     icon = Icons.Rounded.Call,
-                                    tint = Color(0xFF00B87C),
-                                    bg = Color(0xFF00B87C).copy(alpha = if (isDark) 0.22f else 0.13f),
+                                    tint = callTint,
+                                    bg = callTint.copy(alpha = if (isDark) 0.20f else 0.12f),
                                     contentDescription = "Call",
                                     onClick = audioClick,
                                 )
@@ -694,13 +698,13 @@ private fun MiniActionCircle(
 ) {
     Box(
         modifier = Modifier
-            .size(36.dp)
+            .size(44.dp)
             .clip(CircleShape)
             .background(bg)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(19.dp))
     }
 }
 
@@ -725,7 +729,13 @@ private fun GlassKeypadDeck(
 ) {
     val accent = MaterialTheme.colorScheme.primary
     val displayNumber = remember(number) {
-        if (number.isBlank()) "Enter number" else PhoneUtils.formatForDisplay(number)
+        if (number.isBlank()) "Enter number" else PhoneUtils.formatAsYouTypeFast(number)
+    }
+    val displayFontSize = when {
+        displayNumber.length >= 18 -> 17.sp
+        displayNumber.length >= 14 -> 20.sp
+        displayNumber.length >= 11 -> 24.sp
+        else -> 28.sp
     }
     VersSurfaceCard(
         modifier = modifier,
@@ -747,7 +757,7 @@ private fun GlassKeypadDeck(
                     text = displayNumber,
                     fontFamily = if (number.isBlank()) VersSansFamily else VersMonoFamily,
                     fontWeight = if (number.isBlank()) FontWeight.Medium else FontWeight.SemiBold,
-                    fontSize = if (number.length > 12) 22.sp else 28.sp,
+                    fontSize = displayFontSize,
                     color = if (number.isBlank()) {
                         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
                     } else {
@@ -755,6 +765,7 @@ private fun GlassKeypadDeck(
                     },
                     textAlign = TextAlign.Center,
                     maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -770,7 +781,7 @@ private fun GlassKeypadDeck(
                         fontFamily = VersSansFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 12.sp,
-                        color = if (errorMsg != null) Color(0xFFFF4D67) else accent,
+                        color = if (errorMsg != null) MaterialTheme.colorScheme.error else accent,
                         maxLines = 1,
                     )
                 }
@@ -825,7 +836,7 @@ private fun GlassKeypadDeck(
                 // Video button — chunky Expressive rounded blob
                 val vidInteraction = remember { MutableInteractionSource() }
                 val vidPressed by vidInteraction.collectIsPressedAsState()
-                val vidScale by animateFloatAsState(
+                val vidScaleState = animateFloatAsState(
                     if (vidPressed) 1.06f else 1f,
                     spring(dampingRatio = 0.72f, stiffness = 880f),
                     label = "vs",
@@ -835,7 +846,11 @@ private fun GlassKeypadDeck(
                 Box(
                     modifier = Modifier
                         .size(58.dp)
-                        .graphicsLayer { scaleX = vidScale; scaleY = vidScale }
+                        .graphicsLayer {
+                            val s = vidScaleState.value
+                            scaleX = s
+                            scaleY = s
+                        }
                         .clip(if (vidPressed) vidPressedShape else vidRestShape)
                         .background(MaterialTheme.colorScheme.primaryContainer)
                         .clickable(vidInteraction, null, onClick = onVideoCall),
@@ -854,7 +869,7 @@ private fun GlassKeypadDeck(
                 // Primary Audio Call pill — bold saturated Expressive hero
                 val callInteraction = remember { MutableInteractionSource() }
                 val callPressed by callInteraction.collectIsPressedAsState()
-                val callScale by animateFloatAsState(
+                val callScaleState = animateFloatAsState(
                     if (callPressed) 1.05f else 1f,
                     spring(dampingRatio = 0.72f, stiffness = 880f),
                     label = "cs",
@@ -865,7 +880,11 @@ private fun GlassKeypadDeck(
                     modifier = Modifier
                         .height(64.dp)
                         .widthIn(min = 160.dp)
-                        .graphicsLayer { scaleX = callScale; scaleY = callScale }
+                        .graphicsLayer {
+                            val s = callScaleState.value
+                            scaleX = s
+                            scaleY = s
+                        }
                         .clip(if (callPressed) callPressedShape else callRestShape)
                         .background(accent)
                         .combinedClickable(
@@ -897,7 +916,7 @@ private fun GlassKeypadDeck(
                 // Backspace — chunky tonal blob
                 val bsInteraction = remember { MutableInteractionSource() }
                 val bsPressed by bsInteraction.collectIsPressedAsState()
-                val bsScale by animateFloatAsState(
+                val bsScaleState = animateFloatAsState(
                     if (bsPressed) 1.06f else 1f,
                     spring(dampingRatio = 0.72f, stiffness = 880f),
                     label = "bs",
@@ -905,7 +924,11 @@ private fun GlassKeypadDeck(
                 Box(
                     modifier = Modifier
                         .size(58.dp)
-                        .graphicsLayer { scaleX = bsScale; scaleY = bsScale }
+                        .graphicsLayer {
+                            val s = bsScaleState.value
+                            scaleX = s
+                            scaleY = s
+                        }
                         .clip(if (bsPressed) vidPressedShape else vidRestShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .combinedClickable(
@@ -939,10 +962,10 @@ private fun SculptedDialKey(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    // Snappy Material 3 Expressive morph without sluggish overshoot during rapid dialing
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 1.07f else 1f,
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = 880f),
+    // Snappy Material 3 Expressive morph read strictly inside graphicsLayer draw phase
+    val scaleState = animateFloatAsState(
+        targetValue = if (pressed) 1.06f else 1f,
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = 900f),
         label = "key_scale",
     )
     val restShape = remember(size) { RoundedCornerShape(size / 2f) }
@@ -975,8 +998,9 @@ private fun SculptedDialKey(
             .width(size * 1.24f)
             .height(size)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                val s = scaleState.value
+                scaleX = s
+                scaleY = s
             }
             .clip(if (pressed) pressedShape else restShape)
             .background(bg)
@@ -1013,14 +1037,15 @@ private fun MicroChip(
 ) {
     Row(
         modifier = Modifier
+            .heightIn(min = 36.dp)
             .clip(RoundedCornerShape(50))
             .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
-        Text(label, fontFamily = VersSansFamily, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+        Text(label, fontFamily = VersSansFamily, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

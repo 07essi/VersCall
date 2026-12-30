@@ -3,6 +3,7 @@ package com.pp.jiocall.health
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONObject
 import kotlin.math.min
 import kotlin.random.Random
 
@@ -60,6 +61,19 @@ class AutoReconnectManager(
     private val recoveryCountByAccount = mutableMapOf<Long, Int>()
 
     fun classifyFailure(code: Int, detail: String): FailureKind {
+        RustCoreBridge.classifyErrorJson(code, detail, isJio = true)?.let { json ->
+            val kind = runCatching { JSONObject(json).optString("kind") }.getOrNull()
+            when (kind) {
+                "AUTH_EXPIRED", "FORBIDDEN" -> return FailureKind.AUTH_EXPIRED
+                "SERVER_5XX" -> return FailureKind.SERVER_5XX
+                "TIMEOUT" -> return FailureKind.TIMEOUT
+                "DNS_ERROR" -> return FailureKind.DNS_ERROR
+                "TLS_ERROR" -> return FailureKind.TLS_ERROR
+                "NETWORK_LOST" -> return FailureKind.NETWORK_LOST
+                "MEDIA_ONE_WAY" -> return FailureKind.MEDIA_ONE_WAY
+                "VIDEO_FROZEN" -> return FailureKind.VIDEO_FROZEN
+            }
+        }
         val d = detail.lowercase()
         return when {
             code in setOf(401, 403, 407) -> FailureKind.AUTH_EXPIRED
@@ -76,8 +90,15 @@ class AutoReconnectManager(
         }
     }
 
-    /** Computes capped exponential backoff with symmetric jitter. */
+    /** Computes capped exponential backoff with jitter (native Rust engine on Android). */
     fun computeBackoffMs(attempt: Int, failure: FailureKind = FailureKind.UNKNOWN): Long {
+        val codeSentinel = when (failure) {
+            FailureKind.SERVER_5XX -> 503
+            FailureKind.TLS_ERROR -> -100
+            FailureKind.DNS_ERROR -> -101
+            else -> 0
+        }
+        RustCoreBridge.backoffMs(attempt, baseDelayMs, maxDelayMs, codeSentinel)?.let { return it }
         val safeAttempt = attempt.coerceAtLeast(1)
         val floor = when (failure) {
             FailureKind.SERVER_5XX -> baseDelayMs * 2

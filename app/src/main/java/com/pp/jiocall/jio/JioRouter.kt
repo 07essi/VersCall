@@ -5,6 +5,7 @@ import com.pp.jiocall.data.Account
 import com.pp.jiocall.data.JioMode
 import com.pp.jiocall.data.Provisioning
 import com.pp.jiocall.data.Transport
+import com.pp.jiocall.health.RustCoreBridge
 import org.json.JSONObject
 import org.xmlpull.v1.XmlPullParser
 import java.io.StringReader
@@ -55,6 +56,10 @@ object JioRouter {
     /** The "MAC address" the router knows this device by: two zero bytes, then
      *  the hash's little-endian bytes, e.g. `00:00:4e:1a:c0:93`. */
     fun deviceMac(name: String): String {
+        RustCoreBridge.jioIdentityJson(name)?.let { json ->
+            val mac = runCatching { JSONObject(json).optString("mac") }.getOrNull()
+            if (!mac.isNullOrBlank()) return mac
+        }
         val hash = deviceHash(name)
         val b = longArrayOf(
             hash and 0xFF,
@@ -79,6 +84,10 @@ object JioRouter {
      * all-zero form, or a `urn:uuid:` prefix).
      */
     fun instanceId(name: String): String {
+        RustCoreBridge.jioIdentityJson(name)?.let { json ->
+            val uuid = runCatching { JSONObject(json).optString("uuid") }.getOrNull()
+            if (!uuid.isNullOrBlank()) return uuid
+        }
         val hash = deviceHash(name)
         val bytes = longArrayOf(
             hash and 0xFF,

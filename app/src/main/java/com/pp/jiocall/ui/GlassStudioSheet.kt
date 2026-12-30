@@ -18,10 +18,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material.icons.rounded.Dialpad
+import androidx.compose.material.icons.rounded.HealthAndSafety
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.pp.jiocall.ui.glass.VersGlassButtonGroup
+import com.pp.jiocall.ui.glass.VersGlassFloatingNavBar
+import com.pp.jiocall.ui.glass.VersNavItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,8 +52,6 @@ import androidx.compose.ui.unit.sp
 import com.pp.jiocall.ui.glass.GlassSeedPalette
 import com.pp.jiocall.ui.glass.VersDotGridBackdrop
 import com.pp.jiocall.ui.glass.VersGlassConfig
-import com.pp.jiocall.ui.glass.VersGlassIconButton
-import com.pp.jiocall.ui.glass.VersGlassPill
 import com.pp.jiocall.ui.glass.VersMonoFamily
 import com.pp.jiocall.ui.glass.VersSansFamily
 import dev.supergooey.materialglass.glass.GlassScope
@@ -91,11 +101,15 @@ fun GlassStudioSheet(
                 }
             }
 
-            // Live dot-grid refraction sandbox
+            // Live interactive MaterialGlass sandbox (FloatingToolbar + ButtonGroup)
+            var demoTab by remember { mutableIntStateOf(0) }
+            var showDemoFab by remember { mutableStateOf(true) }
+            val demoToggles = remember { mutableStateListOf(true, false, false) }
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(126.dp)
+                    .height(176.dp)
                     .clip(RoundedCornerShape(24.dp))
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp)),
             ) {
@@ -104,46 +118,53 @@ fun GlassStudioSheet(
                     appearance = config.toAppearance(),
                 ) {
                     VersDotGridBackdrop(
-                        dotColor = config.palette.seed.copy(alpha = if (darkMode) 0.55f else 0.40f),
+                        dotColor = config.palette.seed.copy(alpha = if (darkMode) 0.58f else 0.42f),
                         surfaceColor = if (darkMode) Color(0xFF0A0F1A) else Color(0xFFF3F6FC),
                     )
-                    Row(
-                        modifier = Modifier.align(Alignment.Center),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(vertical = 14.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        VersGlassIconButton(
-                            icon = Icons.Rounded.Call,
-                            contentDescription = "Audio",
-                            onClick = {},
-                            size = 56.dp,
-                            active = true,
-                            activeTint = config.palette.seed.copy(alpha = 0.90f),
-                            activeContentColor = Color.White,
-                            appearance = config.toAppearance(56.dp),
+                        VersGlassButtonGroup(
+                            labels = listOf("Glass", "HD", "Rec"),
+                            checked = demoToggles,
+                            onCheckedChange = { idx, next -> demoToggles[idx] = next },
+                            height = 44.dp,
+                            appearance = config.toAppearance(),
                         )
-                        VersGlassPill(
-                            height = 56.dp,
-                            tint = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
-                            appearance = config.toAppearance(56.dp),
-                        ) {
-                            Text(
-                                "VersCall Glass",
-                                fontFamily = VersSansFamily,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            )
-                        }
-                        VersGlassIconButton(
-                            icon = Icons.Rounded.Videocam,
-                            contentDescription = "Video",
-                            onClick = {},
-                            size = 56.dp,
-                            tint = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            appearance = config.toAppearance(56.dp),
+                        VersGlassFloatingNavBar(
+                            items = listOf(
+                                VersNavItem("d", "Dial", Icons.Rounded.Dialpad),
+                                VersNavItem("r", "Recents", Icons.Rounded.History),
+                                VersNavItem("c", "People", Icons.Rounded.Person),
+                                VersNavItem("h", "Doctor", Icons.Rounded.HealthAndSafety),
+                            ),
+                            selectedIndex = demoTab,
+                            onSelect = { demoTab = it },
+                            accentColor = config.palette.seed,
+                            config = config,
+                            showFab = showDemoFab,
+                            onFabClick = { showDemoFab = !showDemoFab },
                         )
                     }
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Drag across tabs · tap toggles · hold FAB",
+                    fontFamily = VersMonoFamily,
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = { showDemoFab = !showDemoFab }) {
+                    Text(if (showDemoFab) "Tuck FAB" else "Pop FAB")
                 }
             }
 
@@ -158,7 +179,7 @@ fun GlassStudioSheet(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(38.dp)
+                                .size(42.dp)
                                 .clip(CircleShape)
                                 .background(pal.seed)
                                 .then(

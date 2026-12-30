@@ -124,11 +124,11 @@ fun SettingsScreen(
         isForwarding: Boolean = forwarding,
         commitDrafts: Boolean = false,
     ): AppSettings {
-        // Keep the forwarding draft on every toggle so switching another option
-        // does not drop a forwarding toggle or number the user is editing.
+        // Preserve every AppSettings field (Glass Studio, App Lock, Profile Name, Gateway, Telecom,
+        // Auto-Reconnect, Onboarding, Speed Dial) via settings.copy() so toggles never wipe them!
         val resolvedForwardingNumber = forwardingNumber.trim()
-        return AppSettings(
-            audioCodecs = if (commitDrafts) codecs else settings.audioCodecs,
+        return settings.copy(
+            audioCodecs = if (commitDrafts) codecs.trim().ifEmpty { settings.audioCodecs } else settings.audioCodecs,
             speakerphone = speaker,
             echoCancellation = echoCancel,
             ringtone = playRingtone,
@@ -143,7 +143,7 @@ fun SettingsScreen(
             // draft so the user can type the number and tap Save.
             forwarding = isForwarding && resolvedForwardingNumber.isNotBlank(),
             forwardingNumber = resolvedForwardingNumber,
-            customDialPlan = if (commitDrafts) dialPlan else settings.customDialPlan,
+            customDialPlan = if (commitDrafts) dialPlan.trim() else settings.customDialPlan,
             stunServers = if (commitDrafts) stunServers.trim() else settings.stunServers,
             userAgent = if (commitDrafts) userAgent.trim().ifEmpty { settings.userAgent } else settings.userAgent,
         )

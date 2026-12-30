@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" role="img" aria-label="10-digit dialer performance comparison across 10,005 contacts">
+  <defs>
+    <style>
+      .barSlow { transform-origin: 260px 92px; animation: grow 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .barFast { transform-origin: 260px 158px; animation: grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards; }
+      @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      @media (prefers-reduced-motion: reduce) { .barSlow, .barFast { animation: none; } }
+    </style>
+  </defs>
+  <rect width="1200" height="220" rx="22" fill="#0B1F1D" stroke="#2DD4BF" stroke-opacity="0.18"/>
+  <text x="40" y="44" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#2DD4BF">PROGRESSIVE KEYSTROKE BENCHMARK · "9" → "9000123456" (10,005 CONTACTS)</text>
+  <!-- v1.0.2 row -->
+  <text x="40" y="96" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#F4F7F7">v1.0.2 · Kotlin</text>
+  <text x="40" y="114" font-family="ui-monospace, monospace" font-size="11.5" fill="#FB7185">O(N) libphonenumber scan</text>
+  <rect x="260" y="80" width="760" height="24" rx="12" fill="#122C29"/>
+  <rect class="barSlow" x="260" y="80" width="740" height="24" rx="12" fill="#BE123C"/>
+  <text x="1038" y="97" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#FB7185">2× parses / contact</text>
+  <!-- v1.0.3 row -->
+  <text x="40" y="162" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#F4F7F7">v1.0.3 · Rust 0.2.0</text>
+  <text x="40" y="180" font-family="ui-monospace, monospace" font-size="11.5" fill="#34D399">O(1) hash + T9 index</text>
+  <rect x="260" y="146" width="760" height="24" rx="12" fill="#122C29"/>
+  <rect class="barFast" x="260" y="146" width="22" height="24" rx="11" fill="#34D399"/>
+  <text x="298" y="163" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#34D399">1.43 ms total (all 10 digits · release cargo test)</text>
+</svg>

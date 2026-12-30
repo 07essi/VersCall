@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.0.3 — 2026-12-31
+Rust Core v0.2.0, zero-lag 10-digit dialer fix, organized 4-tab Settings, and animated website update (`versionCode 4`).
+
+### Performance & Rust Core (`verscall-core 0.2.0`)
+- **Modularized Native Rust Core (`native/verscall-rust/src/`):** Split into `phone.rs`, `contact_index.rs`, `dialplan.rs`, and `diagnostics.rs` (pure `std` + `jni`, cross-compiled with `cargo-ndk` into `arm64-v8a` `383K`, `armeabi-v7a` `281K`, and `x86` `417K`).
+- **Fixed Long-Number Dialer Lag (`UiModels.kt`, `PhoneUtils.kt`, `DialerScreen.kt`):**
+  - Removed the catastrophic O(N) `libphonenumber` linear fallback inside `ContactLookupIndex.resolveContact()` that ran twice per contact on every keystroke once a number reached 6+ digits without an exact bucket match.
+  - Replaced with strictly O(1) Rust exact + 7-digit suffix hash maps (and matching Kotlin fallback buckets).
+  - Replaced synchronous `PhoneUtils.formatForDisplay()` in `GlassKeypadDeck` with Rust `formatAsYouTypeFast()` (`9000123456` -> `90001 23456` in microseconds) and added smooth font scaling (`28sp` -> `24sp` -> `20sp` -> `17sp`).
+  - Added `RwLock<ContactIndex>` inverted T9/digit index in Rust with rarest-digit pruning; 10-digit progressive search + resolve + format across `10,005` contacts benchmarks at **1.43 ms total** in release tests.
+  - Deferred `SculptedDialKey` and hero button press scales into `graphicsLayer` so spring animations no longer recompose buttons per frame.
+- **Wired Existing & New Rust Modules:** Connected `CallQuality.kt` (`calculateMos`), `AutoReconnectManager.kt` (`classifyErrorJson`, `backoffMs`), `ErrorDoctor.kt` (`classifyErrorJson`, `tcpProbeMs`), `JioRouter.kt` (`jioIdentityJson`), `DialPlan.kt` (`formatDialPlan`), `PhoneUtils.kt`, and `AppViewModel.kt` (`syncToRust = true`).
+
+### Settings & Bug Fixes
+- **Critical Data-Loss Fix (`SettingsScreen.kt`):** Replaced `AppSettings(...)` in `buildSettings()` with `settings.copy(...)` so toggling or saving in legacy Settings never wipes `profileName`, `glass*`, `appLock*`, `gateway*`, `telecomEnabled`, `syncSystemCallLog`, `autoReconnect`, `onboardingDone`, or `speedDialNumbers`.
+- **Reorganized `Doctor & Settings` (`HealthDoctorScreen.kt`):** Replaced the overcrowded `All | Health | Calling | System` layout with 4 focused tabs: **`Doctor`**, **`Calls`**, **`Network`**, and **`App`**.
+  - Added **live `ON_RESUME` permission status rows** for `Music/JioCall` call recording folder, Battery optimization exemption, and Android 14+ Lock-screen full-screen call alerts.
+  - Added **This Device** card (name + Rust-computed router MAC) under `Network`.
+  - Fixed Call Forwarding toggle validation and codec presets (`AMR-WB/16000/1 ...` / `PCMA/8000/1 ...`).
+
+### Website (`index.html`)
+- Added GPU-composited animations (scroll progress bar, staggered reveals, floating ambient glows, animated KPI counters, cursor tilt on hero phones, pipeline flow pulses, bar charts, toast notifications, animated lightbox/FAQ).
+- Added **Rust Core & O(1) Lookup** deep-dive, **Interactive 4-Tab Settings Map**, and upgraded the **Live Dialer Lab** with instant formatting, T9 contact suggestions, and simulated timing badge.
+
 ## v1.0.2 — 2026-12-30
 In-call performance patch (`versionCode 3`, `184` passing JVM unit tests).
 

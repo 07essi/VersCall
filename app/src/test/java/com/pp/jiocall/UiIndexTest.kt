@@ -122,4 +122,21 @@ class UiIndexTest {
         val plusOrdered = index.searchDial("+", limit = 4)
         assertTrue(plusOrdered.first().contact.number.startsWith("+"))
     }
+
+    @Test
+    fun longNumberLookupAndFormattingStayO1AndFast() {
+        val bigList = ArrayList<ContactItem>(2_005)
+        bigList.add(ContactItem(id = 1, name = "Demo User", number = "+919000123456"))
+        for (i in 0 until 2_000) {
+            bigList.add(ContactItem(id = i + 2L, name = "User $i", number = "+9170${i.toString().padStart(8, '0')}"))
+        }
+        val index = ContactLookupIndex(bigList)
+
+        assertEquals("90001 23456", PhoneUtils.formatAsYouTypeFast("9000123456"))
+        assertEquals("+91 90001 23456", PhoneUtils.formatAsYouTypeFast("+919000123456"))
+        assertEquals("Demo User", index.resolveName("9000123456"))
+        assertEquals("Demo User", index.resolveName("09000123456"))
+        assertEquals(null, index.resolveName("9999999999"))
+        assertEquals("Demo User", index.searchDial("9000123456", limit = 10).first().contact.name)
+    }
 }

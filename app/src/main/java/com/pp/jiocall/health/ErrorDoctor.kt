@@ -15,6 +15,7 @@ import com.pp.jiocall.data.AppSettings
 import com.pp.jiocall.sip.LocalAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -71,7 +72,42 @@ object ErrorDoctor {
         detail: String = "",
         isJio: Boolean = true,
     ): DiagnosticIssue {
-        val text = "$reason $detail".lowercase()
+        val combined = "$reason $detail"
+        RustCoreBridge.classifyErrorJson(code, combined, isJio)?.let { json ->
+            val obj = runCatching { JSONObject(json) }.getOrNull()
+            if (obj != null) {
+                val kind = obj.optString("kind")
+                val hint = obj.optString("hint")
+                val fix = runCatching { AutoFixAction.valueOf(obj.optString("fix")) }
+                    .getOrDefault(AutoFixAction.NONE)
+                val sev = runCatching { DiagnosticSeverity.valueOf(obj.optString("severity")) }
+                    .getOrDefault(DiagnosticSeverity.INFO)
+                val (id, title, cat) = when (kind) {
+                    "AUTH_EXPIRED" -> Triple("sip_$code", "Authentication failed ($code)", "Auth")
+                    "FORBIDDEN" -> Triple("sip_403", "Forbidden (403)", "Auth")
+                    "NOT_FOUND" -> Triple("sip_404", "Number not found (404)", "Call")
+                    "TIMEOUT" -> Triple("sip_408", "Request timed out ($code)", "Network")
+                    "CODEC_MISMATCH" -> Triple("sip_$code", "Codec / media mismatch ($code)", "Media")
+                    "SERVER_5XX" -> Triple("sip_$code", "Router / IMS server error ($code)", "Server")
+                    "TLS_ERROR" -> Triple("sip_tls", "TLS handshake failed", "Security")
+                    "DNS_ERROR" -> Triple("sip_dns", "DNS lookup failed", "Network")
+                    "NETWORK_LOST" -> Triple("sip_net", "Network route lost", "Network")
+                    "MEDIA_ONE_WAY" -> Triple("media_rx0", "One-way audio detected", "Media")
+                    "VIDEO_FROZEN" -> Triple("media_vid_freeze", "Video stream frozen", "Media")
+                    else -> Triple("sip_${code}_${reason.hashCode()}", if (code > 0) "SIP notice ($code)" else "Diagnostics event", "SIP")
+                }
+                return DiagnosticIssue(
+                    id = id,
+                    title = title,
+                    detail = reason.ifBlank { detail.ifBlank { "Unexpected SIP state" } },
+                    fixHint = hint,
+                    severity = sev,
+                    category = cat,
+                    autoFix = fix,
+                )
+            }
+        }
+        val text = combined.lowercase()
         return when {
             code == 401 || code == 407 -> DiagnosticIssue(
                 id = "sip_$code",

@@ -5,6 +5,7 @@ import com.pp.jiocall.data.CallLogEntry
 import com.pp.jiocall.data.ContactItem
 import com.pp.jiocall.data.PhoneUtils
 import com.pp.jiocall.data.SmartDial
+import com.pp.jiocall.health.RustCoreBridge
 
 /**
  * Lightweight precomputed dialer search hit with a guaranteed-unique LazyColumn key
@@ -32,9 +33,12 @@ private class DialSearchEntry(
 @Immutable
 class ContactLookupIndex(
     val contacts: List<ContactItem>,
+    syncToRust: Boolean = false,
 ) {
     private val buckets: Map<String, List<ContactItem>>
+    private val suffix7Buckets: Map<String, List<ContactItem>>
     private val dialEntries: List<DialSearchEntry>
+    val rustSynced: Boolean
     val precomputedMatchesLight: List<SmartDial.ContactMatch> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         SmartDial.search(contacts, "", isDark = false)
     }
@@ -44,12 +48,17 @@ class ContactLookupIndex(
 
     init {
         val grouped = HashMap<String, MutableList<ContactItem>>(contacts.size * 2)
+        val suffix7 = HashMap<String, MutableList<ContactItem>>(contacts.size)
         val entries = ArrayList<DialSearchEntry>(contacts.size)
         val seenKeys = HashMap<String, Int>(contacts.size)
         for (c in contacts) {
             val bucket = PhoneUtils.lookupBucket(c.number)
             if (bucket.isNotEmpty()) {
                 grouped.getOrPut(bucket) { ArrayList(2) }.add(c)
+            }
+            val digits = c.number.filter(Char::isDigit)
+            if (digits.length >= 7) {
+                suffix7.getOrPut(digits.takeLast(7)) { ArrayList(2) }.add(c)
             }
             val baseKey = "${c.id}_${c.number}_${c.name}"
             val occ = (seenKeys[baseKey] ?: 0) + 1
@@ -60,7 +69,6 @@ class ContactLookupIndex(
             } else {
                 ""
             }
-            val digits = c.number.filter(Char::isDigit)
             val wordT9s = extractWordT9s(c.name)
             entries.add(
                 DialSearchEntry(
@@ -72,7 +80,10 @@ class ContactLookupIndex(
             )
         }
         buckets = grouped
+        suffix7Buckets = suffix7
         dialEntries = entries
+        rustSynced = syncToRust && RustCoreBridge.loaded &&
+            (RustCoreBridge.indexContacts(contacts) == contacts.size)
     }
 
     private fun extractWordT9s(name: String): List<String> {
@@ -97,11 +108,20 @@ class ContactLookupIndex(
     }
 
     /**
-     * Fast, zero-libphonenumber-per-contact dialpad T9 & digit search over precomputed entries.
-     * Exits early as soon as [limit] hits are found.
+     * Fast, zero-libphonenumber-per-contact dialpad T9 & digit search.
+     * Delegates to the native Rust inverted index when synced on Android.
      */
     fun searchDial(query: String, limit: Int = 30): List<DialMatchItem> {
         if (limit <= 0 || dialEntries.isEmpty()) return emptyList()
+        if (rustSynced) {
+            RustCoreBridge.searchDialIndices(query, limit)?.let { hits ->
+                val mapped = ArrayList<DialMatchItem>(hits.size)
+                for (i in hits) {
+                    if (i in dialEntries.indices) mapped.add(dialEntries[i].item)
+                }
+                return mapped
+            }
+        }
         val trimmed = query.trim()
         if (trimmed.isEmpty()) {
             return dialEntries.take(limit).map { it.item }
@@ -141,13 +161,26 @@ class ContactLookupIndex(
         return results
     }
 
+    /**
+     * Strictly O(1) bucketed contact resolution (Rust hash map or Kotlin bucket + 7-digit suffix).
+     * Never falls back to an O(N) libphonenumber scan over all contacts!
+     */
     fun resolveContact(number: String): ContactItem? {
         if (number.isBlank() || contacts.isEmpty()) return null
+        if (rustSynced) {
+            RustCoreBridge.resolveContactIndex(number)?.let { idx ->
+                return if (idx in contacts.indices) contacts[idx] else null
+            }
+        }
         val bucket = PhoneUtils.lookupBucket(number)
         if (bucket.isNotEmpty()) {
             buckets[bucket]?.firstOrNull { PhoneUtils.matches(number, it.number) }?.let { return it }
         }
-        return contacts.firstOrNull { PhoneUtils.matches(number, it.number) }
+        val digits = number.filter(Char::isDigit)
+        if (digits.length >= 7) {
+            suffix7Buckets[digits.takeLast(7)]?.firstOrNull { PhoneUtils.matches(number, it.number) }?.let { return it }
+        }
+        return null
     }
 
     fun resolveName(number: String): String? = resolveContact(number)?.name

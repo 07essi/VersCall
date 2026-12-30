@@ -38,9 +38,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val contacts = app.contactsFlow.asStateFlow()
 
     val contactLookup: StateFlow<ContactLookupIndex> = contacts
-        .map { ContactLookupIndex(it) }
+        .map { ContactLookupIndex(it, syncToRust = true) }
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, ContactLookupIndex(emptyList()))
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ContactLookupIndex(emptyList(), syncToRust = false))
 
     private val recordingRefreshTick = MutableStateFlow(0)
 

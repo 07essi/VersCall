@@ -405,7 +405,7 @@ fun VersOnboardingOverlay(
                                     value = nameDraft,
                                     onValueChange = { nameDraft = it },
                                     label = { Text("Your name (optional)") },
-                                    placeholder = { Text("e.g. Sanchit") },
+                                    placeholder = { Text("e.g. Your name") },
                                     leadingIcon = { Icon(Icons.Rounded.Person, null, tint = primary) },
                                     singleLine = true,
                                     shape = RoundedCornerShape(18.dp),

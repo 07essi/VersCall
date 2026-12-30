@@ -1,8 +1,10 @@
 package com.pp.jiocall.sip
 
+import com.pp.jiocall.health.RustCoreBridge
+
 /**
  * Advanced Linksys/Cisco dial plan engine.
- * Directly ports the algorithm from `crates/rustone-core/src/dialplan.rs`.
+ * Runs in native Rust (`libverscall_core.so`) on Android with an identical Kotlin fallback for JVM tests.
  *
  * Rules separated by `|` (surrounding spaces and brackets ignored).
  * In a rule:
@@ -15,6 +17,7 @@ package com.pp.jiocall.sip
 object DialPlan {
 
     fun formatNumber(number: String, prefix: String, plan: String): String? {
+        RustCoreBridge.formatDialPlan(number, prefix, plan)?.let { return it.second }
         val trimmed = number.trim()
         if (trimmed.contains('<') && trimmed.contains('>')) {
             return trimmed

@@ -1,5 +1,6 @@
 package com.pp.jiocall.sip
 
+import com.pp.jiocall.health.RustCoreBridge
 import kotlin.math.ln
 
 /**
@@ -28,14 +29,17 @@ data class CallQuality(
 }
 
 /**
- * Estimates MOS (Mean Opinion Score, 1.0 to 4.5) using the ITU-T E-model simplification
- * from RusTone.
+ * Estimates MOS (Mean Opinion Score, 1.0 to 4.5) using the ITU-T E-model simplification,
+ * delegating to the native Rust core (`libverscall_core.so`) when loaded on Android.
  */
 object QualityEstimator {
     // Local audio pipeline latency estimate (ms)
     private const val LOCAL_DELAY_MS = 30.0f + 140.0f + 100.0f
 
     fun calculateMos(packets: Long, lost: Long, jitterMs: Float = 10.0f, rttMs: Float = 20.0f): Float {
+        RustCoreBridge.calculateMos(packets, lost, jitterMs.toDouble(), rttMs.toDouble())?.let {
+            return it.toFloat().coerceIn(1.0f, 4.5f)
+        }
         val total = packets + lost
         val loss = if (total == 0L) 1.0f else (lost.toFloat() / total.toFloat()).coerceIn(0f, 1f)
         val delay = rttMs / 2.0f + LOCAL_DELAY_MS + jitterMs

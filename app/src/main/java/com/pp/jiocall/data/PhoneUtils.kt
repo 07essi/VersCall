@@ -2,6 +2,7 @@ package com.pp.jiocall.data
 
 import com.google.i18n.phonenumbers.PhoneNumberUtil
 import com.google.i18n.phonenumbers.Phonenumber.PhoneNumber
+import com.pp.jiocall.health.RustCoreBridge
 import java.util.Collections
 
 /**
@@ -54,7 +55,7 @@ object PhoneUtils {
     fun cleanDialInput(number: String): String {
         if (number.isEmpty()) return ""
         cleanCache[number]?.let { return it }
-        val result = computeCleanDialInput(number)
+        val result = RustCoreBridge.cleanDialInput(number) ?: computeCleanDialInput(number)
         if (number.length <= 64) cleanCache[number] = result
         return result
     }
@@ -89,6 +90,7 @@ object PhoneUtils {
 
     /** Fast hash bucket key for grouping candidate phone numbers before exact [matches] check. */
     fun lookupBucket(number: String): String {
+        RustCoreBridge.lookupBucket(number)?.let { return it }
         val clean = cleanDialInput(number)
         if (clean.isEmpty()) return ""
         if (isSipUri(clean) || clean.startsWith("*") || clean.startsWith("#")) {
@@ -208,7 +210,8 @@ object PhoneUtils {
         if (number.isEmpty()) return ""
         val cacheKey = "$defaultRegion|$number"
         displayCache[cacheKey]?.let { return it }
-        val result = computeFormatForDisplay(number, defaultRegion)
+        val result = RustCoreBridge.formatDisplay(number, defaultRegion)
+            ?: computeFormatForDisplay(number, defaultRegion)
         if (number.length <= 64) displayCache[cacheKey] = result
         return result
     }
@@ -258,11 +261,14 @@ object PhoneUtils {
     /**
      * Live As-You-Type formatter for the Dialpad input display, avoiding premature grouping
      * on short service codes (`198`) and USSD sequences (`*123#`).
+     * Uses native Rust (`libverscall_core.so`) on Android for zero-lag keypress formatting.
      */
     fun formatAsYouType(
         dialpadInput: String,
         defaultRegion: String = DEFAULT_COUNTRY_ISO,
     ): String {
+        if (dialpadInput.isEmpty()) return ""
+        RustCoreBridge.formatAsYouType(dialpadInput, defaultRegion)?.let { return it }
         val raw = stripBidiAndTrim(dialpadInput)
         if (raw.isEmpty()) return ""
         if (isSipUri(raw) || raw.startsWith("*") || raw.startsWith("#")) return raw
@@ -283,6 +289,38 @@ object PhoneUtils {
     }
 
     /**
+     * Zero-libphonenumber instant formatter for dialpad display.
+     * Always delegates to native Rust on Android; falls back to lightweight grouping on JVM.
+     */
+    fun formatAsYouTypeFast(
+        dialpadInput: String,
+        defaultRegion: String = DEFAULT_COUNTRY_ISO,
+    ): String {
+        if (dialpadInput.isEmpty()) return ""
+        RustCoreBridge.formatAsYouType(dialpadInput, defaultRegion)?.let { return it }
+        val raw = dialpadInput.trim()
+        if (raw.isEmpty() || isSipUri(raw) || raw.startsWith("*") || raw.startsWith("#")) return raw
+        val digits = raw.filter(Char::isDigit)
+        if (raw.startsWith("+91") && digits.length > 2) {
+            val nsn = digits.drop(2)
+            return when {
+                nsn.length <= 5 -> "+91 $nsn"
+                nsn.length <= 10 -> "+91 ${nsn.substring(0, 5)} ${nsn.substring(5)}"
+                else -> "+91 ${nsn.substring(0, 5)} ${nsn.substring(5, 10)} ${nsn.substring(10)}"
+            }
+        }
+        if (!raw.startsWith("+") && !raw.startsWith("0")) {
+            return when {
+                digits.length <= 5 -> raw
+                digits.length <= 10 -> "${digits.substring(0, 5)} ${digits.substring(5)}"
+                digits.length <= 15 -> "${digits.substring(0, 5)} ${digits.substring(5, 10)} ${digits.substring(10)}"
+                else -> raw
+            }
+        }
+        return raw
+    }
+
+    /**
      * Generates normalized prefix-stripped search candidates for Dialpad T9 / Contact search
      * (so typing `+919876` or `09876` still matches a contact saved locally as `9876543210`).
      */
@@ -290,6 +328,7 @@ object PhoneUtils {
         query: String,
         defaultRegion: String = DEFAULT_COUNTRY_ISO,
     ): List<String> {
+        RustCoreBridge.searchDigitVariants(query, defaultRegion)?.let { return it }
         val clean = cleanDialInput(query)
         val digits = clean.filter { it.isDigit() }
         if (digits.isEmpty()) return emptyList()
@@ -333,6 +372,7 @@ object PhoneUtils {
         numB: String,
         defaultRegion: String = DEFAULT_COUNTRY_ISO,
     ): Boolean {
+        RustCoreBridge.matchNumbers(numA, numB, defaultRegion)?.let { return it }
         val rawA = stripBidiAndTrim(numA)
         val rawB = stripBidiAndTrim(numB)
         if (rawA.isEmpty() || rawB.isEmpty()) return false

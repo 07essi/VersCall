@@ -798,6 +798,18 @@ private fun MainContent(
                         },
                         accentColor = glassPalette.seed,
                         config = glassConfig,
+                        showFab = pagerState.targetPage == 1 || pagerState.targetPage == 2,
+                        fabContentDescription = "Open Dialpad",
+                        onFabClick = {
+                            dismissKeyboardAndFocus()
+                            dialpadExpandSignal++
+                            pagerScope.launch {
+                                pagerState.animateScrollToPage(
+                                    0,
+                                    animationSpec = tween(280, easing = FastOutSlowInEasing),
+                                )
+                            }
+                        },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()
@@ -1052,6 +1064,7 @@ private fun MainContent(
                                             VersGatewayManager.regeneratePin()
                                             gatewayPinVersion++
                                         },
+                                        deviceName = viewModel.deviceName,
                                         onOpenAccounts = { route = Route.Accounts },
                                         onOpenSetupWizard = { showOnboarding = true },
                                         onOpenSipLogs = { route = Route.Diagnostics },

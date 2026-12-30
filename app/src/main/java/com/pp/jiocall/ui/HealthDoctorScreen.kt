@@ -1,8 +1,13 @@
 package com.pp.jiocall.ui
 
+import android.Manifest
+import android.app.NotificationManager
 import android.content.Intent
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -24,6 +29,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AccountCircle
@@ -32,6 +38,7 @@ import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lan
@@ -58,10 +65,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,17 +79,25 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.pp.jiocall.data.AppSettings
 import com.pp.jiocall.gateway.VersGatewayManager
 import com.pp.jiocall.health.AutoFixAction
@@ -89,18 +107,42 @@ import com.pp.jiocall.health.ErrorDoctor
 import com.pp.jiocall.health.HealthReport
 import com.pp.jiocall.health.ReconnectPhase
 import com.pp.jiocall.health.ReconnectSnapshot
+import com.pp.jiocall.health.RustCoreBridge
+import com.pp.jiocall.jio.JioRouter
+import com.pp.jiocall.sip.CallRecorder
 import com.pp.jiocall.telecom.VersTelecomManager
+import com.pp.jiocall.ui.glass.GlassSeedPalette
 import com.pp.jiocall.ui.glass.StatusPulseDot
 import com.pp.jiocall.ui.glass.VersMonoFamily
 import com.pp.jiocall.ui.glass.VersSansFamily
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import com.pp.jiocall.ui.security.VersAppLock
 import com.pp.jiocall.ui.glass.VersSurfaceCard
+import com.pp.jiocall.ui.security.VersAppLock
+
+private const val CODEC_PRESET_JIO = "AMR-WB/16000/1 AMR/8000/1 PCMA/8000/1 PCMU/8000/1"
+private const val CODEC_PRESET_PCMA = "PCMA/8000/1 PCMU/8000/1 AMR-WB/16000/1 AMR/8000/1"
+
+@Composable
+private fun semanticOkColor(): Color =
+    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFF34D399) else Color(0xFF047857)
+
+@Composable
+private fun semanticWarnColor(): Color =
+    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFFFBBF24) else Color(0xFFB45309)
+
+@Composable
+private fun semanticErrColor(): Color =
+    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFFFB7185) else Color(0xFFBE123C)
+
+@Composable
+private fun semanticInfoColor(): Color =
+    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFF38BDF8) else Color(0xFF0369A1)
 
 /**
- * Unified VersCall Command Center: Error Doctor + Auto-Reconnect + ALL Settings + Gateway + System Integration.
+ * Unified VersCall Command Center organized into 4 focused tabs:
+ * - Doctor: Health Score, Latency Probes, Auto-Reconnect, Live SIP Errors & Auto-Fix
+ * - Calls: DND, Call Waiting, Forwarding (validated), Audio, Recording + live Storage perm, Dial Plan
+ * - Network: Accounts, JioFiber Device Identity (Rust MAC), Codec Presets, STUN/UA, Remote Gateway
+ * - App: Profile, Appearance & Glass Studio, App Lock, Background & Telecom, Live Perms, Logs & About
  */
 @Composable
 fun HealthDoctorScreen(
@@ -114,6 +156,7 @@ fun HealthDoctorScreen(
     onReconnectNow: () -> Unit,
     onAutoFix: (AutoFixAction) -> Unit,
     onRegeneratePin: () -> Unit,
+    deviceName: String = "",
     onOpenAccounts: () -> Unit = {},
     onOpenSetupWizard: () -> Unit = {},
     onOpenSipLogs: () -> Unit,
@@ -130,13 +173,61 @@ fun HealthDoctorScreen(
     var userAgentDraft by remember(settings.userAgent) { mutableStateOf(settings.userAgent) }
     var dialPlanDraft by remember(settings.customDialPlan) { mutableStateOf(settings.customDialPlan) }
     var fwdNumberDraft by remember(settings.forwardingNumber) { mutableStateOf(settings.forwardingNumber) }
+    var fwdError by remember { mutableStateOf<String?>(null) }
     var nameDraft by remember(settings.profileName) { mutableStateOf(settings.profileName) }
     var savedBanner by remember { mutableStateOf<String?>(null) }
-    // 0 = All, 1 = Health, 2 = Calling, 3 = System & Native VoIP
-    var activeSection by remember { mutableStateOf(0) }
-    val showHealth = activeSection == 0 || activeSection == 1
-    val showCalling = activeSection == 0 || activeSection == 2
-    val showSystem = activeSection == 0 || activeSection == 3
+    var callsSavedBanner by remember { mutableStateOf<String?>(null) }
+
+    // 0 = Doctor, 1 = Calls, 2 = Network, 3 = App
+    var activeSection by rememberSaveable { mutableIntStateOf(0) }
+    val showDoctor = activeSection == 0
+    val showCalls = activeSection == 1
+    val showNetwork = activeSection == 2
+    val showApp = activeSection == 3
+
+    // Live permission checks refreshed on ON_RESUME
+    var hasStoragePerm by remember { mutableStateOf(CallRecorder.hasPublicStoragePermission(context)) }
+    val pm = remember(context) { context.getSystemService(PowerManager::class.java) }
+    var ignoringBattery by remember { mutableStateOf(pm?.isIgnoringBatteryOptimizations(context.packageName) == true) }
+    val nm = remember(context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            context.getSystemService(NotificationManager::class.java)
+        } else null
+    }
+    var canFullScreen by remember { mutableStateOf(nm?.canUseFullScreenIntent() != false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, pm, nm) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasStoragePerm = CallRecorder.hasPublicStoragePermission(context)
+                ignoringBattery = pm?.isIgnoringBatteryOptimizations(context.packageName) == true
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    canFullScreen = nm?.canUseFullScreenIntent() != false
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val legacyStorageLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        hasStoragePerm = granted || CallRecorder.hasPublicStoragePermission(context)
+    }
+
+    val openStoragePermission: () -> Unit = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val perApp = Intent(
+                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                "package:${context.packageName}".toUri(),
+            )
+            runCatching { context.startActivity(perApp) }.onFailure {
+                runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+            }
+        } else {
+            legacyStorageLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+    }
 
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -161,7 +252,7 @@ fun HealthDoctorScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "Doctor & Settings",
                             fontFamily = VersSansFamily,
@@ -170,10 +261,12 @@ fun HealthDoctorScreen(
                             color = MaterialTheme.colorScheme.onBackground,
                         )
                         Text(
-                            "Auto error finder • ${com.pp.jiocall.health.RustCoreBridge.engineVersion()}",
+                            "Health • ${RustCoreBridge.engineVersion()}",
                             fontFamily = VersMonoFamily,
                             fontSize = 11.5.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -216,29 +309,35 @@ fun HealthDoctorScreen(
                 }
             }
 
-            // ── Section Filter Pills ──
+            // ── Clean 4-Tab Section Bar (Doctor | Calls | Network | App) ──
             item {
-                val tabs = listOf("All", "Health", "Calling", "System")
+                val tabs = listOf("Doctor", "Calls", "Network", "App")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     tabs.forEachIndexed { idx, label ->
-                        val selected = activeSection == idx
+                        val isTabSelected = activeSection == idx
                         FilledTonalButton(
                             onClick = { activeSection = idx },
                             shape = RoundedCornerShape(50),
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                                contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                containerColor = if (isTabSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                                contentColor = if (isTabSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                             ),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                            modifier = Modifier.weight(1f).heightIn(min = 40.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .semantics {
+                                    role = Role.Tab
+                                    selected = isTabSelected
+                                },
                         ) {
                             Text(
                                 label,
                                 fontFamily = VersSansFamily,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                fontWeight = if (isTabSelected) FontWeight.SemiBold else FontWeight.Medium,
                                 fontSize = 12.5.sp,
                                 maxLines = 1,
                                 softWrap = false,
@@ -248,40 +347,13 @@ fun HealthDoctorScreen(
                 }
             }
 
-            // ── Profile Name Card ──
-            if (showHealth) item {
-                VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        OutlinedTextField(
-                            value = nameDraft,
-                            onValueChange = { nameDraft = it },
-                            label = { Text("Your name") },
-                            placeholder = { Text("e.g. Sanchit") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Button(
-                            onClick = {
-                                onUpdateSettings(settings.copy(profileName = nameDraft.trim()))
-                                savedBanner = "Name saved"
-                            },
-                            shape = RoundedCornerShape(50),
-                        ) { Text("Save") }
-                    }
-                }
-            }
-
-            // ── Hero Health Score Card ──
-            if (showHealth) item {
+            // ═════════════════════════ TAB 0: DOCTOR ═════════════════════════
+            if (showDoctor) item {
                 val score = report?.score ?: 0
                 val scoreColor = when {
-                    score >= 85 -> Color(0xFF00C48C)
-                    score >= 60 -> Color(0xFFFFB020)
-                    else -> Color(0xFFFF4D67)
+                    score >= 85 -> semanticOkColor()
+                    score >= 60 -> semanticWarnColor()
+                    else -> semanticErrColor()
                 }
                 val animatedSweep by animateFloatAsState(
                     targetValue = (score / 100f) * 360f,
@@ -343,15 +415,15 @@ fun HealthDoctorScreen(
                 }
             }
 
-            // ── Router Latency Strip ──
-            if (showHealth) item {
+            if (showDoctor) item {
+                val okCol = semanticOkColor()
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     MetricTile(
                         title = "ONT HTTP",
                         value = report?.routerHttpMs?.let { "${it} ms" } ?: "—",
                         sub = ":8080",
                         icon = Icons.Rounded.Router,
-                        accent = if (report?.routerHttpMs != null) Color(0xFF00C48C) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        accent = if (report?.routerHttpMs != null) okCol else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
                     MetricTile(
@@ -359,19 +431,18 @@ fun HealthDoctorScreen(
                         value = report?.routerSipTlsMs?.let { "${it} ms" } ?: "—",
                         sub = report?.routerHost ?: "—",
                         icon = Icons.Rounded.Lan,
-                        accent = if (report?.routerSipTlsMs != null) Color(0xFF00C48C) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        accent = if (report?.routerSipTlsMs != null) okCol else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
                 }
             }
 
-            // ── Auto-Reconnect Engine ──
-            if (showHealth) item {
+            if (showDoctor) item {
                 val phaseColor = when (reconnect.phase) {
-                    ReconnectPhase.CONNECTED -> Color(0xFF00C48C)
-                    ReconnectPhase.RECONNECTING, ReconnectPhase.RENEWING_CREDS -> Color(0xFF38BDF8)
-                    ReconnectPhase.WAITING_RETRY, ReconnectPhase.PAUSED_IN_CALL -> Color(0xFFFFB020)
-                    ReconnectPhase.NEEDS_ATTENTION -> Color(0xFFFF4D67)
+                    ReconnectPhase.CONNECTED -> semanticOkColor()
+                    ReconnectPhase.RECONNECTING, ReconnectPhase.RENEWING_CREDS -> semanticInfoColor()
+                    ReconnectPhase.WAITING_RETRY, ReconnectPhase.PAUSED_IN_CALL -> semanticWarnColor()
+                    ReconnectPhase.NEEDS_ATTENTION -> semanticErrColor()
                     ReconnectPhase.IDLE -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
                 VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
@@ -414,7 +485,7 @@ fun HealthDoctorScreen(
                                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 ),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                                modifier = Modifier.heightIn(min = 40.dp),
+                                modifier = Modifier.heightIn(min = 48.dp),
                             ) {
                                 Icon(Icons.Rounded.Sync, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
@@ -425,12 +496,45 @@ fun HealthDoctorScreen(
                 }
             }
 
-            // ── ALL Calling & Audio Settings ──
-            if (showCalling) item {
+            if (showDoctor && liveIssues.isNotEmpty()) {
+                item {
+                    Text(
+                        "Live SIP Errors Caught",
+                        fontFamily = VersSansFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+                    )
+                }
+                items(liveIssues, key = { "live_${it.id}" }) { issue ->
+                    IssueCard(issue = issue, onAutoFix = onAutoFix)
+                }
+            }
+
+            val findings = report?.issues.orEmpty()
+            if (showDoctor && findings.isNotEmpty()) {
+                item {
+                    Text(
+                        "System & Network Checks (${findings.size})",
+                        fontFamily = VersSansFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+                    )
+                }
+                items(findings, key = { it.id }) { issue ->
+                    IssueCard(issue = issue, onAutoFix = onAutoFix)
+                }
+            }
+
+            // ═════════════════════════ TAB 1: CALLS ═════════════════════════
+            if (showCalls) item {
                 VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DoctorSectionTitle("Calling & Audio Controls")
-                        ToggleRow("Do Not Disturb (DND)", "Silently reject incoming calls with 486", settings.dnd) {
+                        DoctorSectionTitle("Call Behavior & Rules")
+                        ToggleRow("Do Not Disturb (DND)", "Silently reject incoming calls with SIP 486", settings.dnd) {
                             onUpdateSettings(settings.copy(dnd = it))
                         }
                         DividerLine()
@@ -438,26 +542,16 @@ fun HealthDoctorScreen(
                             onUpdateSettings(settings.copy(callWaiting = it))
                         }
                         DividerLine()
-                        ToggleRow("Auto-Record Calls", "Save WAV call recordings automatically", settings.autoRecord) {
-                            onUpdateSettings(settings.copy(autoRecord = it))
+                        ToggleRow("Call Forwarding (SIP 302)", "Redirect incoming calls to another number", settings.forwarding) { enabled ->
+                            val clean = fwdNumberDraft.trim()
+                            if (enabled && clean.isEmpty()) {
+                                fwdError = "Enter a forwarding number first"
+                            } else {
+                                fwdError = null
+                                onUpdateSettings(settings.copy(forwarding = enabled, forwardingNumber = clean))
+                            }
                         }
-                        DividerLine()
-                        ToggleRow("Default Speakerphone", "Start calls on speaker automatically", settings.speakerphone) {
-                            onUpdateSettings(settings.copy(speakerphone = it))
-                        }
-                        DividerLine()
-                        ToggleRow("Echo Cancellation", "Acoustic echo suppression during calls", settings.echoCancellation) {
-                            onUpdateSettings(settings.copy(echoCancellation = it))
-                        }
-                        DividerLine()
-                        ToggleRow("Ringtone", "Play ringtone for incoming calls", settings.ringtone) {
-                            onUpdateSettings(settings.copy(ringtone = it))
-                        }
-                        DividerLine()
-                        ToggleRow("Call Forwarding (SIP 302)", "Forward incoming calls to another number", settings.forwarding) {
-                            onUpdateSettings(settings.copy(forwarding = it, forwardingNumber = fwdNumberDraft.trim()))
-                        }
-                        if (settings.forwarding) {
+                        if (settings.forwarding || fwdError != null) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -465,61 +559,190 @@ fun HealthDoctorScreen(
                             ) {
                                 OutlinedTextField(
                                     value = fwdNumberDraft,
-                                    onValueChange = { fwdNumberDraft = it },
+                                    onValueChange = {
+                                        fwdNumberDraft = it
+                                        fwdError = null
+                                    },
                                     label = { Text("Forward to number") },
                                     singleLine = true,
+                                    isError = fwdError != null,
                                     modifier = Modifier.weight(1f),
                                 )
                                 Button(
                                     onClick = {
                                         val clean = fwdNumberDraft.trim()
-                                        if (clean.isNotEmpty()) {
+                                        if (clean.isEmpty()) {
+                                            fwdError = "Number required"
+                                        } else {
+                                            fwdError = null
                                             onUpdateSettings(settings.copy(forwarding = true, forwardingNumber = clean))
-                                            savedBanner = "Forwarding saved"
+                                            callsSavedBanner = "Forwarding saved"
                                         }
                                     },
                                     shape = RoundedCornerShape(14.dp),
                                 ) { Text("Save") }
+                            }
+                            fwdError?.let {
+                                Text(
+                                    it,
+                                    fontFamily = VersSansFamily,
+                                    fontSize = 11.5.sp,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                )
                             }
                         }
                     }
                 }
             }
 
-            // ── Codecs, Network, Background & Reliability ──
-            if (showCalling) item {
+            if (showCalls) item {
+                VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DoctorSectionTitle("Audio & Ringtone")
+                        ToggleRow("Default Speakerphone", "Start voice calls on loudspeaker", settings.speakerphone) {
+                            onUpdateSettings(settings.copy(speakerphone = it))
+                        }
+                        DividerLine()
+                        ToggleRow("Echo Cancellation", "Acoustic echo suppression during calls", settings.echoCancellation) {
+                            onUpdateSettings(settings.copy(echoCancellation = it))
+                        }
+                        DividerLine()
+                        ToggleRow("Incoming Ringtone", "Play ringtone for incoming calls", settings.ringtone) {
+                            onUpdateSettings(settings.copy(ringtone = it))
+                        }
+                    }
+                }
+            }
+
+            if (showCalls) item {
                 VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DoctorSectionTitle("Network, Codecs & Background")
-                        ToggleRow("Auto-Refresh Router Creds", "Renew JioFiber/AirFiber temporary credentials", settings.autoRefreshRouter) {
+                        DoctorSectionTitle("Call Recording")
+                        ToggleRow(
+                            "Auto-Record Calls",
+                            "Save answered calls silently as 16-bit WAV (zero beep on wire)",
+                            settings.autoRecord,
+                        ) {
+                            onUpdateSettings(settings.copy(autoRecord = it))
+                        }
+                        DividerLine()
+                        PermissionStatusRow(
+                            title = "Recording Folder (Music/JioCall)",
+                            ok = hasStoragePerm,
+                            okText = "File manager access allowed",
+                            missingText = "Permission required — tap to allow",
+                            icon = Icons.Rounded.FolderOpen,
+                            onClick = openStoragePermission,
+                        )
+                    }
+                }
+            }
+
+            if (showCalls) item {
+                VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DoctorSectionTitle("Dial Plan (Rust Engine)")
+                        OutlinedTextField(
+                            value = dialPlanDraft,
+                            onValueChange = { dialPlanDraft = it },
+                            label = { Text("Custom Dial Plan (Linksys/Cisco format)") },
+                            placeholder = { Text("<0:91>x. or x.") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                callsSavedBanner ?: "Leave empty for standard Indian normalization",
+                                fontFamily = VersMonoFamily,
+                                fontSize = 11.sp,
+                                color = if (callsSavedBanner != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f).padding(end = 10.dp),
+                            )
+                            Button(
+                                onClick = {
+                                    onUpdateSettings(settings.copy(customDialPlan = dialPlanDraft.trim()))
+                                    callsSavedBanner = "Dial plan saved"
+                                },
+                                shape = RoundedCornerShape(50),
+                            ) { Text("Save", fontSize = 12.sp) }
+                        }
+                    }
+                }
+            }
+
+            // ═════════════════════════ TAB 2: NETWORK ═════════════════════════
+            if (showNetwork) item {
+                VersSurfaceCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenAccounts) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Rounded.AccountCircle, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Manage SIP & Fiber Accounts", fontFamily = VersSansFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp)
+                            Text("JioFiber, AirFiber, Airtel, BSNL & custom SIP lines", fontFamily = VersSansFamily, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+
+            if (showNetwork) item {
+                val resolvedDevice = deviceName.ifBlank { Build.MODEL }
+                VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DoctorSectionTitle("JioFiber / AirFiber Router")
+                        ToggleRow(
+                            "Auto-Refresh Router Creds",
+                            "Renew temporary credentials automatically when they expire",
+                            settings.autoRefreshRouter,
+                        ) {
                             onUpdateSettings(settings.copy(autoRefreshRouter = it))
                         }
                         DividerLine()
-                        ToggleRow("Background Service", "Keep VersCall online for incoming calls", settings.backgroundService) {
-                            onUpdateSettings(settings.copy(backgroundService = it))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Device Name", fontFamily = VersSansFamily, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(resolvedDevice, fontFamily = VersMonoFamily, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                         }
-                        DividerLine()
-                        ToggleRow("Start on Boot", "Launch landline service after reboot", settings.bootStart) {
-                            onUpdateSettings(settings.copy(bootStart = it))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Router Identity (MAC)", fontFamily = VersSansFamily, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(JioRouter.deviceMac(resolvedDevice), fontFamily = VersMonoFamily, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
                         }
-                        DividerLine()
-                        ToggleRow("Dark Mode", "Expressive tonal dark theme", settings.darkMode) {
-                            onUpdateSettings(settings.copy(darkMode = it))
-                        }
-                        DividerLine()
-                        Text("Audio Codec Presets", fontFamily = VersSansFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                    }
+                }
+            }
+
+            if (showNetwork) item {
+                VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DoctorSectionTitle("Codecs, STUN & User-Agent")
+                        Text("One-Tap Codec Presets", fontFamily = VersSansFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             FilledTonalButton(
-                                onClick = { codecsDraft = "AMR-WB, AMR, PCMA, PCMU" },
+                                onClick = { codecsDraft = CODEC_PRESET_JIO },
                                 shape = RoundedCornerShape(50),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                 modifier = Modifier.weight(1f),
                             ) { Text("Jio · AMR-WB", fontSize = 11.5.sp, maxLines = 1, softWrap = false) }
                             FilledTonalButton(
-                                onClick = { codecsDraft = "PCMA, PCMU, AMR-WB, AMR" },
+                                onClick = { codecsDraft = CODEC_PRESET_PCMA },
                                 shape = RoundedCornerShape(50),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                 modifier = Modifier.weight(1f),
@@ -528,8 +751,8 @@ fun HealthDoctorScreen(
                         OutlinedTextField(
                             value = codecsDraft,
                             onValueChange = { codecsDraft = it },
-                            label = { Text("Codec order") },
-                            singleLine = true,
+                            label = { Text("Codec order (NAME/clock/rate)") },
+                            minLines = 2,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         OutlinedTextField(
@@ -547,20 +770,13 @@ fun HealthDoctorScreen(
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        OutlinedTextField(
-                            value = dialPlanDraft,
-                            onValueChange = { dialPlanDraft = it },
-                            label = { Text("Custom Dial Plan") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                savedBanner ?: "Applies immediately to SIP engine",
+                                savedBanner ?: "STUN & User-Agent apply on restart",
                                 fontFamily = VersMonoFamily,
                                 fontSize = 11.sp,
                                 color = if (savedBanner != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -573,24 +789,141 @@ fun HealthDoctorScreen(
                                 onClick = {
                                     onUpdateSettings(
                                         settings.copy(
-                                            audioCodecs = codecsDraft.trim(),
+                                            audioCodecs = codecsDraft.trim().ifBlank { CODEC_PRESET_JIO },
                                             stunServers = stunDraft.trim(),
                                             userAgent = userAgentDraft.trim().ifBlank { "JUICEJFV-1.3.32" },
-                                            customDialPlan = dialPlanDraft.trim(),
                                         ),
                                     )
                                     savedBanner = "Saved!"
                                 },
                                 shape = RoundedCornerShape(50),
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                            ) { Text("Save SIP Settings", fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                            ) { Text("Save Network", fontSize = 12.sp, maxLines = 1, softWrap = false) }
                         }
                     }
                 }
             }
 
-            // ── Privacy & App Lock ──
-            if (showSystem) item {
+            if (showNetwork) item {
+                VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DoctorSectionTitle("Remote Landline Gateway")
+                        ToggleRow(
+                            "Enable LAN/VPN REST Gateway",
+                            "HTTP REST API :${settings.gatewayPort} • mDNS _verscall._tcp",
+                            settings.gatewayEnabled,
+                        ) { onUpdateSettings(settings.copy(gatewayEnabled = it)) }
+                        if (settings.gatewayEnabled) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Column {
+                                    Text(
+                                        "Pairing PIN: ${VersGatewayManager.pairingPin}",
+                                        fontFamily = VersMonoFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                    Text(
+                                        "Paired: ${VersGatewayManager.pairedCount()} • ${if (VersGatewayManager.running) "Online" else "Starting…"}",
+                                        fontFamily = VersMonoFamily,
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                FilledTonalButton(
+                                    onClick = onRegeneratePin,
+                                    shape = RoundedCornerShape(50),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                ) {
+                                    Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(15.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("New PIN", fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ═════════════════════════ TAB 3: APP ═════════════════════════
+            if (showApp) item {
+                VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DoctorSectionTitle("Profile & Onboarding")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            OutlinedTextField(
+                                value = nameDraft,
+                                onValueChange = { nameDraft = it },
+                                label = { Text("Your name") },
+                                placeholder = { Text("e.g. Your name") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Button(
+                                onClick = {
+                                    onUpdateSettings(settings.copy(profileName = nameDraft.trim()))
+                                    savedBanner = "Name saved"
+                                },
+                                shape = RoundedCornerShape(50),
+                            ) { Text("Save") }
+                        }
+                        FilledTonalButton(
+                            onClick = onOpenSetupWizard,
+                            shape = RoundedCornerShape(50),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(Icons.Rounded.AutoFixHigh, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Re-run Setup Wizard")
+                        }
+                    }
+                }
+            }
+
+            if (showApp) item {
+                val activePal = GlassSeedPalette.of(settings.glassPalette)
+                VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DoctorSectionTitle("Appearance & Liquid Glass")
+                        ToggleRow(
+                            "Dark Mode",
+                            "Deep tonal dark surfaces across all screens",
+                            settings.darkMode,
+                        ) { onUpdateSettings(settings.copy(darkMode = it)) }
+                        DividerLine()
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Glass Studio", fontFamily = VersSansFamily, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                Text(
+                                    "${activePal.label} • Blur ${"%.1f".format(settings.glassBlurDp)}dp • Refraction ${settings.glassRefraction.toInt()}",
+                                    fontFamily = VersMonoFamily,
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            FilledTonalButton(onClick = onOpenGlassStudio, shape = RoundedCornerShape(50)) {
+                                Icon(Icons.Rounded.Palette, null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Customize", fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (showApp) item {
                 var lockPinDraft by remember { mutableStateOf("") }
                 var lockFeedback by remember { mutableStateOf<String?>(null) }
                 VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
@@ -630,7 +963,7 @@ fun HealthDoctorScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
-                                    lockFeedback ?: "Uses SHA-256 hash • never stored plain",
+                                    lockFeedback ?: "Uses salted SHA-256 hash • never stored plain",
                                     fontFamily = VersSansFamily,
                                     fontSize = 11.5.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -664,8 +997,7 @@ fun HealthDoctorScreen(
                 }
             }
 
-            // ── Native Dialer, VoIP & Gateway ──
-            if (showSystem) item {
+            if (showApp) item {
                 val isDefaultDialer = remember(context, settings.telecomEnabled) {
                     VersTelecomManager.isDefaultDialer(context)
                 }
@@ -674,7 +1006,15 @@ fun HealthDoctorScreen(
                 }
                 VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DoctorSectionTitle("Native Dialer, VoIP & Gateway")
+                        DoctorSectionTitle("Background & Native VoIP")
+                        ToggleRow("Background Service", "Keep VersCall online for incoming calls", settings.backgroundService) {
+                            onUpdateSettings(settings.copy(backgroundService = it))
+                        }
+                        DividerLine()
+                        ToggleRow("Start on Boot", "Launch landline service after reboot", settings.bootStart) {
+                            onUpdateSettings(settings.copy(bootStart = it))
+                        }
+                        DividerLine()
                         ToggleRow(
                             "Android Telecom PhoneAccount",
                             if (isAccountReg) "Registered with Android Calling Accounts"
@@ -688,51 +1028,35 @@ fun HealthDoctorScreen(
                             settings.syncSystemCallLog,
                         ) { onUpdateSettings(settings.copy(syncSystemCallLog = it)) }
                         DividerLine()
-                        ToggleRow(
-                            "Remote Landline Gateway",
-                            "HTTP REST API :${settings.gatewayPort} • mDNS _verscall._tcp",
-                            settings.gatewayEnabled,
-                        ) { onUpdateSettings(settings.copy(gatewayEnabled = it)) }
-                        if (settings.gatewayEnabled) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Column {
-                                    Text(
-                                        "Pairing PIN: ${VersGatewayManager.pairingPin}",
-                                        fontFamily = VersMonoFamily,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 14.sp,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
-                                    Text(
-                                        "Paired: ${VersGatewayManager.pairedCount()} • ${if (VersGatewayManager.running) "Online" else "Starting…"}",
-                                        fontFamily = VersMonoFamily,
-                                        fontSize = 11.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                FilledTonalButton(
-                                    onClick = onRegeneratePin,
-                                    shape = RoundedCornerShape(50),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                ) {
-                                    Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(15.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("New PIN", fontSize = 12.sp)
-                                }
-                            }
+                        PermissionStatusRow(
+                            title = "Background Battery Alerts",
+                            ok = ignoringBattery,
+                            okText = "Unrestricted — stays alive in background",
+                            missingText = "Optimized — tap to exempt for reliable calls",
+                            icon = Icons.Rounded.BatterySaver,
+                            onClick = { openBatteryOptimizationSettings(context) },
+                        )
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                            DividerLine()
+                            PermissionStatusRow(
+                                title = "Lock-screen Call Display",
+                                ok = canFullScreen,
+                                okText = "Full-screen incoming alerts allowed",
+                                missingText = "Blocked — tap to allow lock-screen alerts",
+                                icon = Icons.Rounded.NotificationsActive,
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(
+                                            Intent(
+                                                Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                                                "package:${context.packageName}".toUri(),
+                                            ),
+                                        )
+                                    }
+                                },
+                            )
                         }
                         DividerLine()
-                        Text(
-                            "Android System Shortcuts",
-                            fontFamily = VersSansFamily,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 12.5.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SystemActionTile(
                                 label = "Calling Accounts",
@@ -750,91 +1074,40 @@ fun HealthDoctorScreen(
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SystemActionTile(
-                                label = "Battery",
-                                icon = Icons.Rounded.BatterySaver,
-                                onClick = { openBatteryOptimizationSettings(context) },
-                                modifier = Modifier.weight(1f),
-                            )
-                            SystemActionTile(
                                 label = "Notifications",
                                 icon = Icons.Rounded.NotificationsActive,
                                 onClick = { VersTelecomManager.openNotificationSettings(context) },
                                 modifier = Modifier.weight(1f),
                             )
-                        }
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SystemActionTile(
                                 label = "App Info & Perms",
                                 icon = Icons.Rounded.Settings,
                                 onClick = { VersTelecomManager.openAppDetails(context) },
                                 modifier = Modifier.weight(1f),
                             )
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                                SystemActionTile(
-                                    label = "Lock-screen Alerts",
-                                    icon = Icons.Rounded.NotificationsActive,
-                                    onClick = {
-                                        runCatching {
-                                            context.startActivity(
-                                                Intent(
-                                                    Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                                                    "package:${context.packageName}".toUri(),
-                                                ),
-                                            )
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            } else {
-                                SystemActionTile(
-                                    label = "Glass Studio",
-                                    icon = Icons.Rounded.Palette,
-                                    onClick = onOpenGlassStudio,
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
                         }
                     }
                 }
             }
 
-            // ── Live SIP Errors Caught ──
-            if (showHealth && liveIssues.isNotEmpty()) {
-                item {
-                    Text(
-                        "Live SIP Errors Caught",
-                        fontFamily = VersSansFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(top = 4.dp, start = 4.dp),
-                    )
-                }
-                items(liveIssues, key = { "live_${it.id}" }) { issue ->
-                    IssueCard(issue = issue, onAutoFix = onAutoFix)
-                }
-            }
-
-            // ── System & Network Health Checks ──
-            val findings = report?.issues.orEmpty()
-            if (showHealth && findings.isNotEmpty()) {
-                item {
-                    Text(
-                        "System & Network Checks (${findings.size})",
-                        fontFamily = VersSansFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp, start = 4.dp),
-                    )
-                }
-                items(findings, key = { it.id }) { issue ->
-                    IssueCard(issue = issue, onAutoFix = onAutoFix)
+            if (showApp) item {
+                VersSurfaceCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenSipLogs) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(Icons.Rounded.Terminal, null, tint = MaterialTheme.colorScheme.primary)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("SIP Packet Trace & Diagnostics", fontFamily = VersSansFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp)
+                            Text("Inspect live SIP messages, headers, and SDP payloads", fontFamily = VersSansFamily, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
 
-            // ── About & Credits ──
-            if (showSystem) item {
+            if (showApp) item {
                 VersSurfaceCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 28.dp) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -842,13 +1115,13 @@ fun HealthDoctorScreen(
                     ) {
                         DoctorSectionTitle("About & Credits")
                         Text(
-                            "VersCall v${com.pp.jiocall.BuildConfig.VERSION_NAME} • ${com.pp.jiocall.health.RustCoreBridge.engineVersion()}",
+                            "VersCall v${com.pp.jiocall.BuildConfig.VERSION_NAME} • ${RustCoreBridge.engineVersion()}",
                             fontFamily = VersMonoFamily,
                             fontSize = 11.5.sp,
                             color = MaterialTheme.colorScheme.primary,
                         )
                         Text(
-                            "Created & maintained by 07essi. Native Rust diagnostics, Material 3 Expressive liquid-glass UI, Android Telecom, REST gateway, and PJSIP calling.",
+                            "Created & maintained by 07essi. Native Rust core (T9 index, phone formatter, dial plan, diagnostics, MOS & backoff), Material 3 Expressive liquid-glass UI, Android Telecom, REST gateway, and PJSIP calling.",
                             fontFamily = VersSansFamily,
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -882,6 +1155,41 @@ fun HealthDoctorScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PermissionStatusRow(
+    title: String,
+    ok: Boolean,
+    okText: String,
+    missingText: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+) {
+    val accent = if (ok) semanticOkColor() else semanticErrColor()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(accent.copy(alpha = 0.08f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, fontFamily = VersSansFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
+            Text(if (ok) okText else missingText, fontFamily = VersSansFamily, fontSize = 11.sp, color = accent)
+        }
+        FilledTonalButton(
+            onClick = onClick,
+            shape = RoundedCornerShape(50),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+            Text(if (ok) "Manage" else "Allow", fontSize = 12.sp)
         }
     }
 }
@@ -1026,10 +1334,10 @@ private fun IssueCard(
     onAutoFix: (AutoFixAction) -> Unit,
 ) {
     val (color, icon) = when (issue.severity) {
-        DiagnosticSeverity.OK -> Color(0xFF00C48C) to Icons.Rounded.CheckCircle
-        DiagnosticSeverity.INFO -> Color(0xFF38BDF8) to Icons.Rounded.Info
-        DiagnosticSeverity.WARN -> Color(0xFFFFB020) to Icons.Rounded.WarningAmber
-        DiagnosticSeverity.ERROR -> Color(0xFFFF4D67) to Icons.Rounded.ErrorOutline
+        DiagnosticSeverity.OK -> semanticOkColor() to Icons.Rounded.CheckCircle
+        DiagnosticSeverity.INFO -> semanticInfoColor() to Icons.Rounded.Info
+        DiagnosticSeverity.WARN -> semanticWarnColor() to Icons.Rounded.WarningAmber
+        DiagnosticSeverity.ERROR -> semanticErrColor() to Icons.Rounded.ErrorOutline
     }
     VersSurfaceCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
         Row(
@@ -1077,16 +1385,17 @@ private fun IssueCard(
                 }
                 if (issue.autoFix != AutoFixAction.NONE) {
                     Spacer(Modifier.height(4.dp))
-                    val fixFg = when (issue.severity) {
-                        DiagnosticSeverity.ERROR -> Color.White
-                        else -> Color(0xFF0A0A0C)
+                    val fixFg = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
+                        Color(0xFF0A0F14)
+                    } else {
+                        Color.White
                     }
                     Button(
                         onClick = { onAutoFix(issue.autoFix) },
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = fixFg),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                        modifier = Modifier.heightIn(min = 40.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Icon(Icons.Rounded.AutoFixHigh, null, modifier = Modifier.size(15.dp), tint = fixFg)
                         Spacer(Modifier.width(5.dp))
