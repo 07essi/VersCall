@@ -217,8 +217,10 @@ internal object PjsipRuntime {
             ep.libCreate()
 
             val epConfig = EpConfig()
-            epConfig.logConfig.level = 5L
-            epConfig.logConfig.consoleLevel = 5L
+            epConfig.logConfig.level = 3L
+            epConfig.logConfig.consoleLevel = 3L
+            val redactSip = Regex("""(?i)\b(Authorization|Proxy-Authorization|WWW-Authenticate|P-Preferred-Identity):\s*.*""")
+            val redactUri = Regex("""sip:\+?\d+@""")
             val writer = object : LogWriter() {
                 override fun write(entry: LogEntry?) {
                     val msg = entry?.msg ?: return
@@ -226,7 +228,9 @@ internal object PjsipRuntime {
                     for (line in msg.lineSequence()) {
                         val trimmed = line.trimEnd()
                         if (trimmed.isNotEmpty() && !trimmed.trim().startsWith("--")) {
-                            Log.d("PjsipLog", trimmed)
+                            val safe = redactSip.replace(trimmed) { "${it.groupValues[1]}: <redacted>" }
+                                .replace(redactUri, "sip:<redacted>@")
+                            Log.d("PjsipLog", safe)
                         }
                     }
                 }

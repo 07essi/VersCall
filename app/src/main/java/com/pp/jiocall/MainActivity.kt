@@ -748,7 +748,7 @@ private fun MainContent(
                                 }
                             }
                         },
-                        accentColor = glassPalette.seed,
+                        accentColor = MaterialTheme.colorScheme.primary,
                         config = glassConfig,
                         showFab = pagerState.targetPage == 1 || pagerState.targetPage == 2,
                         fabContentDescription = "Open Dialpad",

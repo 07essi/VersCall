@@ -175,8 +175,10 @@ fun HealthDoctorScreen(
     var fwdNumberDraft by remember(settings.forwardingNumber) { mutableStateOf(settings.forwardingNumber) }
     var fwdError by remember { mutableStateOf<String?>(null) }
     var nameDraft by remember(settings.profileName) { mutableStateOf(settings.profileName) }
-    var savedBanner by remember { mutableStateOf<String?>(null) }
-    var callsSavedBanner by remember { mutableStateOf<String?>(null) }
+    var networkSavedBanner by remember { mutableStateOf<String?>(null) }
+    var nameSavedBanner by remember { mutableStateOf<String?>(null) }
+    var fwdSavedBanner by remember { mutableStateOf<String?>(null) }
+    var dialPlanSavedBanner by remember { mutableStateOf<String?>(null) }
 
     // 0 = Doctor, 1 = Calls, 2 = Network, 3 = App
     var activeSection by rememberSaveable { mutableIntStateOf(0) }
@@ -195,12 +197,33 @@ fun HealthDoctorScreen(
         } else null
     }
     var canFullScreen by remember { mutableStateOf(nm?.canUseFullScreenIntent() != false) }
+    var isDefaultDialer by remember(context) { mutableStateOf(VersTelecomManager.isDefaultDialer(context)) }
+    var isAccountReg by remember(context) { mutableStateOf(VersTelecomManager.isAccountRegistered(context)) }
+    var gatewayRunning by remember { mutableStateOf(VersGatewayManager.running) }
+    var gatewayPaired by remember { mutableIntStateOf(VersGatewayManager.pairedCount()) }
+    LaunchedEffect(settings.gatewayEnabled) {
+        if (settings.gatewayEnabled) {
+            repeat(12) {
+                gatewayRunning = VersGatewayManager.running
+                gatewayPaired = VersGatewayManager.pairedCount()
+                if (gatewayRunning) return@LaunchedEffect
+                kotlinx.coroutines.delay(500)
+            }
+        } else {
+            gatewayRunning = false
+            gatewayPaired = VersGatewayManager.pairedCount()
+        }
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, pm, nm) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 hasStoragePerm = CallRecorder.hasPublicStoragePermission(context)
                 ignoringBattery = pm?.isIgnoringBatteryOptimizations(context.packageName) == true
+                isDefaultDialer = VersTelecomManager.isDefaultDialer(context)
+                isAccountReg = VersTelecomManager.isAccountRegistered(context)
+                gatewayRunning = VersGatewayManager.running
+                gatewayPaired = VersGatewayManager.pairedCount()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                     canFullScreen = nm?.canUseFullScreenIntent() != false
                 }
@@ -263,6 +286,9 @@ fun HealthDoctorScreen(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         val iconTint = MaterialTheme.colorScheme.onBackground
+                        IconButton(onClick = onOpenSetupWizard) {
+                            Icon(Icons.Rounded.AutoFixHigh, contentDescription = "Setup Wizard", tint = iconTint)
+                        }
                         IconButton(onClick = onOpenAccounts) {
                             Icon(Icons.Rounded.AccountCircle, contentDescription = "Accounts", tint = iconTint)
                         }
@@ -288,16 +314,6 @@ fun HealthDoctorScreen(
                             Icon(Icons.Rounded.Share, contentDescription = "Share report", tint = iconTint)
                         }
                     }
-                }
-            }
-
-            // ── Quick Hub Shortcuts ──
-            item {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    QuickHubChip("Setup", Icons.Rounded.AutoFixHigh, onOpenSetupWizard, Modifier.weight(1f))
-                    QuickHubChip("Accounts", Icons.Rounded.AccountCircle, onOpenAccounts, Modifier.weight(1f))
-                    QuickHubChip("Glass", Icons.Rounded.Palette, onOpenGlassStudio, Modifier.weight(1f))
-                    QuickHubChip("Logs", Icons.Rounded.Terminal, onOpenSipLogs, Modifier.weight(1f))
                 }
             }
 
@@ -554,6 +570,7 @@ fun HealthDoctorScreen(
                                     onValueChange = {
                                         fwdNumberDraft = it
                                         fwdError = null
+                                        fwdSavedBanner = null
                                     },
                                     label = { Text("Forward to number") },
                                     singleLine = true,
@@ -568,18 +585,18 @@ fun HealthDoctorScreen(
                                         } else {
                                             fwdError = null
                                             onUpdateSettings(settings.copy(forwarding = true, forwardingNumber = clean))
-                                            callsSavedBanner = "Forwarding saved"
+                                            fwdSavedBanner = "Forwarding saved"
                                         }
                                     },
                                     shape = RoundedCornerShape(14.dp),
                                 ) { Text("Save") }
                             }
-                            fwdError?.let {
+                            (fwdError ?: fwdSavedBanner)?.let { msg ->
                                 Text(
-                                    it,
+                                    msg,
                                     fontFamily = VersSansFamily,
                                     fontSize = 11.5.sp,
-                                    color = MaterialTheme.colorScheme.error,
+                                    color = if (fwdError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                                 )
                             }
@@ -629,7 +646,7 @@ fun HealthDoctorScreen(
                             },
                             missingText = "Permission required — tap to allow",
                             icon = Icons.Rounded.FolderOpen,
-                            onClick = openStoragePermission,
+                            onClick = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) openStoragePermission else null,
                         )
                     }
                 }
@@ -641,7 +658,10 @@ fun HealthDoctorScreen(
                         DoctorSectionTitle("Dial Plan (Rust Engine)")
                         OutlinedTextField(
                             value = dialPlanDraft,
-                            onValueChange = { dialPlanDraft = it },
+                            onValueChange = {
+                                dialPlanDraft = it
+                                dialPlanSavedBanner = null
+                            },
                             label = { Text("Custom Dial Plan (Linksys/Cisco format)") },
                             placeholder = { Text("<0:91>x. or x.") },
                             singleLine = true,
@@ -653,16 +673,16 @@ fun HealthDoctorScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                callsSavedBanner ?: "Leave empty for standard Indian normalization",
+                                dialPlanSavedBanner ?: "Leave empty for standard Indian normalization",
                                 fontFamily = VersMonoFamily,
                                 fontSize = 11.sp,
-                                color = if (callsSavedBanner != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (dialPlanSavedBanner != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f).padding(end = 10.dp),
                             )
                             Button(
                                 onClick = {
                                     onUpdateSettings(settings.copy(customDialPlan = dialPlanDraft.trim()))
-                                    callsSavedBanner = "Dial plan saved"
+                                    dialPlanSavedBanner = "Dial plan saved"
                                 },
                                 shape = RoundedCornerShape(50),
                             ) { Text("Save", fontSize = 12.sp) }
@@ -746,14 +766,14 @@ fun HealthDoctorScreen(
                         }
                         OutlinedTextField(
                             value = codecsDraft,
-                            onValueChange = { codecsDraft = it },
+                            onValueChange = { codecsDraft = it; networkSavedBanner = null },
                             label = { Text("Codec order (NAME/clock/rate)") },
-                            minLines = 2,
+                            singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         OutlinedTextField(
                             value = stunDraft,
-                            onValueChange = { stunDraft = it },
+                            onValueChange = { stunDraft = it; networkSavedBanner = null },
                             label = { Text("STUN servers") },
                             placeholder = { Text("stun.l.google.com:19302") },
                             singleLine = true,
@@ -761,7 +781,7 @@ fun HealthDoctorScreen(
                         )
                         OutlinedTextField(
                             value = userAgentDraft,
-                            onValueChange = { userAgentDraft = it },
+                            onValueChange = { userAgentDraft = it; networkSavedBanner = null },
                             label = { Text("SIP User-Agent") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
@@ -772,10 +792,10 @@ fun HealthDoctorScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                savedBanner ?: "STUN & User-Agent apply on restart",
+                                networkSavedBanner ?: "STUN & User-Agent apply on restart",
                                 fontFamily = VersMonoFamily,
                                 fontSize = 11.sp,
-                                color = if (savedBanner != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (networkSavedBanner != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .weight(1f)
                                     .padding(end = 10.dp)
@@ -790,7 +810,7 @@ fun HealthDoctorScreen(
                                             userAgent = userAgentDraft.trim().ifBlank { "JUICEJFV-1.3.32" },
                                         ),
                                     )
-                                    savedBanner = "Saved!"
+                                    networkSavedBanner = "Saved!"
                                 },
                                 shape = RoundedCornerShape(50),
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
@@ -824,7 +844,7 @@ fun HealthDoctorScreen(
                                         color = MaterialTheme.colorScheme.primary,
                                     )
                                     Text(
-                                        "Paired: ${VersGatewayManager.pairedCount()} • ${if (VersGatewayManager.running) "Online" else "Starting…"}",
+                                        "Paired: $gatewayPaired • ${if (gatewayRunning) "Online" else "Starting…"}",
                                         fontFamily = VersMonoFamily,
                                         fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -857,7 +877,7 @@ fun HealthDoctorScreen(
                         ) {
                             OutlinedTextField(
                                 value = nameDraft,
-                                onValueChange = { nameDraft = it },
+                                onValueChange = { nameDraft = it; nameSavedBanner = null },
                                 label = { Text("Your name") },
                                 placeholder = { Text("e.g. Your name") },
                                 singleLine = true,
@@ -866,10 +886,19 @@ fun HealthDoctorScreen(
                             Button(
                                 onClick = {
                                     onUpdateSettings(settings.copy(profileName = nameDraft.trim()))
-                                    savedBanner = "Name saved"
+                                    nameSavedBanner = "Name saved"
                                 },
                                 shape = RoundedCornerShape(50),
                             ) { Text("Save") }
+                        }
+                        nameSavedBanner?.let { msg ->
+                            Text(
+                                msg,
+                                fontFamily = VersMonoFamily,
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            )
                         }
                         FilledTonalButton(
                             onClick = onOpenSetupWizard,
@@ -994,12 +1023,6 @@ fun HealthDoctorScreen(
             }
 
             if (showApp) item {
-                val isDefaultDialer = remember(context, settings.telecomEnabled) {
-                    VersTelecomManager.isDefaultDialer(context)
-                }
-                val isAccountReg = remember(context, settings.telecomEnabled) {
-                    VersTelecomManager.isAccountRegistered(context)
-                }
                 VersSurfaceCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         DoctorSectionTitle("Background & Native VoIP")
@@ -1162,7 +1185,7 @@ private fun PermissionStatusRow(
     okText: String,
     missingText: String,
     icon: ImageVector,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) {
     val accent = if (ok) semanticOkColor() else semanticErrColor()
     Row(
@@ -1179,13 +1202,15 @@ private fun PermissionStatusRow(
             Text(title, fontFamily = VersSansFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
             Text(if (ok) okText else missingText, fontFamily = VersSansFamily, fontSize = 11.sp, color = accent)
         }
-        FilledTonalButton(
-            onClick = onClick,
-            shape = RoundedCornerShape(50),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-            modifier = Modifier.heightIn(min = 48.dp),
-        ) {
-            Text(if (ok) "Manage" else "Allow", fontSize = 12.sp)
+        if (onClick != null) {
+            FilledTonalButton(
+                onClick = onClick,
+                shape = RoundedCornerShape(50),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(if (ok) "Manage" else "Allow", fontSize = 12.sp)
+            }
         }
     }
 }

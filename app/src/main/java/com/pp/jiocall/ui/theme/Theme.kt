@@ -7,8 +7,15 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.pp.jiocall.ui.glass.GlassMotion
 import com.pp.jiocall.ui.glass.GlassSeedPalette
+
+private fun contrastRatio(a: Color, b: Color): Float {
+    val l1 = maxOf(a.luminance(), b.luminance())
+    val l2 = minOf(a.luminance(), b.luminance())
+    return (l1 + 0.05f) / (l2 + 0.05f)
+}
 
 val DialerGreen = Color(0xFF2E7D32)
 val DialerRed = Color(0xFFD93025)
@@ -38,10 +45,19 @@ fun JioCallTheme(
         label = "surfHigh",
     )
 
+    val primaryTarget = if (darkTheme) palette.glowA else palette.seed
+    val darkOnPrimary = Color(0xFF061A17)
+    val onPrimaryTarget = if (contrastRatio(primaryTarget, darkOnPrimary) >= contrastRatio(primaryTarget, Color.White)) {
+        darkOnPrimary
+    } else {
+        Color.White
+    }
+    val onPrimary by animateColorAsState(onPrimaryTarget, fx, label = "onPrimary")
+
     val scheme = if (darkTheme) {
         darkColorScheme(
             primary = primary,
-            onPrimary = Color.White,
+            onPrimary = onPrimary,
             primaryContainer = primaryContainer,
             onPrimaryContainer = onPrimaryContainer,
             secondary = palette.secondary,
@@ -61,7 +77,7 @@ fun JioCallTheme(
     } else {
         lightColorScheme(
             primary = primary,
-            onPrimary = Color.White,
+            onPrimary = onPrimary,
             primaryContainer = primaryContainer,
             onPrimaryContainer = onPrimaryContainer,
             secondary = palette.secondary,

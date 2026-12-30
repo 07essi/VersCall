@@ -241,10 +241,10 @@ fun RecentsScreen(
                     val selected = activeFilter == filter
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = if (selected) GooglePhoneColors.chipSelectedBg(isDark) else GooglePhoneColors.chipBg(isDark),
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.96f else 0.98f),
                         border = BorderStroke(
                             1.dp,
-                            if (selected) GooglePhoneColors.highlight(isDark).copy(alpha = 0.45f) else GooglePhoneColors.cardBorder(isDark),
+                            if (selected) Color.Transparent else MaterialTheme.colorScheme.outlineVariant,
                         ),
                         modifier = Modifier
                             .clip(RoundedCornerShape(16.dp))
@@ -254,8 +254,8 @@ fun RecentsScreen(
                             text = if (count > 0 && filter != RecentsFilter.ALL) "${filter.label} ($count)" else filter.label,
                             fontSize = 12.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                            color = if (selected) GooglePhoneColors.highlight(isDark) else GooglePhoneColors.textSecondary(isDark),
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                         )
                     }
                 }
@@ -337,8 +337,8 @@ fun RecentsScreen(
                         }
                         val dirColor = when {
                             isMissed -> missedTextColor
-                            entry.outgoing -> GooglePhoneColors.highlight(isDark)
-                            else -> GooglePhoneColors.CallGreen
+                            entry.outgoing -> MaterialTheme.colorScheme.primary
+                            else -> if (isDark) Color(0xFF34D399) else Color(0xFF047857)
                         }
                         val dirLabel = when {
                             isMissed -> "Missed"
@@ -360,22 +360,22 @@ fun RecentsScreen(
                                     text = item.dateBucket,
                                     fontSize = 12.5.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = GooglePhoneColors.highlight(isDark),
+                                    color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(start = 6.dp, top = 8.dp, bottom = 4.dp),
                                 )
                             }
 
                             val cardBg by animateColorAsState(
                                 targetValue = if (isExpanded) {
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.55f else 0.42f)
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.92f else 0.92f)
                                 } else {
-                                    MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.88f else 0.90f)
+                                    MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.97f else 0.98f)
                                 },
                                 animationSpec = tween(200, easing = FastOutSlowInEasing),
                                 label = "recentCardBg",
                             )
                             val cardBorder by animateColorAsState(
-                                targetValue = if (isExpanded) GooglePhoneColors.highlight(isDark).copy(alpha = 0.35f) else GooglePhoneColors.cardBorder(isDark),
+                                targetValue = if (isExpanded) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else MaterialTheme.colorScheme.outlineVariant,
                                 animationSpec = tween(200, easing = FastOutSlowInEasing),
                                 label = "recentCardBorder",
                             )
@@ -461,13 +461,13 @@ fun RecentsScreen(
                                                     if (entry.accountTitle.isNotEmpty()) {
                                                         Surface(
                                                             shape = RoundedCornerShape(8.dp),
-                                                            color = GooglePhoneColors.chipBg(isDark),
+                                                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
                                                         ) {
                                                             Text(
                                                                 text = entry.accountTitle,
                                                                 fontSize = 10.5.sp,
                                                                 fontWeight = FontWeight.Medium,
-                                                                color = GooglePhoneColors.textSecondary(isDark),
+                                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                                                 maxLines = 1,
                                                                 overflow = TextOverflow.Ellipsis,
                                                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
@@ -480,7 +480,7 @@ fun RecentsScreen(
                                                             color = if (isPlaying) {
                                                                 Color(0xFFD32F2F).copy(alpha = 0.14f)
                                                             } else {
-                                                                GooglePhoneColors.highlight(isDark).copy(alpha = 0.14f)
+                                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                                                             },
                                                             modifier = Modifier
                                                                 .clip(RoundedCornerShape(8.dp))
@@ -495,7 +495,7 @@ fun RecentsScreen(
                                                                         if (isPlaying) R.drawable.ic_pause else R.drawable.ic_graphic_eq,
                                                                     ),
                                                                     contentDescription = null,
-                                                                    tint = if (isPlaying) Color(0xFFD32F2F) else GooglePhoneColors.highlight(isDark),
+                                                                    tint = if (isPlaying) Color(0xFFD32F2F) else MaterialTheme.colorScheme.primary,
                                                                     modifier = Modifier.size(12.dp),
                                                                 )
                                                                 Spacer(Modifier.width(4.dp))
@@ -507,7 +507,7 @@ fun RecentsScreen(
                                                                     },
                                                                     fontSize = 10.5.sp,
                                                                     fontWeight = FontWeight.SemiBold,
-                                                                    color = if (isPlaying) Color(0xFFD32F2F) else GooglePhoneColors.highlight(isDark),
+                                                                    color = if (isPlaying) Color(0xFFD32F2F) else MaterialTheme.colorScheme.primary,
                                                                 )
                                                             }
                                                         }
@@ -542,9 +542,9 @@ fun RecentsScreen(
 
                                         Box(
                                             modifier = Modifier
-                                                .size(40.dp)
+                                                .size(44.dp)
                                                 .clip(CircleShape)
-                                                .background(GooglePhoneColors.CallGreen.copy(alpha = 0.14f))
+                                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
                                                 .clickable {
                                                     playback.stop()
                                                     expandedKey = null
@@ -555,7 +555,7 @@ fun RecentsScreen(
                                             Icon(
                                                 painter = painterResource(R.drawable.ic_call),
                                                 contentDescription = "Call $displayName",
-                                                tint = GooglePhoneColors.CallGreen,
+                                                tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(19.dp),
                                             )
                                         }

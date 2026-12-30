@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -68,7 +69,13 @@ fun GlassStudioSheet(
     onDarkModeChange: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -116,10 +123,11 @@ fun GlassStudioSheet(
                 GlassScope(
                     modifier = Modifier.fillMaxSize(),
                     appearance = config.toAppearance(),
+                    staticBackdropKey = Triple(config.palette, darkMode, "studio"),
                 ) {
                     VersDotGridBackdrop(
                         dotColor = config.palette.seed.copy(alpha = if (darkMode) 0.58f else 0.42f),
-                        surfaceColor = if (darkMode) Color(0xFF0A0F1A) else Color(0xFFF3F6FC),
+                        surfaceColor = if (darkMode) config.palette.darkBg else config.palette.lightBg,
                     )
                     Column(
                         modifier = Modifier
@@ -139,7 +147,7 @@ fun GlassStudioSheet(
                             items = listOf(
                                 VersNavItem("d", "Dial", Icons.Rounded.Dialpad),
                                 VersNavItem("r", "Recents", Icons.Rounded.History),
-                                VersNavItem("c", "People", Icons.Rounded.Person),
+                                VersNavItem("c", "Contacts", Icons.Rounded.Person),
                                 VersNavItem("h", "Doctor", Icons.Rounded.HealthAndSafety),
                             ),
                             selectedIndex = demoTab,

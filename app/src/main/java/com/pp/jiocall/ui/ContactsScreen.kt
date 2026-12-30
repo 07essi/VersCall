@@ -104,13 +104,13 @@ private fun ContactsEmptyState(
             modifier = Modifier
                 .size(84.dp)
                 .clip(CircleShape)
-                .background(GooglePhoneColors.chipBg(isDark)),
+                .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_person),
                 contentDescription = null,
-                tint = GooglePhoneColors.highlight(isDark),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(38.dp),
             )
         }
@@ -119,7 +119,7 @@ private fun ContactsEmptyState(
             text = if (query.isBlank()) "No contacts yet" else "No matching contacts",
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
-            color = GooglePhoneColors.textPrimary(isDark),
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(6.dp))
         Text(
@@ -130,7 +130,7 @@ private fun ContactsEmptyState(
             },
             fontSize = 13.5.sp,
             lineHeight = 19.sp,
-            color = GooglePhoneColors.textSecondary(isDark),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }
@@ -351,8 +351,8 @@ fun ContactsScreen(
                             }
                         },
                     shape = RoundedCornerShape(16.dp),
-                    color = GooglePhoneColors.chipBg(isDark),
-                    border = BorderStroke(1.dp, GooglePhoneColors.cardBorder(isDark)),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.90f else 0.92f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Row(
                         modifier = Modifier
@@ -364,20 +364,20 @@ fun ContactsScreen(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
-                                .background(GooglePhoneColors.highlight(isDark).copy(alpha = 0.16f)),
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Add,
                                 contentDescription = "Create new contact",
-                                tint = GooglePhoneColors.highlight(isDark),
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp),
                             )
                         }
                         Spacer(Modifier.width(14.dp))
                         Text(
                             text = "Create new contact",
-                            color = GooglePhoneColors.highlight(isDark),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -410,9 +410,9 @@ fun ContactsScreen(
                         val isExpanded = expandedKey == row.key
                         val cardColor by animateColorAsState(
                             targetValue = if (isExpanded) {
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.55f else 0.42f)
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f)
                             } else {
-                                MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.88f else 0.90f)
+                                MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.97f else 0.98f)
                             },
                             animationSpec = tween(200, easing = FastOutSlowInEasing),
                             label = "contactCardBg",
@@ -457,7 +457,7 @@ fun ContactsScreen(
                                         if (row.isFirstOfGroup) {
                                             Text(
                                                 text = row.initial,
-                                                color = GooglePhoneColors.highlight(isDark),
+                                                color = MaterialTheme.colorScheme.primary,
                                                 fontSize = 15.sp,
                                                 fontWeight = FontWeight.Bold,
                                             )
@@ -495,9 +495,9 @@ fun ContactsScreen(
                                     if (contact.number.isNotBlank()) {
                                         Box(
                                             modifier = Modifier
-                                                .size(38.dp)
+                                                .size(44.dp)
                                                 .clip(CircleShape)
-                                                .background(GooglePhoneColors.chipBg(isDark))
+                                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
                                                 .clickable {
                                                     playback.stop()
                                                     expandedKey = null
@@ -508,7 +508,7 @@ fun ContactsScreen(
                                             Icon(
                                                 painter = painterResource(R.drawable.ic_call),
                                                 contentDescription = "Call ${contact.name}",
-                                                tint = GooglePhoneColors.CallGreen,
+                                                tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(18.dp),
                                             )
                                         }

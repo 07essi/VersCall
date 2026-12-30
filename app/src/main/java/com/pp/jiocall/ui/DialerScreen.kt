@@ -740,7 +740,7 @@ private fun GlassKeypadDeck(
     VersSurfaceCard(
         modifier = modifier,
         cornerRadius = 36.dp,
-        tint = MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.90f else 0.88f),
+        tint = MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.96f else 0.97f),
     ) {
         Column(
             modifier = (if (fillHeight) Modifier.fillMaxSize() else Modifier.fillMaxWidth())

@@ -109,14 +109,25 @@ fun GlassScope(
 internal class GlassScopeImpl : GlassScope {
     internal val elements = mutableListOf<GlassElementNode>()
     internal var root: GlassScopeNode? = null
+    private var backdropRefreshNeeded = false
 
     internal fun register(element: GlassElementNode) {
         if (element !in elements) elements += element
+        backdropRefreshNeeded = true
         invalidate()
     }
 
     internal fun unregister(element: GlassElementNode) {
-        if (elements.remove(element)) invalidate()
+        if (elements.remove(element)) {
+            backdropRefreshNeeded = true
+            invalidate()
+        }
+    }
+
+    internal fun consumeBackdropRefresh(): Boolean {
+        val needed = backdropRefreshNeeded
+        backdropRefreshNeeded = false
+        return needed
     }
 
     /** Redraws the overlay, e.g. after an element moved or changed. */

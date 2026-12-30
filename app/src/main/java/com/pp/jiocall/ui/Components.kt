@@ -114,8 +114,8 @@ fun GooglePhoneSearchBar(
             .fillMaxWidth()
             .height(52.dp),
         shape = RoundedCornerShape(26.dp),
-        color = GooglePhoneColors.searchBarBg(isDark),
-        border = BorderStroke(1.dp, GooglePhoneColors.cardBorder(isDark)),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.96f else 0.98f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier
@@ -126,7 +126,7 @@ fun GooglePhoneSearchBar(
             Icon(
                 imageVector = Icons.Default.Search,
                 contentDescription = "Search",
-                tint = GooglePhoneColors.textSecondary(isDark),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
             Spacer(Modifier.width(12.dp))
@@ -137,7 +137,7 @@ fun GooglePhoneSearchBar(
                 if (query.isEmpty()) {
                     Text(
                         text = placeholder,
-                        color = GooglePhoneColors.textSecondary(isDark),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 15.sp,
                         maxLines = 1,
                     )
@@ -147,10 +147,10 @@ fun GooglePhoneSearchBar(
                     onValueChange = onQueryChange,
                     singleLine = true,
                     textStyle = TextStyle(
-                        color = GooglePhoneColors.textPrimary(isDark),
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 15.sp,
                     ),
-                    cursorBrush = SolidColor(GooglePhoneColors.highlight(isDark)),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -184,11 +184,11 @@ fun GooglePhoneSearchBar(
             }
 
             if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }, modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = { onQueryChange("") }, modifier = Modifier.size(44.dp)) {
                     Icon(
                         imageVector = Icons.Default.Clear,
                         contentDescription = "Clear search",
-                        tint = GooglePhoneColors.textSecondary(isDark),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -203,35 +203,35 @@ fun GooglePhoneSearchBar(
                             Toast.makeText(context, "Voice search unavailable", Toast.LENGTH_SHORT).show()
                         }
                     },
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier.size(44.dp),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_mic),
                         contentDescription = "Voice Search",
-                        tint = GooglePhoneColors.textSecondary(isDark),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
                 }
             }
 
             Box(contentAlignment = Alignment.Center) {
-                IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(44.dp)) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
                         contentDescription = "Options",
-                        tint = GooglePhoneColors.textSecondary(isDark),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
                 }
                 DropdownMenu(
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false },
-                    modifier = Modifier.background(GooglePhoneColors.menuBg(isDark)),
+                    modifier = Modifier.background(MaterialTheme.colorScheme.surface),
                 ) {
                     DropdownMenuItem(
                         text = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Accounts", color = GooglePhoneColors.textPrimary(isDark))
+                                Text("Accounts", color = MaterialTheme.colorScheme.onSurface)
                                 Spacer(Modifier.width(8.dp))
                                 Box(
                                     modifier = Modifier
@@ -248,7 +248,7 @@ fun GooglePhoneSearchBar(
                             }
                         },
                         leadingIcon = {
-                            Icon(Icons.Default.Person, contentDescription = null, tint = GooglePhoneColors.highlight(isDark))
+                            Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         },
                         onClick = {
                             menuExpanded = false
@@ -256,12 +256,12 @@ fun GooglePhoneSearchBar(
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text(if (isDark) "Light theme" else "Dark theme", color = GooglePhoneColors.textPrimary(isDark)) },
+                        text = { Text(if (isDark) "Light theme" else "Dark theme", color = MaterialTheme.colorScheme.onSurface) },
                         leadingIcon = {
                             Icon(
                                 painter = painterResource(if (isDark) R.drawable.ic_light_mode else R.drawable.ic_dark_mode),
                                 contentDescription = null,
-                                tint = GooglePhoneColors.highlight(isDark),
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp),
                             )
                         },
@@ -271,9 +271,9 @@ fun GooglePhoneSearchBar(
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Settings", color = GooglePhoneColors.textPrimary(isDark)) },
+                        text = { Text("Settings", color = MaterialTheme.colorScheme.onSurface) },
                         leadingIcon = {
-                            Icon(Icons.Default.Settings, contentDescription = null, tint = GooglePhoneColors.highlight(isDark))
+                            Icon(Icons.Default.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         },
                         onClick = {
                             menuExpanded = false
@@ -301,7 +301,7 @@ private const val REPO_URL = "https://github.com/07essi"
 @Composable
 fun SupportUsMenuItem(isDark: Boolean, onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text("Support Us", color = GooglePhoneColors.textPrimary(isDark)) },
+        text = { Text("Support Us", color = MaterialTheme.colorScheme.onSurface) },
         leadingIcon = {
             Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFFFC107))
         },

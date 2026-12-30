@@ -109,7 +109,8 @@ internal class GlassScopeNode(
     override fun ContentDrawScope.draw() {
         val backdrop = backdrop
             ?: createGlassBackdrop(currentValueOf(LocalGraphicsContext)).also { backdrop = it }
-        with(backdrop) { drawScopeContent(staticBackdropKey) }
+        val forceRefresh = scope.consumeBackdropRefresh() || scope.elements.any { it.contentLayer == null }
+        with(backdrop) { drawScopeContent(staticBackdropKey, forceRefresh) }
 
         val root = coordinates?.takeIf { it.isAttached } ?: return
         val batches = batchElements(root)

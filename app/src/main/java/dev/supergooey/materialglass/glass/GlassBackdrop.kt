@@ -26,7 +26,7 @@ import kotlin.math.ceil
  */
 internal interface GlassBackdrop {
     /** Draws the scope's content, capturing it if this backdrop needs to. */
-    fun ContentDrawScope.drawScopeContent(staticBackdropKey: Any?)
+    fun ContentDrawScope.drawScopeContent(staticBackdropKey: Any?, forceRefresh: Boolean = false)
 
     /** Creates a surface that draws one glass batch. */
     fun createSurface(): Surface
@@ -60,9 +60,10 @@ private class CapturedGlassBackdrop(
     private var lastKey: Any? = null
     private var lastSize: IntSize = IntSize.Zero
 
-    override fun ContentDrawScope.drawScopeContent(staticBackdropKey: Any?) {
+    override fun ContentDrawScope.drawScopeContent(staticBackdropKey: Any?, forceRefresh: Boolean) {
         val currentSize = IntSize(ceil(size.width).toInt(), ceil(size.height).toInt())
-        val canReuse = staticBackdropKey != null &&
+        val canReuse = !forceRefresh &&
+            staticBackdropKey != null &&
             recorded &&
             lastKey == staticBackdropKey &&
             lastSize == currentSize

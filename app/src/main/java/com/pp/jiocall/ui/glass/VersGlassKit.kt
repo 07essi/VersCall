@@ -285,9 +285,9 @@ fun VersSurfaceCard(
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val shape = RoundedCornerShape(cornerRadius)
     val bg = tint ?: if (dark) {
-        MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)
+        MaterialTheme.colorScheme.surface.copy(alpha = 0.97f)
     } else {
-        Color.White.copy(alpha = 0.86f)
+        Color.White.copy(alpha = 0.98f)
     }
     Box(
         modifier = modifier
