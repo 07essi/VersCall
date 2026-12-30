@@ -158,8 +158,6 @@ class MainActivity : ComponentActivity() {
             JioCallTheme(darkTheme = settings.darkMode, palette = glassPalette) {
                 val context = LocalContext.current
                 val app = context.applicationContext as? App
-                var showStorageAsk by rememberSaveable { mutableStateOf(false) }
-                var pendingFullScreenAfterStorage by rememberSaveable { mutableStateOf(false) }
                 var showFullScreenAsk by rememberSaveable { mutableStateOf(false) }
                 var showBatteryAsk by rememberSaveable { mutableStateOf(false) }
                 var pendingBatteryAfterFullScreen by rememberSaveable { mutableStateOf(false) }
@@ -189,14 +187,8 @@ class MainActivity : ComponentActivity() {
                     askBatteryIfNeeded()
                 }
                 fun askStorageOrNext() {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-                        !com.pp.jiocall.sip.CallRecorder.hasPublicStoragePermission(context) &&
-                        app?.store?.isStoragePromptDismissed() != true
-                    ) {
-                        showStorageAsk = true
-                    } else {
-                        askFullScreenIfNeeded()
-                    }
+                    // Android 10+ saves recordings to Music/JioCall via MediaStore (no All files access needed).
+                    askFullScreenIfNeeded()
                 }
                 val permissions = rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestMultiplePermissions(),
@@ -206,16 +198,12 @@ class MainActivity : ComponentActivity() {
                         app?.importContactsIfNeeded()
                     }
                     viewModel.refreshRecordings()
-                    // Ask for File Manager / full-screen alerts after runtime prompts finish.
+                    // Ask for full-screen call alerts after runtime prompts finish.
                     askStorageOrNext()
                 }
                 val activityLifecycle = LocalLifecycleOwner.current
                 DisposableEffect(activityLifecycle) {
                     val observer = LifecycleEventObserver { _, event ->
-                        if (event == Lifecycle.Event.ON_RESUME && pendingFullScreenAfterStorage) {
-                            pendingFullScreenAfterStorage = false
-                            askFullScreenIfNeeded()
-                        }
                         if (event == Lifecycle.Event.ON_RESUME && pendingBatteryAfterFullScreen) {
                             pendingBatteryAfterFullScreen = false
                             askBatteryIfNeeded()
@@ -274,47 +262,6 @@ class MainActivity : ComponentActivity() {
                     onOpenUpdateConsumed = { openUpdateRequest.value = 0 },
                     onAutoCallConsumed = { autoCallRequest.value = null },
                 )
-                if (showStorageAsk && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    AlertDialog(
-                        onDismissRequest = {
-                            showStorageAsk = false
-                            app?.store?.setStoragePromptDismissed(true)
-                            askFullScreenIfNeeded()
-                        },
-                        title = { Text("Allow file manager access") },
-                        text = {
-                            Text(
-                                "To save call recordings directly in Music/JioCall with standard date & time filenames " +
-                                    "and show them in your file manager and Recent calls, allow All files access for JioCall.",
-                            )
-                        },
-                        confirmButton = {
-                            TextButton(
-                                onClick = {
-                                    showStorageAsk = false
-                                    pendingFullScreenAfterStorage = true
-                                    val perApp = Intent(
-                                        android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                                        "package:${context.packageName}".toUri(),
-                                    )
-                                    val fallback = Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-                                    runCatching { context.startActivity(perApp) }.onFailure {
-                                        runCatching { context.startActivity(fallback) }
-                                    }
-                                },
-                            ) { Text("Allow") }
-                        },
-                        dismissButton = {
-                            TextButton(
-                                onClick = {
-                                    showStorageAsk = false
-                                    app?.store?.setStoragePromptDismissed(true)
-                                    askFullScreenIfNeeded()
-                                },
-                            ) { Text("Not now") }
-                        },
-                    )
-                }
                 if (showFullScreenAsk && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                     AlertDialog(
                         onDismissRequest = {

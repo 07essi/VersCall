@@ -216,15 +216,7 @@ fun HealthDoctorScreen(
     }
 
     val openStoragePermission: () -> Unit = {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val perApp = Intent(
-                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                "package:${context.packageName}".toUri(),
-            )
-            runCatching { context.startActivity(perApp) }.onFailure {
-                runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
-            }
-        } else {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             legacyStorageLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         }
     }
@@ -630,7 +622,11 @@ fun HealthDoctorScreen(
                         PermissionStatusRow(
                             title = "Recording Folder (Music/JioCall)",
                             ok = hasStoragePerm,
-                            okText = "File manager access allowed",
+                            okText = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                                "Saved via MediaStore (no All files access needed)"
+                            } else {
+                                "Storage permission allowed"
+                            },
                             missingText = "Permission required — tap to allow",
                             icon = Icons.Rounded.FolderOpen,
                             onClick = openStoragePermission,

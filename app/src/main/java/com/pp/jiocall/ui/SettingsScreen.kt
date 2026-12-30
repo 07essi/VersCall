@@ -275,18 +275,7 @@ fun SettingsScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             onClick = {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    val perApp = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                        data = Uri.fromParts("package", context.packageName, null)
-                    }
-                    runCatching { context.startActivity(perApp) }.onFailure {
-                        runCatching {
-                            context.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-                        }.onFailure {
-                            Toast.makeText(context, "Open App info > Permissions to allow file access", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                } else {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                     legacyStorageLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 }
             },
@@ -294,10 +283,12 @@ fun SettingsScreen(
             Column(Modifier.padding(14.dp)) {
                 Text("Call recording folder (Music/JioCall)", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = if (hasStoragePerm) {
-                        "File manager access allowed — recordings save directly in Music/JioCall"
+                    text = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        "Saved via MediaStore into Music/JioCall — no All files access needed"
+                    } else if (hasStoragePerm) {
+                        "Storage permission allowed — recordings save directly in Music/JioCall"
                     } else {
-                        "Permission required — tap to allow File manager access for Music/JioCall"
+                        "Permission required — tap to allow storage access for Music/JioCall"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = if (hasStoragePerm) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,

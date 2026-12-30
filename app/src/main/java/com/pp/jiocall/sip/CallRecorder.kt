@@ -159,12 +159,13 @@ class CallRecorder(
         private val MULTI_SPACE_REGEX = Regex("\\s+")
 
         /**
-         * Returns true when JioCall can write directly into the shared
-         * `Music/JioCall` folder via POSIX file APIs (used by PJSIP and CallRecorder).
+         * Returns true when JioCall can save recordings into `Music/JioCall`.
+         * On Android 10+ (Scoped Storage), MediaStore writes into `Music/JioCall`
+         * without requiring All files access (`MANAGE_EXTERNAL_STORAGE`).
          */
         fun hasPublicStoragePermission(context: Context): Boolean =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                Environment.isExternalStorageManager()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                true
             } else {
                 ContextCompat.checkSelfPermission(
                     context,
@@ -368,7 +369,7 @@ class CallRecorder(
         }
 
         private fun chooseWritableDir(context: Context): File {
-            if (hasPublicStoragePermission(context)) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && hasPublicStoragePermission(context)) {
                 val publicDir = publicRecordingDir()
                 val ok = runCatching {
                     (publicDir.exists() || publicDir.mkdirs()) && publicDir.canWrite()

@@ -78,7 +78,7 @@ VersCall uses an honest hybrid stack: **native Rust** for all hot-path non-UI lo
 | Tab | What Lives There |
 | :--- | :--- |
 | **Doctor** | Health score ring (0–100), `ONT HTTP :8080` & SIP port TCP latency probes, Auto-Reconnect engine, live SIP errors & one-tap auto-fix |
-| **Calls** | DND (SIP 486), Call Waiting, Call Forwarding (validated SIP 302), Speaker/Echo/Ringtone, silent WAV Auto-Record + live `Music/JioCall` storage permission row, Rust Dial Plan |
+| **Calls** | DND (SIP 486), Call Waiting, Call Forwarding (validated SIP 302), Speaker/Echo/Ringtone, silent WAV Auto-Record (`Music/JioCall` via MediaStore — no All files access needed), Rust Dial Plan |
 | **Network** | Manage Accounts shortcut, JioFiber **This Device** (name + Rust MAC) & auto-refresh, valid codec presets, STUN/User-Agent, Remote Landline Gateway (`:8088` + PIN + mDNS) |
 | **App** | Display name & Setup Wizard, Dark Mode & Glass Studio (6 live palettes), App Lock (4-digit salted SHA-256 PIN), Background/Boot/Telecom/CallLog sync, live `ON_RESUME` Battery & Lock-screen alert status, SIP Logs & About |
 
