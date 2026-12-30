@@ -185,16 +185,17 @@ fun VersAmbientBackdrop(
     dark: Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f,
     accentOverride: Color? = null,
     showDotGrid: Boolean = true,
+    animate: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
-    val bg by animateColorAsState(if (dark) palette.darkBg else palette.lightBg, GlassMotion.defaultEffects(), label = "bg")
-    val dot by animateColorAsState(
-        (accentOverride ?: if (dark) palette.glowA else palette.seed).copy(alpha = if (dark) 0.42f else 0.30f),
-        GlassMotion.defaultEffects(),
-        label = "dot",
-    )
-    val glowA by animateColorAsState(accentOverride ?: palette.glowA, GlassMotion.defaultEffects(), label = "glowA")
-    val glowB by animateColorAsState(palette.glowB, GlassMotion.defaultEffects(), label = "glowB")
+    val targetBg = if (dark) palette.darkBg else palette.lightBg
+    val targetDot = (accentOverride ?: if (dark) palette.glowA else palette.seed).copy(alpha = if (dark) 0.42f else 0.30f)
+    val targetGlowA = accentOverride ?: palette.glowA
+    val targetGlowB = palette.glowB
+    val bg = if (animate) animateColorAsState(targetBg, GlassMotion.defaultEffects(), label = "bg").value else targetBg
+    val dot = if (animate) animateColorAsState(targetDot, GlassMotion.defaultEffects(), label = "dot").value else targetDot
+    val glowA = if (animate) animateColorAsState(targetGlowA, GlassMotion.defaultEffects(), label = "glowA").value else targetGlowA
+    val glowB = if (animate) animateColorAsState(targetGlowB, GlassMotion.defaultEffects(), label = "glowB").value else targetGlowB
     val dotCache = remember { DotGridCache() }
 
     Box(
@@ -515,9 +516,9 @@ fun GlassScope.VersGlassFloatingNavBar(
         expansion.animateTo(
             targetValue = if (showFab) 1f else 0f,
             animationSpec = spring(
-                dampingRatio = if (showFab) Spring.DampingRatioLowBouncy else Spring.DampingRatioNoBouncy,
-                stiffness = Spring.StiffnessVeryLow,
-                visibilityThreshold = 0.0001f,
+                dampingRatio = if (showFab) 0.72f else Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+                visibilityThreshold = 0.002f,
             ),
         )
     }
@@ -570,7 +571,8 @@ fun GlassScope.VersGlassFloatingNavBar(
             val e = expansion.value
             val collapse = 1f - e
             val shrink = ((collapse - VersToolbarSpecs.ShrinkDelay) / (1f - VersToolbarSpecs.ShrinkDelay)).coerceIn(0f, 1f)
-            val travel = (4f * e * collapse).coerceIn(0f, 1f)
+            val rawTravel = (4f * e * collapse).coerceIn(0f, 1f)
+            val travel = if (rawTravel < 0.06f) 0f else rawTravel
             val fabCorner = lerp(16.dp, PressShape.corner(fabSize), fabSquish.value.coerceIn(0f, 1f))
             Box(
                 modifier = Modifier
@@ -720,7 +722,6 @@ private fun VersToolbarItemSlot(
 ) {
     val selection = LocalVersToolbarSelection.current
     val coords = remember { arrayOfNulls<LayoutCoordinates>(1) }
-    var bounds by remember { mutableStateOf<Rect?>(null) }
     val entry = remember { VersToolbarEntry() }
     val currentClick by rememberUpdatedState(onClick)
     val wasSelected = remember { booleanArrayOf(false) }
@@ -743,15 +744,12 @@ private fun VersToolbarItemSlot(
         wasSelected[0] = selected
     }
 
-    val coverage = if (selection == null || !selection.shown) {
-        if (selected) 1f else 0f
-    } else {
-        bounds?.let { b ->
-            val ov = minOf(b.right, selection.right.value) - maxOf(b.left, selection.left.value)
-            (ov / b.width.coerceAtLeast(1f)).coerceIn(0f, 1f)
-        } ?: 0f
-    }
-    val fgColor = lerpColor(contentColor, selectedContentColor, coverage)
+    // Animate tint strictly on selection change instead of reading sliding Animatables in composition.
+    val fgColor by animateColorAsState(
+        targetValue = if (selected) selectedContentColor else contentColor,
+        animationSpec = tween(durationMillis = 160),
+        label = "tb_fg",
+    )
 
     Box(
         modifier = modifier
@@ -759,7 +757,6 @@ private fun VersToolbarItemSlot(
             .onGloballyPositioned { c ->
                 coords[0] = c
                 val b = selection?.boundsOf(c) ?: return@onGloballyPositioned
-                bounds = b
                 entry.bounds = b
                 if (selected) selection.target = b
             }

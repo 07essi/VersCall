@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.ceil
 
 /**
  * Where glass gets the pixels behind it: the seam between "what's behind the
@@ -24,7 +26,7 @@ import androidx.compose.ui.unit.IntRect
  */
 internal interface GlassBackdrop {
     /** Draws the scope's content, capturing it if this backdrop needs to. */
-    fun ContentDrawScope.drawScopeContent()
+    fun ContentDrawScope.drawScopeContent(staticBackdropKey: Any?)
 
     /** Creates a surface that draws one glass batch. */
     fun createSurface(): Surface
@@ -54,9 +56,22 @@ private class CapturedGlassBackdrop(
     private val graphicsContext: GraphicsContext,
 ) : GlassBackdrop {
     private val contentLayer = graphicsContext.createGraphicsLayer()
+    private var recorded = false
+    private var lastKey: Any? = null
+    private var lastSize: IntSize = IntSize.Zero
 
-    override fun ContentDrawScope.drawScopeContent() {
-        contentLayer.record { this@drawScopeContent.drawContent() }
+    override fun ContentDrawScope.drawScopeContent(staticBackdropKey: Any?) {
+        val currentSize = IntSize(ceil(size.width).toInt(), ceil(size.height).toInt())
+        val canReuse = staticBackdropKey != null &&
+            recorded &&
+            lastKey == staticBackdropKey &&
+            lastSize == currentSize
+        if (!canReuse) {
+            contentLayer.record { this@drawScopeContent.drawContent() }
+            recorded = true
+            lastKey = staticBackdropKey
+            lastSize = currentSize
+        }
         drawLayer(contentLayer)
     }
 

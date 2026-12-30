@@ -713,23 +713,28 @@ private fun MainContent(
         // Real MaterialGlass AGSL scope wraps ONLY the static dot-grid backdrop and floating nav bar,
         // so dialpad taps and list scrolls never re-record the screen or re-run the shader per frame.
         if (!fullScreenDarkCall) {
+            val navItems = remember(unreadMissed, hasAlert) {
+                listOf(
+                    VersNavItem("dial", "Dial", Icons.Rounded.Dialpad),
+                    VersNavItem("recents", "Recents", Icons.Rounded.History, badgeCount = unreadMissed),
+                    VersNavItem("contacts", "Contacts", Icons.Rounded.Person),
+                    VersNavItem("doctor", "Doctor", Icons.Rounded.HealthAndSafety, alertDot = hasAlert),
+                )
+            }
             GlassScope(
                 modifier = Modifier.fillMaxSize(),
                 appearance = glassConfig.toAppearance(),
+                staticBackdropKey = Triple(glassPalette, settings.darkMode, true),
             ) {
                 VersAmbientBackdrop(
                     palette = glassPalette,
                     dark = settings.darkMode,
                     showDotGrid = true,
+                    animate = false,
                 )
                 if (showNavBar) {
                     VersGlassFloatingNavBar(
-                        items = listOf(
-                            VersNavItem("dial", "Dial", Icons.Rounded.Dialpad),
-                            VersNavItem("recents", "Recents", Icons.Rounded.History, badgeCount = unreadMissed),
-                            VersNavItem("contacts", "Contacts", Icons.Rounded.Person),
-                            VersNavItem("doctor", "Doctor", Icons.Rounded.HealthAndSafety, alertDot = hasAlert),
-                        ),
+                        items = navItems,
                         selectedIndex = pagerState.targetPage,
                         onSelect = { index ->
                             dismissKeyboardAndFocus()

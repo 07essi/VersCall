@@ -95,7 +95,16 @@ internal class GlassElementNode(
         appearance: GlassAppearance?,
         mergeRadius: Dp,
     ) {
-        if (scope !== this.scope) {
+        val scopeChanged = scope !== this.scope
+        val visualChanged = scopeChanged ||
+            corners != this.corners ||
+            tint != this.tint ||
+            group !== this.group ||
+            scale != this.scale ||
+            appearance != this.appearance ||
+            mergeRadius != this.mergeRadius
+        if (!visualChanged) return
+        if (scopeChanged) {
             this.scope.unregister(this)
             this.scope = scope
             scope.register(this)

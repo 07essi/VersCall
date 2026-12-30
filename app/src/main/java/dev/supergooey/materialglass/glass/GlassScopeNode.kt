@@ -49,10 +49,11 @@ internal data class GlassBounds(
 internal data class GlassScopeElement(
     val scope: GlassScopeImpl,
     val appearance: GlassAppearance,
+    val staticBackdropKey: Any? = null,
 ) : ModifierNodeElement<GlassScopeNode>() {
-    override fun create() = GlassScopeNode(scope, appearance)
+    override fun create() = GlassScopeNode(scope, appearance, staticBackdropKey)
 
-    override fun update(node: GlassScopeNode) = node.update(scope, appearance)
+    override fun update(node: GlassScopeNode) = node.update(scope, appearance, staticBackdropKey)
 }
 
 /**
@@ -65,6 +66,7 @@ internal data class GlassScopeElement(
 internal class GlassScopeNode(
     private var scope: GlassScopeImpl,
     private var appearance: GlassAppearance,
+    private var staticBackdropKey: Any? = null,
 ) : Modifier.Node(),
     DrawModifierNode,
     LayoutAwareModifierNode,
@@ -87,13 +89,16 @@ internal class GlassScopeNode(
         backdrop = null
     }
 
-    fun update(scope: GlassScopeImpl, appearance: GlassAppearance) {
+    fun update(scope: GlassScopeImpl, appearance: GlassAppearance, staticBackdropKey: Any? = null) {
+        val changed = scope !== this.scope || appearance != this.appearance || staticBackdropKey != this.staticBackdropKey
+        if (!changed) return
         if (scope !== this.scope) {
             if (this.scope.root === this) this.scope.root = null
             this.scope = scope
             scope.root = this
         }
         this.appearance = appearance
+        this.staticBackdropKey = staticBackdropKey
         invalidateDraw()
     }
 
@@ -104,7 +109,7 @@ internal class GlassScopeNode(
     override fun ContentDrawScope.draw() {
         val backdrop = backdrop
             ?: createGlassBackdrop(currentValueOf(LocalGraphicsContext)).also { backdrop = it }
-        with(backdrop) { drawScopeContent() }
+        with(backdrop) { drawScopeContent(staticBackdropKey) }
 
         val root = coordinates?.takeIf { it.isAttached } ?: return
         val batches = batchElements(root)
