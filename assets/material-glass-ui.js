@@ -476,7 +476,7 @@
   function bindScrollSpy(controllers) {
     const activeControllers = controllers.filter(Boolean);
     if (!activeControllers.length || !("IntersectionObserver" in window)) return;
-    const sections = ["#features", "#providers", "#settings", "#screenshots", "#download"]
+    const sections = ["#features", "#setup", "#specs", "#screens", "#download"]
       .map((sel) => document.querySelector(sel))
       .filter(Boolean);
     const io = new IntersectionObserver((entries) => {
