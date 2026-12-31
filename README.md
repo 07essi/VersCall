@@ -146,3 +146,5 @@ cd ../..
 ## License & Maintainer
 
 Released under the [MIT License](LICENSE). Built and maintained by [Sanchit Sharma (@07essi)](https://github.com/07essi). Contributions welcome via [Issues](https://github.com/07essi/VersCall/issues) and [Discussions](https://github.com/07essi/VersCall/discussions).
+
+Collaborator: [@agrimsrivats](https://github.com/agrimsrivats).
